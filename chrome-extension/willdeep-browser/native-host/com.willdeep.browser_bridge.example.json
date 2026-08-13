@@ -1,9 +1,0 @@
-{
-  "name": "com.willdeep.browser_bridge",
-  "description": "WillDeep Browser native messaging bridge",
-  "path": "/ABSOLUTE/PATH/TO/willdeep-chrome-native-host",
-  "type": "stdio",
-  "allowed_origins": [
-    "chrome-extension://cokjjphgiflfnemlgjaeiicclgkijnia/"
-  ]
-}

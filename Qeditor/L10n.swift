@@ -1,0 +1,26 @@
+import Foundation
+
+enum L10n {
+    static let appearance = String(localized: "settings.appearance", defaultValue: "Appearance")
+    static let editing = String(localized: "settings.editing", defaultValue: "Editing")
+    static let files = String(localized: "settings.files", defaultValue: "Files")
+    static let updates = String(localized: "settings.updates", defaultValue: "Updates")
+    static let theme = String(localized: "settings.theme", defaultValue: "Theme")
+    static let font = String(localized: "settings.font", defaultValue: "Font")
+    static let lineNumbers = String(localized: "settings.line-numbers", defaultValue: "Show line numbers")
+    static let wordWrap = String(localized: "settings.word-wrap", defaultValue: "Wrap long lines")
+    static let indentWidth = String(localized: "settings.indent-width", defaultValue: "Indent width")
+    static let insertSpaces = String(localized: "settings.insert-spaces", defaultValue: "Insert spaces for Tab")
+    static let trimWhitespace = String(localized: "settings.trim-whitespace", defaultValue: "Trim trailing whitespace when saving")
+    static let finalNewline = String(localized: "settings.final-newline", defaultValue: "Ensure final newline when saving")
+    static let defaultEncoding = String(localized: "settings.default-encoding", defaultValue: "Default encoding")
+    static let defaultLineEnding = String(localized: "settings.default-line-ending", defaultValue: "Default line ending")
+    static let installedVersion = String(localized: "settings.installed-version", defaultValue: "Installed version")
+    static let checkForUpdates = String(localized: "updates.check", defaultValue: "Check for Updates…")
+    static let localOnly = String(localized: "editor.local-only", defaultValue: "Local only")
+    static let localStorageNotice = String(localized: "settings.local-storage-notice", defaultValue: "Qeditor stores preferences only on this Mac. It has no account or sync service.")
+    static let updateChannelNotice = String(localized: "settings.update-channel-notice", defaultValue: "Qeditor uses its own signed Sparkle update channel.")
+    static let appearanceSystem = String(localized: "appearance.system", defaultValue: "System")
+    static let appearanceLight = String(localized: "appearance.light", defaultValue: "Light")
+    static let appearanceDark = String(localized: "appearance.dark", defaultValue: "Dark")
+}
