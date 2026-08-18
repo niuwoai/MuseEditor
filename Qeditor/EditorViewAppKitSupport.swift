@@ -742,10 +742,13 @@ final class WillDeepTextView: NSTextView {
 
     private func currentLineHighlightRect() -> NSRect? {
         if string.isEmpty {
+            // 与 gutter 的空文档分支保持同源：同一个正文字体、同一个
+            // `textContainerOrigin.y`。任一侧改了另一侧要跟着改，否则
+            // 空白标签页上的当前行高亮会左右错位。
             let lineHeight = font?.boundingRectForFont.height ?? 16
             return NSRect(
                 x: 0,
-                y: textContainerInset.height,
+                y: textContainerOrigin.y,
                 width: bounds.width,
                 height: lineHeight + 2
             )
@@ -1208,10 +1211,16 @@ final class LineNumberRulerView: NSRulerView {
         ]
 
         if textView.string.isEmpty {
+            // 空文档没有 line fragment 可量，两侧各自估算行高。这里必须用
+            // **正文字体**而不是 `numberFont`（行号字体比正文小 2pt）：
+            // 编辑区的当前行高亮走 `WillDeepTextView.currentLineHighlightRect()`，
+            // 用的是正文字体的 boundingRect。用行号字体会让 gutter 的高亮块比
+            // 编辑区内的矮一截，空白新标签页上一眼就能看出来错位。
+            let bodyFont = textView.font ?? numberFont
             drawLineNumber(
                 1,
                 y: textView.textContainerOrigin.y + relativePoint.y,
-                lineHeight: numberFont.boundingRectForFont.height + 2,
+                lineHeight: bodyFont.boundingRectForFont.height + 2,
                 attributes: attributes,
                 isCurrentLine: true
             )
