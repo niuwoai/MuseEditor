@@ -93,9 +93,17 @@ pgrep -fl gopls          # 换成你装的那个服务器名
 这些目录一个都不在默认 PATH 里。于是终端里 `gopls` 好好的，双击图标启动的编辑器却
 找不到它。
 
-**Qeditor 已经处理了这件事**：查找语言服务器时会先问一次你的登录 shell
-（`$SHELL -lc 'printf %s "$PATH"'`）拿到真实 PATH，结果缓存复用。所以正常情况下装完
-就能用，不需要你做任何配置。
+**Qeditor 已经处理了这件事**，而且是两处：
+
+1. **查找服务器**时先问一次登录 shell（`$SHELL -lc 'printf %s "$PATH"'`）拿到真实
+   PATH，结果缓存复用。
+2. **启动服务器**时把这份完整 PATH 传给子进程。这一步同样不能少：`gopls`、
+   `rust-analyzer`、`sourcekit-lsp` 是原生二进制，不在乎环境；但 npm / gem 系的
+   服务器（typescript-language-server、pyright、bash-language-server、ruby-lsp）
+   是脚本，shebang 写着 `#!/usr/bin/env node`（或 ruby）。只把它找到、却让它继承
+   应用那份受限 PATH，`env node` 一行就找不到解释器，服务器起不来还静悄悄的。
+
+所以正常情况下装完就能用，不需要你做任何配置。
 
 如果仍然找不到，按顺序检查：
 

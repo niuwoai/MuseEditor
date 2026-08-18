@@ -46,6 +46,14 @@ nonisolated final class ProcessLanguageServerTransport: LanguageServerTransport 
         process.executableURL = executableURL
         process.arguments = arguments
         process.currentDirectoryURL = currentDirectoryURL
+        // 子进程必须拿到完整 PATH，光把服务器**找到**还不够。
+        //
+        // 原生二进制（gopls、rust-analyzer、sourcekit-lsp）不在乎环境，但 npm /
+        // gem 系的服务器是脚本，shebang 写着 `#!/usr/bin/env node`（或 ruby）。
+        // GUI 启动的 app 只有 `/usr/bin:/bin:/usr/sbin:/sbin`，直接继承下去，
+        // `env node` 一行就找不到解释器，服务器起不来还静悄悄的 —— 表现就是
+        // TypeScript / Python / Bash / Ruby 全都没有智能提示，而 Go 好好的。
+        process.environment = LanguageServerExecutableResolver.childProcessEnvironment()
         process.standardInput = inputPipe
         process.standardOutput = outputPipe
         process.standardError = errorPipe
@@ -128,6 +136,21 @@ nonisolated enum LanguageServerExecutableResolver {
             }
         }
         return nil
+    }
+
+    /// 语言服务器子进程用的环境：在当前环境基础上，把 PATH 换成解析用的完整
+    /// 搜索路径（登录 shell 的 PATH + 兜底目录）。
+    static func childProcessEnvironment() -> [String: String] {
+        var environment = ProcessInfo.processInfo.environment
+        let merged = searchPathValues
+            .flatMap { $0.split(separator: ":") }
+            .map(String.init)
+        var seen = Set<String>()
+        let deduped = merged.filter { !$0.isEmpty && seen.insert($0).inserted }
+        if !deduped.isEmpty {
+            environment["PATH"] = deduped.joined(separator: ":")
+        }
+        return environment
     }
 
     private static var searchPathValues: [String] {

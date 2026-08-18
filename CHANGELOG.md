@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.3.0-rc4] - 2026-08-18
+
+### Fixed
+
+- **npm / gem 系的语言服务器全都起不来**（TypeScript、JavaScript、Python、Bash、Ruby）。
+  rc3 修好了「找得到服务器」，但启动子进程时仍让它继承应用自己的受限 PATH。
+  原生二进制（gopls、rust-analyzer、sourcekit-lsp）不在乎环境，所以 Go 一切正常；
+  而这几家的服务器是脚本，shebang 是 `#!/usr/bin/env node`（或 ruby），在
+  `/usr/bin:/bin:/usr/sbin:/sbin` 下根本找不到解释器，进程起来即失败、且没有任何提示。
+  现在启动语言服务器时注入完整 PATH（登录 shell 的 PATH + 兜底目录，去重后合并）。
+  实测：访达启动、应用 PATH 全程 `/usr/bin:/bin:/usr/sbin:/sbin`，打开 .ts 文件后
+  typescript-language-server 起了 7 个进程，Structure 面板正确列出 interface 与函数符号。
+
 ## [2.3.0-rc3] - 2026-08-18
 
 ### Fixed
