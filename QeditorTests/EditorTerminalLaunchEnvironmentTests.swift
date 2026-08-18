@@ -2,7 +2,7 @@ import Testing
 @testable import Qeditor
 
 struct EditorTerminalLaunchEnvironmentTests {
-    @Test("WillDeep local shells expose the Claude Code compatibility marker")
+    @Test("本地 shell 暴露 Claude Code 兼容标记")
     func localShellInjectsClaudeCodeMarker() {
         let environment = EditorTerminalLaunchEnvironment.variables(
             from: ["PATH": "/usr/bin"],

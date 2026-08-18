@@ -1,9 +1,9 @@
 //
 //  LanguageServerProtocol.swift
-//  WillDeep
+//  Qeditor
 //
 //  Minimal Language Server Protocol types and JSON-RPC framing used by
-//  WillDeep's first-stage IDE language service.
+//  Qeditor's first-stage IDE language service.
 //
 
 import Foundation

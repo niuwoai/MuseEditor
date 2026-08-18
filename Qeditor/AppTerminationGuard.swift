@@ -1,6 +1,6 @@
 //
 //  AppTerminationGuard.swift
-//  WillDeep
+//  Qeditor
 //
 //  Prevents an accidental normal app quit from silently interrupting active
 //  Agent work. Force Quit, crashes, power loss, and SIGKILL cannot be

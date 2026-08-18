@@ -35,4 +35,4 @@ Agent 窗口、侧栏面板、专家圆桌、桌宠、手机网关、Computer Us
 Qeditor 使用独立 Bundle ID `im.some.qeditor`、独立 UserDefaults、独立沙盒容器和独立
 Sparkle feed（`app_id=qeditor`）。它不会读取或迁移 WillDeep/Xedit 的设置和用户数据。
 
-当前版本：`2.2.0-rc1`
+当前版本：`2.2.0-rc2`

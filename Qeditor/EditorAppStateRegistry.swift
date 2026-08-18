@@ -1,6 +1,6 @@
 //
 //  EditorAppStateRegistry.swift
-//  WillDeep
+//  Qeditor
 //
 //  全局单例，追踪「当前聚焦的 editor 窗口的 AppState」。Agent 窗口
 //  （1.80.0-rc1 开始独立成单例 Window）通过 @ObservedObject 这个 registry

@@ -1,6 +1,6 @@
 //
 //  AppStateEditorLanguageService.swift
-//  WillDeep
+//  Qeditor
 //
 //  Bridges editor file lifecycle events into the LSP language service.
 //

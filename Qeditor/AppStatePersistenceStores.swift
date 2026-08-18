@@ -1,6 +1,6 @@
 //
 //  AppStatePersistenceStores.swift
-//  WillDeep
+//  Qeditor
 //
 //  Extracted from AppState.swift in v1.52.1-rc42 as part of the stage-3
 //  code-health pass. Houses the three private UserDefaults-backed stores

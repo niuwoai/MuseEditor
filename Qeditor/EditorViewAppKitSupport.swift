@@ -1,6 +1,6 @@
 //
 //  EditorViewAppKitSupport.swift
-//  WillDeep
+//  Qeditor
 //
 //  Created by Codex on 2026/6/16.
 //
@@ -44,7 +44,7 @@ struct BracketPair {
     }
 }
 
-final class WillDeepTextView: NSTextView, NSTextStorageDelegate {
+final class QeditorTextView: NSTextView, NSTextStorageDelegate {
     private enum ShortcutKeyCode {
         static let leftArrow: UInt16 = 123
         static let rightArrow: UInt16 = 124
@@ -1353,7 +1353,7 @@ final class LineNumberRulerView: NSRulerView {
         if textView.string.isEmpty {
             // 空文档没有 line fragment 可量，两侧各自估算行高。这里必须用
             // **正文字体**而不是 `numberFont`（行号字体比正文小 2pt）：
-            // 编辑区的当前行高亮走 `WillDeepTextView.currentLineHighlightRect()`，
+            // 编辑区的当前行高亮走 `QeditorTextView.currentLineHighlightRect()`，
             // 用的是正文字体的 boundingRect。用行号字体会让 gutter 的高亮块比
             // 编辑区内的矮一截，空白新标签页上一眼就能看出来错位。
             let bodyFont = textView.font ?? numberFont
@@ -1367,7 +1367,7 @@ final class LineNumberRulerView: NSRulerView {
             return
         }
 
-        let foldableGuides = (textView as? WillDeepTextView)?.foldableGuides() ?? []
+        let foldableGuides = (textView as? QeditorTextView)?.foldableGuides() ?? []
         let glyphRange = layoutManager.glyphRange(forBoundingRect: visibleRect, in: textContainer)
         var glyphIndex = glyphRange.location
         let selectedLineGlyphRange = currentLineGlyphRange(
@@ -1413,7 +1413,7 @@ final class LineNumberRulerView: NSRulerView {
                 isCurrentLine: settings.highlightsCurrentLine && isCurrentFragment,
                 isChanged: startsLogicalLine && changedLineNumbers.contains(lineNumber),
                 foldGuide: foldGuide,
-                isFolded: foldGuide.map { (textView as? WillDeepTextView)?.isFolded($0) ?? false } ?? false
+                isFolded: foldGuide.map { (textView as? QeditorTextView)?.isFolded($0) ?? false } ?? false
             )
 
             let nextGlyphIndex = NSMaxRange(lineGlyphRange)
@@ -1425,7 +1425,7 @@ final class LineNumberRulerView: NSRulerView {
     override func mouseDown(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
         guard point.x <= 18,
-              let textView = textView as? WillDeepTextView,
+              let textView = textView as? QeditorTextView,
               let line = lineNumber(atRulerY: point.y),
               textView.foldableGuides().contains(where: { $0.startLine == line }) else {
             super.mouseDown(with: event)

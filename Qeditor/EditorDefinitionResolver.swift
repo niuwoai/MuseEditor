@@ -1,6 +1,6 @@
 //
 //  EditorDefinitionResolver.swift
-//  WillDeep
+//  Qeditor
 //
 //  Lightweight project-local "go to definition" support for common code and
 //  configuration files. This is intentionally dependency-free; language server

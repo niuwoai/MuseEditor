@@ -13,11 +13,11 @@ import Foundation
 // persisted session graph's displayName helpers).
 nonisolated enum L10n {
     enum About {
-        static let appName = String(localized: "about.app-name", defaultValue: "WillDeep")
+        static let appName = String(localized: "about.app-name", defaultValue: "Qeditor")
         static let buildLabel = String(localized: "about.build-label", defaultValue: "Build")
         static let bundleIDLabel = String(localized: "about.bundle-id-label", defaultValue: "Bundle ID")
         static let copyVersionInfo = String(localized: "about.copy-version-info", defaultValue: "Copy Version Info")
-        static let menuItem = String(localized: "about.menu-item", defaultValue: "About WillDeep")
+        static let menuItem = String(localized: "about.menu-item", defaultValue: "About Qeditor")
         static let unknownValue = String(localized: "about.unknown-value", defaultValue: "Unknown")
         static func versionBadge(_ a1: String) -> String {
             let template = String(localized: "about.version-badge", defaultValue: "v%@")
@@ -26,7 +26,7 @@ nonisolated enum L10n {
         static let versionDetails = String(localized: "about.version-details", defaultValue: "Version Details")
         static let versionLabel = String(localized: "about.version-label", defaultValue: "Version")
         static let website = String(localized: "about.website", defaultValue: "Website")
-        static let windowTitle = String(localized: "about.window-title", defaultValue: "About WillDeep")
+        static let windowTitle = String(localized: "about.window-title", defaultValue: "About Qeditor")
     }
 
     enum AppUpdate {
@@ -34,18 +34,18 @@ nonisolated enum L10n {
         static let download = String(localized: "app-update.download", defaultValue: "Download")
         static let downloadFailedTitle = String(localized: "app-update.download-failed-title", defaultValue: "Download Failed")
         static func downloadedMessage(_ a1: String) -> String {
-            let template = String(localized: "app-update.downloaded-message", defaultValue: "%@ has been downloaded. Quit WillDeep and open the installer now?")
+            let template = String(localized: "app-update.downloaded-message", defaultValue: "%@ has been downloaded. Quit Qeditor and open the installer now?")
             return String(format: template, a1)
         }
         static func downloadedTitle(_ a1: String) -> String {
-            let template = String(localized: "app-update.downloaded-title", defaultValue: "WillDeep %@ is ready")
+            let template = String(localized: "app-update.downloaded-title", defaultValue: "Qeditor %@ is ready")
             return String(format: template, a1)
         }
         static let later = String(localized: "app-update.later", defaultValue: "Later")
         static let quitAndInstall = String(localized: "app-update.quit-and-install", defaultValue: "Quit and Update")
         static let releaseNotes = String(localized: "app-update.release-notes", defaultValue: "Release Notes")
         static let sidebarAction = String(localized: "app-update.sidebar-action", defaultValue: "Update")
-        static let sidebarActionHelp = String(localized: "app-update.sidebar-action-help", defaultValue: "Download the latest WillDeep release.")
+        static let sidebarActionHelp = String(localized: "app-update.sidebar-action-help", defaultValue: "Download the latest Qeditor release.")
         static let sidebarSubtitle = String(localized: "app-update.sidebar-subtitle", defaultValue: "A newer build is available.")
         static func sidebarTitle(_ a1: String) -> String {
             let template = String(localized: "app-update.sidebar-title", defaultValue: "Update %@")
@@ -60,7 +60,7 @@ nonisolated enum L10n {
             return String(format: template, a1)
         }
         static func title(_ a1: String) -> String {
-            let template = String(localized: "app-update.title", defaultValue: "WillDeep %@ is available")
+            let template = String(localized: "app-update.title", defaultValue: "Qeditor %@ is available")
             return String(format: template, a1)
         }
     }
@@ -384,7 +384,7 @@ nonisolated enum L10n {
             return String(format: template, a1)
         }
         static func unknownAttachmentConfirmationMessage(_ a1: String, _ a2: String) -> String {
-            let template = String(localized: "composer.attach-file.unknown.message", defaultValue: "%@ has an unknown file type but is only %@. If you continue, WillDeep will decode and send it as plain text.")
+            let template = String(localized: "composer.attach-file.unknown.message", defaultValue: "%@ has an unknown file type but is only %@. If you continue, Qeditor will decode and send it as plain text.")
             return String(format: template, a1, a2)
         }
         static func unknownAttachmentTooLarge(_ a1: String) -> String {
@@ -413,7 +413,7 @@ nonisolated enum L10n {
             let template = String(localized: "composer.knowledge-folder.title", defaultValue: "Knowledge folders · %lld")
             return String(format: template, a1)
         }
-        static let insertSecretDescription = String(localized: "composer.insert-secret.description", defaultValue: "Add up to three secrets. Each secret is saved locally in Keychain; the model only sees placeholders, and WillDeep resolves them when a local tool runs.")
+        static let insertSecretDescription = String(localized: "composer.insert-secret.description", defaultValue: "Add up to three secrets. Each secret is saved locally in Keychain; the model only sees placeholders, and Qeditor resolves them when a local tool runs.")
         static let insertSecretHelp = String(localized: "composer.insert-secret.help", defaultValue: "Insert protected secret")
         static let insertSecretTitle = String(localized: "composer.insert-secret.title", defaultValue: "Insert Protected Secret")
         static let insertSecretUsage = String(localized: "composer.insert-secret.usage", defaultValue: "Use one row per password or token. After inserting, place the generated placeholders exactly where the command, header, or form field needs them.")
@@ -954,7 +954,7 @@ nonisolated enum L10n {
         static let costUnknown = String(localized: "model-usage.cost-unknown", defaultValue: "n/a")
         static let empty = String(localized: "model-usage.empty", defaultValue: "No model usage in this range yet.")
         static let footnoteEstimatedUsage = String(localized: "model-usage.footnote.estimated-usage", defaultValue: "≈ means token split was estimated from older session data.")
-        static let footnoteExternalDelegated = String(localized: "model-usage.footnote.external-delegated", defaultValue: "Delegated CLI calls are tracked separately because their real token usage and provider cache hits are not reported to WillDeep.")
+        static let footnoteExternalDelegated = String(localized: "model-usage.footnote.external-delegated", defaultValue: "Delegated CLI calls are tracked separately because their real token usage and provider cache hits are not reported to Qeditor.")
         static let footnoteUnknownAndEstimated = String(localized: "model-usage.footnote.unknown-and-estimated", defaultValue: "n/a means no built-in price for that model; ≈ means older token data was estimated.")
         static let footnoteUnknownPrice = String(localized: "model-usage.footnote.unknown-price", defaultValue: "n/a means no built-in price for that model or relay.")
         static let headerCache = String(localized: "model-usage.header.cache", defaultValue: "Cache")
@@ -1130,7 +1130,7 @@ nonisolated enum L10n {
         static let renameSessionCancel = String(localized: "sidebar.rename-session.cancel", defaultValue: "Cancel")
         static let sessionUnavailableAlertTitle = String(localized: "sidebar.session-unavailable.alert-title", defaultValue: "Conversation Unavailable")
         static func sessionUnavailableAlertMessage(_ title: String) -> String {
-            let template = String(localized: "sidebar.session-unavailable.alert-message", defaultValue: "“%@” could not be opened because its local history file is missing. WillDeep kept the sidebar entry so you can restore the file from backup. No new data was written over it.")
+            let template = String(localized: "sidebar.session-unavailable.alert-message", defaultValue: "“%@” could not be opened because its local history file is missing. Qeditor kept the sidebar entry so you can restore the file from backup. No new data was written over it.")
             return String(format: template, title)
         }
         static let sessionUnavailableConfirm = String(localized: "sidebar.session-unavailable.confirm", defaultValue: "OK")
@@ -1218,10 +1218,10 @@ nonisolated enum L10n {
             return String(format: template, a1)
         }
         static let browserAuthorizationTitle = String(localized: "tool-card.authorization.browser.title", defaultValue: "Browser")
-        static let browserChromeAuthorizationQuestion = String(localized: "tool-card.authorization.browser.chrome-question", defaultValue: "Allow WillDeep to control Chrome?")
-        static let browserEmbeddedAuthorizationQuestion = String(localized: "tool-card.authorization.browser.embedded-question", defaultValue: "Allow WillDeep to control Browser?")
+        static let browserChromeAuthorizationQuestion = String(localized: "tool-card.authorization.browser.chrome-question", defaultValue: "Allow Qeditor to control Chrome?")
+        static let browserEmbeddedAuthorizationQuestion = String(localized: "tool-card.authorization.browser.embedded-question", defaultValue: "Allow Qeditor to control Browser?")
         static let computerUseAuthorizationTitle = String(localized: "tool-card.authorization.computer-use.title", defaultValue: "Computer Use")
-        static let computerUseAuthorizationQuestion = String(localized: "tool-card.authorization.computer-use.question", defaultValue: "Allow WillDeep to control this Mac?")
+        static let computerUseAuthorizationQuestion = String(localized: "tool-card.authorization.computer-use.question", defaultValue: "Allow Qeditor to control this Mac?")
         static func alwaysAllowHelp(_ a1: String) -> String {
             let template = String(localized: "tool-card.always-allow.help", defaultValue: "Always allow future %@ commands")
             return String(format: template, a1)

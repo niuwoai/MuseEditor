@@ -24,7 +24,7 @@ private func applyLoadedEditorFile(
 
 extension QeditorCoreTests {
     @Test("willdeep open URL decodes a file path")
-    func testWillDeepOpenURLDecodesPath() throws {
+    func testQeditorOpenURLDecodesPath() throws {
         let path = "/tmp/willdeep cli path/\u{4e2d}\u{6587}.txt"
         var components = URLComponents()
         components.scheme = "qeditor"
@@ -612,15 +612,15 @@ extension QeditorCoreTests {
     func testEditorIndentationHelpers() {
         let source = "func run() {\n    print(\"ok\")\n}"
 
-        #expect(WillDeepTextView.leadingWhitespaceBefore(location: 17, in: source) == "    ")
-        #expect(WillDeepTextView.indentingLines("one\ntwo\n") == "    one\n    two\n")
-        #expect(WillDeepTextView.outdentingLines("    one\n\ttwo\n  three") == "one\ntwo\nthree")
+        #expect(QeditorTextView.leadingWhitespaceBefore(location: 17, in: source) == "    ")
+        #expect(QeditorTextView.indentingLines("one\ntwo\n") == "    one\n    two\n")
+        #expect(QeditorTextView.outdentingLines("    one\n\ttwo\n  three") == "one\ntwo\nthree")
     }
 
     @MainActor
     @Test("editor uses plain-text editing while retaining attributed highlighting")
     func testEditorUsesPlainTextEditingWithAttributedHighlighting() throws {
-        let textView = WillDeepTextView(frame: .zero)
+        let textView = QeditorTextView(frame: .zero)
         textView.isRichText = true
 
         textView.configureCodeEditingBehavior()
@@ -654,7 +654,7 @@ extension QeditorCoreTests {
     @MainActor
     @Test("editor selection applies a matched system foreground and background pair")
     func testEditorSelectionUsesMatchedSemanticColors() throws {
-        let textView = WillDeepTextView(frame: .zero)
+        let textView = QeditorTextView(frame: .zero)
 
         textView.configureCodeEditingBehavior()
 
@@ -671,7 +671,7 @@ extension QeditorCoreTests {
     @MainActor
     @Test("editor Command-arrow follows macOS line navigation")
     func testEditorCommandArrowMovesToLineBoundary() throws {
-        let textView = WillDeepTextView(frame: .zero)
+        let textView = QeditorTextView(frame: .zero)
         textView.string = "alpha\nbeta\ngamma"
         textView.setSelectedRange(NSRange(location: 8, length: 0))
 
@@ -685,7 +685,7 @@ extension QeditorCoreTests {
     @MainActor
     @Test("editor Command-Shift-arrow extends selection to line boundary")
     func testEditorCommandShiftArrowExtendsSelectionToLineBoundary() throws {
-        let textView = WillDeepTextView(frame: .zero)
+        let textView = QeditorTextView(frame: .zero)
         textView.string = "alpha\nbeta\ngamma"
         textView.setSelectedRange(NSRange(location: 8, length: 0))
 
@@ -820,7 +820,7 @@ extension QeditorCoreTests {
 
         #expect(appState.editorLanguageServiceFoldingIsAuthoritative)
 
-        let textView = WillDeepTextView(frame: .zero)
+        let textView = QeditorTextView(frame: .zero)
         textView.scopeGuideLanguage = .go
         textView.string = """
         package main

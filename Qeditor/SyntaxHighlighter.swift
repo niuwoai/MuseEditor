@@ -1,6 +1,6 @@
 //
 //  SyntaxHighlighter.swift
-//  WillDeep
+//  Qeditor
 //
 //  Regex-based multi-language syntax highlighting engine.
 //  Produces NSAttributedString with color attributes for

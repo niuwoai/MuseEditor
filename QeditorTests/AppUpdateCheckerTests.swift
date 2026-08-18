@@ -33,7 +33,7 @@ struct AppUpdateCheckerTests {
         let data = try #require("""
         {
           "version": "1.63.0-rc1",
-          "download_url": "https://meta.niuwoai.com/willdeep/WillDeep.dmg",
+          "download_url": "https://meta.niuwoai.com/qeditor/Qeditor.dmg",
           "release_notes_url": "https://meta.niuwoai.com/willdeep/releases/1.63.0-rc1.html",
           "minimum_system_version": "13.7",
           "notes": "自动更新测试"
@@ -43,7 +43,7 @@ struct AppUpdateCheckerTests {
         let meta = try JSONDecoder().decode(AppUpdateMeta.self, from: data)
 
         #expect(meta.version == "1.63.0-rc1")
-        #expect(meta.downloadURL.absoluteString == "https://meta.niuwoai.com/willdeep/WillDeep.dmg")
+        #expect(meta.downloadURL.absoluteString == "https://meta.niuwoai.com/qeditor/Qeditor.dmg")
         #expect(meta.releaseNotesURL?.absoluteString == "https://meta.niuwoai.com/willdeep/releases/1.63.0-rc1.html")
         #expect(meta.minimumSystemVersion == "13.7")
         #expect(meta.notes == "自动更新测试")
@@ -54,14 +54,14 @@ struct AppUpdateCheckerTests {
         let data = try #require("""
         {
           "version": "1.63.0",
-          "downloadURL": "https://meta.niuwoai.com/willdeep/WillDeep.dmg"
+          "downloadURL": "https://meta.niuwoai.com/qeditor/Qeditor.dmg"
         }
         """.data(using: .utf8))
 
         let meta = try JSONDecoder().decode(AppUpdateMeta.self, from: data)
 
         #expect(meta.version == "1.63.0")
-        #expect(meta.downloadURL.absoluteString == "https://meta.niuwoai.com/willdeep/WillDeep.dmg")
+        #expect(meta.downloadURL.absoluteString == "https://meta.niuwoai.com/qeditor/Qeditor.dmg")
     }
 
     @Test
@@ -73,7 +73,7 @@ struct AppUpdateCheckerTests {
             "update_available": true,
             "item": {
               "latest_version": "1.64.0-rc1",
-              "download_url": "https://some.im/downloads/WillDeep.dmg",
+              "download_url": "https://some.im/downloads/Qeditor.dmg",
               "release_notes": "Managed update"
             }
           }
@@ -83,7 +83,7 @@ struct AppUpdateCheckerTests {
         let meta = try AppUpdateChecker.decodeUpdateMeta(from: data)
 
         #expect(meta.version == "1.64.0-rc1")
-        #expect(meta.downloadURL.absoluteString == "https://some.im/downloads/WillDeep.dmg")
+        #expect(meta.downloadURL.absoluteString == "https://some.im/downloads/Qeditor.dmg")
         #expect(meta.notes == "Managed update")
     }
 

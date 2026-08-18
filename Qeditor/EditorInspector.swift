@@ -1,6 +1,6 @@
 //
 //  EditorInspector.swift
-//  WillDeep
+//  Qeditor
 //
 //  Created by rocky on 2026/5/27.
 //

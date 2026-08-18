@@ -1,6 +1,6 @@
 //
 //  EditorLanguageService.swift
-//  WillDeep
+//  Qeditor
 //
 //  First-stage IDE language service configuration for source editors.
 //

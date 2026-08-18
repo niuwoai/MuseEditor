@@ -1,6 +1,6 @@
 //
 //  EditorTerminalSwiftTerm.swift
-//  WillDeep
+//  Qeditor
 //
 //  SwiftTerm-backed editor bottom terminal + shared terminal appearance
 //  (font / colors / cursor style / interface-skin palette) used by both

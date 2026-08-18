@@ -1,6 +1,6 @@
 //
 //  EditorTerminalView.swift
-//  WillDeep
+//  Qeditor
 //
 //  Bottom terminal pane and Settings UI.
 //

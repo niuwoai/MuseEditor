@@ -1,6 +1,6 @@
 //
 //  BuiltInWorkspaceWallpaper.swift
-//  WillDeep
+//  Qeditor
 //
 //  Catalog and Settings preview for the wallpapers shipped inside the app.
 //  Persisted selections use a stable token instead of an App bundle path so

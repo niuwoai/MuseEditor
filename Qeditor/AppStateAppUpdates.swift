@@ -1,6 +1,6 @@
 //
 //  AppStateAppUpdates.swift
-//  WillDeep
+//  Qeditor
 //
 //  Background polling and Sparkle install action for some.im managed app updates.
 //
@@ -30,7 +30,7 @@ extension AppState {
             availableAppUpdate = try await AppUpdateChecker.fetchAvailableUpdate(currentVersion: currentVersion)
         } catch {
             #if DEBUG
-            NSLog("[WillDeep] managed update check failed: %@", error.localizedDescription)
+            NSLog("[Qeditor] managed update check failed: %@", error.localizedDescription)
             #endif
         }
     }

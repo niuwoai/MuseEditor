@@ -1,5 +1,24 @@
 # Changelog
 
+## [2.2.0-rc2] - 2026-08-18
+
+### Fixed
+
+- 界面上仍在自称 WillDeep。命令行工具安装完成后的中文提示写着「试试 willdeep」，
+  是因为上一版只改了源码里的英文 defaultValue，没动 `Localizable.xcstrings` 里
+  已有的各语言译文。
+
+### Changed
+
+- 全仓清除 WillDeep 品牌残留（`Qeditor/` 与测试目录下已归零）：
+  - `Localizable.xcstrings` 中 469 处译文；只改值不改 key，避免丢掉既有翻译
+  - 源码 `defaultValue` 文案、`NSLog` 前缀 `[WillDeep]` → `[Qeditor]`
+  - 打开面板提示语、终端捷径落盘目录名、ZMODEM 提示文案
+  - 类型名 `WillDeepTextView` → `QeditorTextView`、
+    `WillDeepKeychainStore` → `QeditorKeychainStore`（文件同步改名）
+  - 主窗口 frame autosave 名 `WillDeepMainWindow` → `QeditorMainWindow`；
+    代价是窗口位置会重记一次
+
 ## [2.2.0-rc1] - 2026-08-18
 
 ### Added

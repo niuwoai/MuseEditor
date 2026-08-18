@@ -54,13 +54,13 @@ extension QeditorCoreTests {
     private static func makeLiveEditorTextSystem(
         text: String,
         font: NSFont
-    ) -> (textView: WillDeepTextView, layoutManager: InvalidationSpyLayoutManager) {
+    ) -> (textView: QeditorTextView, layoutManager: InvalidationSpyLayoutManager) {
         let storage = NSTextStorage(string: text, attributes: [.font: font])
         let layoutManager = InvalidationSpyLayoutManager()
         storage.addLayoutManager(layoutManager)
         let container = NSTextContainer(size: NSSize(width: 400, height: 1_000_000))
         layoutManager.addTextContainer(container)
-        let textView = WillDeepTextView(
+        let textView = QeditorTextView(
             frame: NSRect(x: 0, y: 0, width: 400, height: 300),
             textContainer: container
         )

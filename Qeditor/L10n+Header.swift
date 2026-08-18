@@ -1,6 +1,6 @@
 //
 //  L10n+Header.swift
-//  WillDeep
+//  Qeditor
 //
 
 import Foundation

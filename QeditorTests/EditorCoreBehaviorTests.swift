@@ -384,9 +384,9 @@ struct EditorCoreBehaviorTests {
 
     // MARK: - App Opening
 
-    @Test("command line installer script forwards paths to WillDeep")
+    @Test("command line installer script forwards paths to Qeditor")
     func testCommandLineInstallerScript() {
-        let appURL = URL(fileURLWithPath: "/Applications/WillDeep.app")
+        let appURL = URL(fileURLWithPath: "/Applications/Qeditor.app")
         let script = CommandLineToolInstaller.scriptContent(appBundleURL: appURL)
 
         #expect(script.hasPrefix("#!/bin/zsh"))

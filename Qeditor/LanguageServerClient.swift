@@ -1,6 +1,6 @@
 //
 //  LanguageServerClient.swift
-//  WillDeep
+//  Qeditor
 //
 //  Process-backed JSON-RPC client for first-stage LSP integration.
 //

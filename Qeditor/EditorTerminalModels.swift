@@ -1,6 +1,6 @@
 //
 //  EditorTerminalModels.swift
-//  WillDeep
+//  Qeditor
 //
 //  Lightweight bottom terminal support for project commands.
 //
@@ -580,12 +580,12 @@ enum EditorTerminalEnvironmentParser {
     }
 }
 
-/// Builds the environment for WillDeep-owned interactive shells.
+/// Builds the environment for Qeditor-owned interactive shells.
 ///
 /// `CLAUDECODE=1` is intentionally limited to local user shells so `.zshrc`
 /// can use the same lightweight prompt path it uses for Claude Code. Delegated
 /// executor shells and SSH sessions must not receive the marker: otherwise a
-/// Claude CLI launched by WillDeep can mistake itself for a nested session.
+/// Claude CLI launched by Qeditor can mistake itself for a nested session.
 enum EditorTerminalLaunchEnvironment {
     static let claudeCodeCompatibilityKey = "CLAUDECODE"
     static let agentTerminalKey = "WILLDEEP_AGENT_TERMINAL"

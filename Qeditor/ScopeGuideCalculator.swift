@@ -1,6 +1,6 @@
 //
 //  ScopeGuideCalculator.swift
-//  WillDeep
+//  Qeditor
 //
 //  Lightweight block extraction for editor folding.
 //

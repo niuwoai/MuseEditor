@@ -1,6 +1,6 @@
 //
 //  AgentTerminalShortcuts.swift
-//  WillDeep
+//  Qeditor
 //
 //  Split out of AgentInteractiveTerminal.swift to keep files under the
 //  repository size limit. The terminal-shortcut subsystem is self-contained:
@@ -454,7 +454,7 @@ enum TerminalShortcutStore {
         if let directoryOverride { return directoryOverride }
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
-        return base.appendingPathComponent("WillDeep", isDirectory: true)
+        return base.appendingPathComponent("Qeditor", isDirectory: true)
             .appendingPathComponent("terminal-shortcuts", isDirectory: true)
     }
 

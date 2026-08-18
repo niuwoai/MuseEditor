@@ -195,8 +195,8 @@ enum EditorCredentialStore {
     /// "wants to use your confidential information" dialog after an update.
     /// The Data Protection Keychain uses the signed app access group instead
     /// and follows the Mac's normal login / Touch ID unlock state.
-    nonisolated static let usesDataProtectionKeychain = WillDeepKeychainStore.usesDataProtectionKeychain
-    nonisolated static let appCredentialAccessGroup = WillDeepKeychainStore.accessGroup
+    nonisolated static let usesDataProtectionKeychain = QeditorKeychainStore.usesDataProtectionKeychain
+    nonisolated static let appCredentialAccessGroup = QeditorKeychainStore.accessGroup
 
     nonisolated(unsafe) private static var testKeychainServiceOverride: String?
     nonisolated(unsafe) private static var testKeychainStorage: [String: String]?
@@ -303,7 +303,7 @@ enum EditorCredentialStore {
             return errSecSuccess
         }
 
-        return WillDeepKeychainStore.save(
+        return QeditorKeychainStore.save(
             trimmed,
             service: keychainService,
             account: account
@@ -320,7 +320,7 @@ enum EditorCredentialStore {
             return xctestKeychainStorage[account] ?? ""
         }
 
-        return WillDeepKeychainStore.load(
+        return QeditorKeychainStore.load(
             service: keychainService,
             account: account
         ) ?? ""
@@ -338,7 +338,7 @@ enum EditorCredentialStore {
             return xctestKeychainStorage.keys.filter { $0.hasPrefix(prefix) }.sorted()
         }
 
-        return WillDeepKeychainStore.accounts(
+        return QeditorKeychainStore.accounts(
             service: keychainService,
             matchingPrefix: prefix
         )
@@ -355,7 +355,7 @@ enum EditorCredentialStore {
             return
         }
 
-        WillDeepKeychainStore.delete(service: keychainService, account: account)
+        QeditorKeychainStore.delete(service: keychainService, account: account)
     }
 
     nonisolated static func isReference(_ value: String) -> Bool {

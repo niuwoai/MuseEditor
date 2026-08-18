@@ -1,6 +1,6 @@
 //
 //  AppUpdateChecker.swift
-//  WillDeep
+//  Qeditor
 //
 //  Lightweight update metadata check for the sidebar. Sparkle owns the
 //  signed download, privileged install handoff, rollback, and relaunch.

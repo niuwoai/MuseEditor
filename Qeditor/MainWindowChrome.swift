@@ -158,7 +158,9 @@ struct WindowChromeConfigurator: NSViewRepresentable {
     /// re-enters `configure(_:)` every runloop turn for ~30 ticks and
     /// we don't want to keep stomping the user's manual resize.
     private static let frameAutosaveAppliedWindows = NSHashTable<NSWindow>.weakObjects()
-    private static let mainWindowFrameAutosaveName = "WillDeepMainWindow"
+    // 改名会让窗口位置重记一次（旧键 QeditorMainWindow 下的记录不再读取），
+    // 一次性代价，换掉最后一处品牌残留。
+    private static let mainWindowFrameAutosaveName = "QeditorMainWindow"
     /// AppKit refuses to bind the same autosave name to more than one
     /// window at a time (you get a runtime warning and the second binding
     /// is silently ignored), so we only attach `setFrameAutosaveName` to

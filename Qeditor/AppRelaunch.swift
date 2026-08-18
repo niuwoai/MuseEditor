@@ -1,6 +1,6 @@
 //
 //  AppRelaunch.swift
-//  WillDeep
+//  Qeditor
 //
 //  切换界面语言后需要重启才能生效(Bundle 的 .lproj 在进程启动时就定住
 //  了)。让用户自己「退出 → 再打开」摩擦太大,这里提供一个「立即重启」:

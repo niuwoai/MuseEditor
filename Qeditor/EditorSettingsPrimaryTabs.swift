@@ -1,6 +1,6 @@
 //
 //  EditorSettingsPrimaryTabs.swift
-//  WillDeep
+//  Qeditor
 //
 //  Primary Settings tabs for editor typography, visual format, and
 //  workspace behavior. Split from EditorSettingsView.swift so the

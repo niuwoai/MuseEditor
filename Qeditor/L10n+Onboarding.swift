@@ -1,6 +1,6 @@
 //
 //  L10n+Onboarding.swift
-//  WillDeep
+//  Qeditor
 //
 
 import Foundation
@@ -13,7 +13,7 @@ extension L10n {
         }
 
         enum Navigation {
-            static let productName = String(localized: "onboarding.navigation.product-name", defaultValue: "WillDeep")
+            static let productName = String(localized: "onboarding.navigation.product-name", defaultValue: "Qeditor")
             static let setupTitle = String(localized: "onboarding.navigation.setup-title", defaultValue: "Quick setup")
             static let welcome = String(localized: "onboarding.navigation.welcome", defaultValue: "Welcome")
             static let someIM = String(localized: "onboarding.navigation.some-im", defaultValue: "some.im account")
@@ -24,9 +24,9 @@ extension L10n {
 
         enum SomeIM {
             static let title = String(localized: "onboarding.some-im.title", defaultValue: "Sign in to some.im")
-            static let subtitle = String(localized: "onboarding.some-im.subtitle", defaultValue: "The fastest way to make WillDeep useful. One account configures chat, image and video generation, and vision fallback.")
+            static let subtitle = String(localized: "onboarding.some-im.subtitle", defaultValue: "The fastest way to make Qeditor useful. One account configures chat, image and video generation, and vision fallback.")
             static let signInTitle = String(localized: "onboarding.some-im.sign-in-title", defaultValue: "Continue securely in your browser")
-            static let signInDetail = String(localized: "onboarding.some-im.sign-in-detail", defaultValue: "We'll wait here while you sign in, then connect WillDeep automatically.")
+            static let signInDetail = String(localized: "onboarding.some-im.sign-in-detail", defaultValue: "We'll wait here while you sign in, then connect Qeditor automatically.")
             static let chatCapability = String(localized: "onboarding.some-im.capability.chat", defaultValue: "AI chat")
             static let mediaCapability = String(localized: "onboarding.some-im.capability.media", defaultValue: "Images & video")
             static let visionCapability = String(localized: "onboarding.some-im.capability.vision", defaultValue: "Vision fallback")
@@ -39,7 +39,7 @@ extension L10n {
 
         enum Welcome {
             static let eyebrow = String(localized: "onboarding.welcome.eyebrow", defaultValue: "A few quick choices")
-            static let title = String(localized: "onboarding.welcome.title", defaultValue: "Welcome to WillDeep")
+            static let title = String(localized: "onboarding.welcome.title", defaultValue: "Welcome to Qeditor")
             static let subtitle = String(localized: "onboarding.welcome.subtitle", defaultValue: "Set up your AI connection now. You can change every choice later.")
             static let someIMTitle = String(localized: "onboarding.welcome.some-im-title", defaultValue: "Start with some.im")
             static let someIMDetail = String(localized: "onboarding.welcome.some-im-detail", defaultValue: "Sign in once for managed chat, image, video, and vision models.")
@@ -74,13 +74,13 @@ extension L10n {
         enum Done {
             static let eyebrow = String(localized: "onboarding.done.eyebrow", defaultValue: "Setup complete")
             static let title = String(localized: "onboarding.done.title", defaultValue: "You're ready to build")
-            static let subtitle = String(localized: "onboarding.done.subtitle", defaultValue: "WillDeep is ready. Here's what was configured on this Mac.")
+            static let subtitle = String(localized: "onboarding.done.subtitle", defaultValue: "Qeditor is ready. Here's what was configured on this Mac.")
             static let aiTitle = String(localized: "onboarding.done.ai-title", defaultValue: "AI connection")
             static let settingsTitle = String(localized: "onboarding.done.settings-title", defaultValue: "Settings")
             static let providerReady = String(localized: "onboarding.done.provider-ready", defaultValue: "Your AI provider is saved and active.")
             static let aiLater = String(localized: "onboarding.done.ai-later", defaultValue: "Not configured yet. Add a provider from Settings when you're ready.")
             static let settingsDetail = String(localized: "onboarding.done.settings-detail", defaultValue: "Press ⌘, anytime to change providers, memory, or skills.")
-            static let tipAgent = String(localized: "onboarding.done.tip-agent", defaultValue: "Start with a plain-language request. WillDeep will inspect the workspace, use tools, and show its progress.")
+            static let tipAgent = String(localized: "onboarding.done.tip-agent", defaultValue: "Start with a plain-language request. Qeditor will inspect the workspace, use tools, and show its progress.")
             static func someIMReady(_ a1: String) -> String {
                 let template = String(localized: "onboarding.done.some-im-ready", defaultValue: "some.im is connected as %@.")
                 return String(format: template, a1)
@@ -97,7 +97,7 @@ extension L10n {
             static let startSetup = String(localized: "onboarding.footer.start-setup", defaultValue: "Start setup")
             static let skipForNow = String(localized: "onboarding.footer.skip-for-now", defaultValue: "Skip for now")
             static let saveContinue = String(localized: "onboarding.footer.save-continue", defaultValue: "Save & Continue")
-            static let getStarted = String(localized: "onboarding.footer.get-started", defaultValue: "Open WillDeep")
+            static let getStarted = String(localized: "onboarding.footer.get-started", defaultValue: "Open Qeditor")
             static func stepProgress(_ a1: String, _ a2: String) -> String {
                 let template = String(localized: "onboarding.footer.step-progress", defaultValue: "Step %@ of %@")
                 return String(format: template, a1, a2)

@@ -1,6 +1,6 @@
 //
 //  ContentView.swift
-//  WillDeep
+//  Qeditor
 //
 //  Created by rocky on 2026/5/27.
 //
@@ -72,7 +72,7 @@ struct ContentView: View {
             // 1.85.0-rc5：app 退到后台 / 窗口被遮挡时不刷新。原先 3s 一
             // 跳，每跳 fork 4 个 git 子进程（rev-parse / branch /
             // status -uall / diff --numstat），12 小时 ~5.7 万次
-            // fork/exec，是 Activity Monitor 上 WillDeep 长期霸榜能耗
+            // fork/exec，是 Activity Monitor 上长期霸榜能耗
             // 的主因。
             guard scenePhase == .active else { return }
             appState.refreshExternalFileStatus()

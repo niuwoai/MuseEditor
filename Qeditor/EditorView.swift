@@ -1,6 +1,6 @@
 //
 //  EditorView.swift
-//  WillDeep
+//  Qeditor
 //
 //  Created by rocky on 2026/5/27.
 //
@@ -136,7 +136,7 @@ struct EditorView: NSViewRepresentable {
 
     func makeNSView(context: Context) -> NSScrollView {
         let scrollView = NSScrollView()
-        let textView = WillDeepTextView()
+        let textView = QeditorTextView()
 
         scrollView.hasVerticalScroller = true
         scrollView.hasHorizontalScroller = false
@@ -158,7 +158,7 @@ struct EditorView: NSViewRepresentable {
         textView.textContainer?.lineFragmentPadding = 0
         configureTextViewGeometry(textView, in: scrollView)
         textView.delegate = context.coordinator
-        // inlay hints 靠这个回调跟随编辑位移（见 WillDeepTextView.shiftInlayHints）。
+        // inlay hints 靠这个回调跟随编辑位移（见 QeditorTextView.shiftInlayHints）。
         textView.textStorage?.delegate = textView
         textView.layoutManager?.delegate = context.coordinator
         // NOTE: non-contiguous layout was tried here to speed up tab switching,
@@ -238,7 +238,7 @@ struct EditorView: NSViewRepresentable {
     }
 
     func updateNSView(_ nsView: NSScrollView, context: Context) {
-        guard let textView = nsView.documentView as? WillDeepTextView else { return }
+        guard let textView = nsView.documentView as? QeditorTextView else { return }
 
         context.coordinator.parent = self
         // NSTextView owns the marked-text buffer while a CJK input method is
@@ -401,7 +401,7 @@ struct EditorView: NSViewRepresentable {
         }
     }
 
-    private func configureTextViewGeometry(_ textView: WillDeepTextView, in scrollView: NSScrollView) {
+    private func configureTextViewGeometry(_ textView: QeditorTextView, in scrollView: NSScrollView) {
         textView.minSize = NSSize(width: 0, height: scrollView.contentSize.height)
         textView.maxSize = NSSize(
             width: CGFloat.greatestFiniteMagnitude,
@@ -479,7 +479,7 @@ struct EditorView: NSViewRepresentable {
         /// LSP scheduling, cursor publication, and gutter refresh are safely
         /// coalesced across a short typing burst.
         private var postInputWorkItem: DispatchWorkItem?
-        private weak var pendingInputTextView: WillDeepTextView?
+        private weak var pendingInputTextView: QeditorTextView?
         private var pendingInputChangedText = false
         private var pendingInputMarksDocumentDirty = false
         private static let postInputDelay: TimeInterval = 0.05
@@ -546,7 +546,7 @@ struct EditorView: NSViewRepresentable {
         }
 
         func textDidChange(_ notification: Notification) {
-            guard let textView = notification.object as? WillDeepTextView else { return }
+            guard let textView = notification.object as? QeditorTextView else { return }
             // Marked text is AppKit-owned provisional input, not document
             // content yet. Publishing it to SwiftUI or scheduling a whole
             // text-storage replacement cancels the IME candidate session and
@@ -578,7 +578,7 @@ struct EditorView: NSViewRepresentable {
         }
 
         func textViewDidChangeSelection(_ notification: Notification) {
-            guard let textView = notification.object as? WillDeepTextView else { return }
+            guard let textView = notification.object as? QeditorTextView else { return }
             textView.invalidateCurrentLineHighlight()
             guard !textView.hasMarkedText() else { return }
             schedulePostInputWork(
@@ -589,7 +589,7 @@ struct EditorView: NSViewRepresentable {
         }
 
         private func schedulePostInputWork(
-            for textView: WillDeepTextView,
+            for textView: QeditorTextView,
             textChanged: Bool,
             marksDocumentDirty: Bool
         ) {
@@ -652,7 +652,7 @@ struct EditorView: NSViewRepresentable {
         @objc func visibleRectDidChange(_ notification: Notification) {
             guard let clipView = notification.object as? NSClipView,
                   let scrollView = clipView.enclosingScrollView,
-                  let textView = scrollView.documentView as? WillDeepTextView else {
+                  let textView = scrollView.documentView as? QeditorTextView else {
                 return
             }
             refreshEditorChrome(for: textView)
@@ -678,7 +678,7 @@ struct EditorView: NSViewRepresentable {
             in textContainer: NSTextContainer,
             forGlyphRange glyphRange: NSRange
         ) -> Bool {
-            guard let textView = textContainer.textView as? WillDeepTextView,
+            guard let textView = textContainer.textView as? QeditorTextView,
                   textView.isFoldedGlyphRange(glyphRange, layoutManager: layoutManager) else {
                 return true
             }
@@ -690,7 +690,7 @@ struct EditorView: NSViewRepresentable {
             return true
         }
 
-        func applyAppearance(to textView: WillDeepTextView, in scrollView: NSScrollView) {
+        func applyAppearance(to textView: QeditorTextView, in scrollView: NSScrollView) {
             let theme = parent.settings.theme
             let font = parent.settings.editorFont()
             let paragraphStyle = parent.settings.editorParagraphStyle()
@@ -706,7 +706,7 @@ struct EditorView: NSViewRepresentable {
             textView.drawsBackground = true
             textView.backgroundColor = editorBackgroundColor
             textView.insertionPointColor = theme.insertionPointColor
-            textView.selectedTextAttributes = WillDeepTextView.codeSelectionTextAttributes
+            textView.selectedTextAttributes = QeditorTextView.codeSelectionTextAttributes
             textView.currentLineColor = theme.currentLineBackgroundColor
             textView.foldedPlaceholderColor = theme.gutterTextColor
             textView.foldedPlaceholderBackgroundColor = theme.gutterTextColor.withAlphaComponent(0.12)
@@ -737,7 +737,7 @@ struct EditorView: NSViewRepresentable {
             textView.needsDisplay = true
         }
 
-        func applyText(_ newText: String, to textView: WillDeepTextView) {
+        func applyText(_ newText: String, to textView: QeditorTextView) {
             highlightGeneration += 1
             let generation = highlightGeneration
             textView.invalidateFoldableGuidesCache()
@@ -814,7 +814,7 @@ struct EditorView: NSViewRepresentable {
         /// result in place so layout and scroll position are preserved. Skips
         /// regions already highlighted.
         private func highlightVisibleRange(
-            in textView: WillDeepTextView,
+            in textView: QeditorTextView,
             language: Language,
             settings: EditorSettings
         ) {
@@ -854,7 +854,7 @@ struct EditorView: NSViewRepresentable {
 
         /// The visible character range expanded to line boundaries plus an
         /// overscan margin, clamped to the document. `nil` if nothing is laid out.
-        private func visibleHighlightRange(in textView: WillDeepTextView) -> NSRange? {
+        private func visibleHighlightRange(in textView: QeditorTextView) -> NSRange? {
             guard let layoutManager = textView.layoutManager,
                   let container = textView.textContainer else { return nil }
 
@@ -888,7 +888,7 @@ struct EditorView: NSViewRepresentable {
         ///   layout pass — the difference between an instant switch and a 1-2s
         ///   stall on a large file.
         private func replaceTextStorage(
-            in textView: WillDeepTextView,
+            in textView: QeditorTextView,
             with attributed: NSAttributedString,
             preserveViewport: Bool = true
         ) {
@@ -927,7 +927,7 @@ struct EditorView: NSViewRepresentable {
         private var highlightedDocumentHighlightRanges: [NSRange] = []
         private var highlightedDocumentLinkRanges: [NSRange] = []
 
-        func applyDiagnosticHighlights(to textView: WillDeepTextView) {
+        func applyDiagnosticHighlights(to textView: QeditorTextView) {
             guard let layoutManager = textView.layoutManager else { return }
             let length = (textView.string as NSString).length
 
@@ -1023,7 +1023,7 @@ struct EditorView: NSViewRepresentable {
             }
         }
 
-        private func refreshVisibleTextLayout(for textView: WillDeepTextView) {
+        private func refreshVisibleTextLayout(for textView: QeditorTextView) {
             guard let layoutManager = textView.layoutManager,
                   let textContainer = textView.textContainer else {
                 textView.needsDisplay = true
@@ -1056,7 +1056,7 @@ struct EditorView: NSViewRepresentable {
             let offsetWithinLine: CGFloat
         }
 
-        private func topVisibleAnchor(in textView: WillDeepTextView) -> ScrollAnchor? {
+        private func topVisibleAnchor(in textView: QeditorTextView) -> ScrollAnchor? {
             guard let layoutManager = textView.layoutManager,
                   let textContainer = textView.textContainer,
                   textView.enclosingScrollView != nil else {
@@ -1088,7 +1088,7 @@ struct EditorView: NSViewRepresentable {
         /// Scrolls so the anchored line is restored to the same sub-pixel position
         /// it held before the text storage was replaced, after forcing layout so
         /// the document height is correct.
-        private func restoreTopVisibleAnchor(_ anchor: ScrollAnchor?, in textView: WillDeepTextView) {
+        private func restoreTopVisibleAnchor(_ anchor: ScrollAnchor?, in textView: QeditorTextView) {
             guard let anchor,
                   let layoutManager = textView.layoutManager,
                   let textContainer = textView.textContainer,
@@ -1123,7 +1123,7 @@ struct EditorView: NSViewRepresentable {
             textView.enclosingScrollView?.reflectScrolledClipView(clipView)
         }
 
-        func applySearchHighlights(to textView: WillDeepTextView, scrollToActiveMatch: Bool = true) {
+        func applySearchHighlights(to textView: QeditorTextView, scrollToActiveMatch: Bool = true) {
             guard let textStorage = textView.textStorage else { return }
 
             let fullRange = NSRange(location: 0, length: textStorage.length)
@@ -1153,7 +1153,7 @@ struct EditorView: NSViewRepresentable {
             refreshEditorChrome(for: textView)
         }
 
-        private func refreshEditorChrome(for textView: WillDeepTextView, redrawTextView: Bool = true) {
+        private func refreshEditorChrome(for textView: QeditorTextView, redrawTextView: Bool = true) {
             // Only re-apply folding when scopes are actually folded. Applying it
             // unconditionally forced a full-document glyph/layout invalidation on
             // every caret move, which produced severe arrow-key lag.
@@ -1169,7 +1169,7 @@ struct EditorView: NSViewRepresentable {
         /// `true` so the caller restores the incoming tab afterwards. Returns
         /// `false` when this is the same tab (an edit/setting change, not a
         /// switch), where state must be left untouched.
-        func beginTabTransitionIfNeeded(to newTabID: UUID?, in textView: WillDeepTextView) -> Bool {
+        func beginTabTransitionIfNeeded(to newTabID: UUID?, in textView: QeditorTextView) -> Bool {
             guard newTabID != currentTabID else { return false }
 
             if let outgoing = currentTabID {
@@ -1193,7 +1193,7 @@ struct EditorView: NSViewRepresentable {
         /// fragment's Y depends on every fragment above it: without ensuring
         /// layout from 0 to the target, the rect comes from partial layout and
         /// lands hundreds of lines off.
-        func finishTabTransition(to newTabID: UUID?, in textView: WillDeepTextView) {
+        func finishTabTransition(to newTabID: UUID?, in textView: QeditorTextView) {
             guard let newTabID, let saved = tabEditingState[newTabID] else { return }
 
             let length = (textView.string as NSString).length
@@ -1227,7 +1227,7 @@ struct EditorView: NSViewRepresentable {
 
         /// Character index at the top edge of the current viewport (lazy layout
         /// safe — only queries the visible rect).
-        private func topVisibleCharacterIndex(in textView: WillDeepTextView) -> Int {
+        private func topVisibleCharacterIndex(in textView: QeditorTextView) -> Int {
             guard let layoutManager = textView.layoutManager,
                   let container = textView.textContainer else { return 0 }
             let visibleRect = textView.visibleRect
@@ -1235,7 +1235,7 @@ struct EditorView: NSViewRepresentable {
             return layoutManager.characterIndexForGlyph(at: glyphRange.location)
         }
 
-        func navigate(toLine line: Int, in textView: WillDeepTextView) {
+        func navigate(toLine line: Int, in textView: QeditorTextView) {
             let range = Self.rangeForLine(line, in: textView.string)
             textView.window?.makeFirstResponder(textView)
             textView.setSelectedRange(NSRange(location: range.location, length: 0))
@@ -1251,7 +1251,7 @@ struct EditorView: NSViewRepresentable {
             }
         }
 
-        func select(range: NSRange, in textView: WillDeepTextView) {
+        func select(range: NSRange, in textView: QeditorTextView) {
             let length = (textView.string as NSString).length
             let safeLocation = min(max(0, range.location), length)
             let safeEnd = min(max(safeLocation, NSMaxRange(range)), length)
@@ -1294,7 +1294,7 @@ struct EditorView: NSViewRepresentable {
             return NSRange(location: nsText.length, length: 0)
         }
 
-        private func publishCursorPosition(for textView: WillDeepTextView) {
+        private func publishCursorPosition(for textView: QeditorTextView) {
             let selectedRange = textView.selectedRange()
             let content = textView.string
             let position = Self.lineAndColumn(for: selectedRange.location, in: content)
@@ -1320,7 +1320,7 @@ struct EditorView: NSViewRepresentable {
         private var highlightedBracketRanges: [NSRange] = []
         private static let bracketMatchScanLimit = 120_000
 
-        private func applyBracketHighlight(to textView: WillDeepTextView) {
+        private func applyBracketHighlight(to textView: QeditorTextView) {
             guard let layoutManager = textView.layoutManager else { return }
             let length = (textView.string as NSString).length
 
@@ -1491,7 +1491,7 @@ struct EditorView: NSViewRepresentable {
 
         // MARK: - Debounced Highlighting
 
-        private func applyLiveEditorCJKFallbackFonts(to textView: WillDeepTextView) {
+        private func applyLiveEditorCJKFallbackFonts(to textView: QeditorTextView) {
             guard let textStorage = textView.textStorage, textStorage.length > 0 else {
                 return
             }
@@ -1530,7 +1530,7 @@ struct EditorView: NSViewRepresentable {
         /// Schedules a debounced re-highlight of the current document content.
         /// The highlight runs on a background queue and results are applied on
         /// the main thread, preserving cursor/selection position.
-        private func scheduleHighlight(textView: WillDeepTextView) {
+        private func scheduleHighlight(textView: QeditorTextView) {
             guard let lang = currentLanguage else { return }
 
             highlightWorkItem?.cancel()

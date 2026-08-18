@@ -1,8 +1,8 @@
 //
-//  WillDeepKeychainStore.swift
-//  WillDeep
+//  QeditorKeychainStore.swift
+//  Qeditor
 //
-//  Shared macOS Keychain transport for every WillDeep-owned credential
+//  Shared macOS Keychain transport for every Qeditor-owned credential
 //  service. New rows live in the Data Protection Keychain under the signed
 //  app access group; legacy file-Keychain rows are read once and migrated.
 //
@@ -11,7 +11,7 @@ import Foundation
 import LocalAuthentication
 import Security
 
-nonisolated enum WillDeepKeychainStore {
+nonisolated enum QeditorKeychainStore {
     static let accessGroup = "ZH2S7D6PL6.com.willdeep.app"
     static let usesDataProtectionKeychain = true
 

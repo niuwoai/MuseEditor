@@ -1,9 +1,9 @@
 //
 //  AppUpdateController.swift
-//  WillDeep
+//  Qeditor
 //
 //  Sparkle owns the privileged install handoff: it downloads and verifies the
-//  signed DMG, waits for WillDeep to terminate, atomically replaces the app,
+//  signed DMG, waits for Qeditor to terminate, atomically replaces the app,
 //  rolls back on failure, and relaunches the installed version.
 //
 
@@ -113,7 +113,7 @@ final class AppUpdateController: NSObject, SPUUpdaterDelegate {
     }
 
     private nonisolated static func log(_ message: String) {
-        NSLog("[WillDeep] %@", message)
+        NSLog("[Qeditor] %@", message)
     }
 
     private static var isRunningTests: Bool {

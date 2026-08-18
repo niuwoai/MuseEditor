@@ -1,6 +1,6 @@
 //
 //  QeditorUITests.swift
-//  WillDeepUITests
+//  QeditorUITests
 //
 //  Created by rocky on 2026/5/27.
 //

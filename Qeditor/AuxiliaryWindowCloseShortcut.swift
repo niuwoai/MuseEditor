@@ -1,11 +1,11 @@
 //
 //  AuxiliaryWindowCloseShortcut.swift
-//  WillDeep
+//  Qeditor
 //
 //  1.85.0-rc14:把「独立 NSWindowController 起的辅助窗口要支持 Cmd+W
 //  关窗」这件事抽成一个小帮手。
 //
-//  背景:WillDeep 的主菜单挂在 editor 窗口的 scene 上,而我们用
+//  背景:Qeditor 的主菜单挂在 editor 窗口的 scene 上,而我们用
 //  NSWindowController 单独 spawn 出来的辅助窗口(Markdown table detail、
 //  transcript reader、single-message reader 之类)不在那条响应链里,
 //  Cmd+W 默认就没人接,用户只能去点红绿灯关 —— 反映出来就是「打开了关

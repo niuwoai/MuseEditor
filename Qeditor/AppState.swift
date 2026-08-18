@@ -1,6 +1,6 @@
 //
 //  AppState.swift
-//  WillDeep
+//  Qeditor
 //
 //  Created by rocky on 2026/5/27.
 //
@@ -10,7 +10,7 @@ import Foundation
 import SwiftUI
 import AppKit
 
-/// Central observable state hub for the WillDeep app.
+/// Central observable state hub for the Qeditor app.
 /// Manages the currently opened file URL, its text content, the dirty (edited) flag,
 /// and the root directory for the sidebar file tree.
 final class AppState: ObservableObject {

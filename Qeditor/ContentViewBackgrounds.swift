@@ -36,7 +36,7 @@ struct WorkspaceWindowBackground: View {
 /// laid out per `EditorSettings.windowBackgroundImageMode` and
 /// `…Scale`. Shared by the Editor detail area and the standalone Agent
 /// window so the same official wallpaper setting follows the user across
-/// WillDeep's two work surfaces.
+/// Qeditor's two work surfaces.
 struct WorkspaceWallpaperBackground: View {
     let settings: EditorSettings
     var appliesAgentEffects = false

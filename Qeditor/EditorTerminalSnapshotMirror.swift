@@ -1,6 +1,6 @@
 //
 //  EditorTerminalSnapshotMirror.swift
-//  WillDeep
+//  Qeditor
 //
 //  A head-less SwiftTerm `Terminal` that mirrors an interactive terminal's
 //  PTY output on a dedicated background queue, so `terminal_snapshot` can

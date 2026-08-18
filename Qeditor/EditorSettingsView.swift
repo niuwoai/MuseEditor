@@ -1,6 +1,6 @@
 //
 //  EditorSettingsView.swift
-//  WillDeep
+//  Qeditor
 //
 //  Preferences UI for editor appearance.
 //

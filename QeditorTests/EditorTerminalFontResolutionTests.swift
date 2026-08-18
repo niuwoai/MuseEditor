@@ -36,7 +36,7 @@ struct EditorTerminalFontResolutionTests {
         // A family name that cannot exist on any machine — the probe must
         // fail and byID must report "not installed", same as the old
         // full-enumeration lookup did.
-        #expect(EditorTerminalFont.byID("nf:WillDeep Bogus Nerd Font 9F3A") == nil)
+        #expect(EditorTerminalFont.byID("nf:Qeditor Bogus Nerd Font 9F3A") == nil)
     }
 
     @Test("未知 ID 返回 nil")
@@ -48,7 +48,7 @@ struct EditorTerminalFontResolutionTests {
     @Test("normalized() 把未安装字体的设置回退到默认字体")
     func normalizedFallsBackForMissingFont() {
         var settings = EditorTerminalSettings.default
-        settings.fontName = "nf:WillDeep Bogus Nerd Font 9F3A"
+        settings.fontName = "nf:Qeditor Bogus Nerd Font 9F3A"
         let normalized = settings.normalized()
         #expect(normalized.fontName == EditorTerminalFont.preferredDefaultID)
     }

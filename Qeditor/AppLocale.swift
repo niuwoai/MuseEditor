@@ -1,6 +1,6 @@
 //
 //  AppLocale.swift
-//  WillDeep
+//  Qeditor
 //
 //  1.85.0-rc16:用户反馈「输出的 memory / skill 要本地化,用户的语言是
 //  什么就要用什么形式输出。所以 app 启动时要检测当前的语言并全局共享

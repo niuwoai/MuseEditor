@@ -3,7 +3,7 @@
 //  Qeditor
 //
 //  Typography choices shared by the Markdown preview and the editor
-//  settings pane. Symbol names are kept as-is from the original WillDeep
+//  settings pane. Symbol names are kept as-is from the original Qeditor
 //  transcript renderer so the preview code stays untouched.
 //
 

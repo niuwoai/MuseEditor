@@ -1,6 +1,6 @@
 //
 //  EditorSettingsSupport.swift
-//  WillDeep
+//  Qeditor
 //
 //  Small SwiftUI/AppKit support views used by Settings. The main
 //  EditorSettingsView keeps the tab structure and settings state; this

@@ -1,6 +1,6 @@
 //
 //  EditorAppearance.swift
-//  WillDeep
+//  Qeditor
 //
 //  Editor appearance settings, built-in fonts, and built-in color themes.
 //

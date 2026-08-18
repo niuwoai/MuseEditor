@@ -17,7 +17,7 @@ enum TestDefaultsHygiene {
     /// 本仓库测试所有一次性 suite 的命名前缀。新增一次性 suite 命名时
     /// 在此登记，前缀必须是 UUID 段之前的完整字面量，含结尾分隔符——
     /// 点或连字符，按实际命名字面量写（如 `willdeep-runtime-store-` 的
-    /// UUID 直接用连字符相接），避免误伤 `com.willdeep.app`、`WillDeep`
+    /// UUID 直接用连字符相接），避免误伤 `com.willdeep.app`、`Qeditor`
     /// 等真实配置域。
     private nonisolated static let disposableSuitePrefixes = [
         "CollaborationConnectorSettingsTests.",

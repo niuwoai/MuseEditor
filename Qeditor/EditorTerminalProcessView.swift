@@ -1,6 +1,6 @@
 //
 //  AgentInteractiveTerminal.swift
-//  WillDeep
+//  Qeditor
 //
 //  Interactive Agent-mode terminal. Rebuilt on SwiftTerm
 //  (LocalProcessTerminalView) so each tab is a real VT100/ANSI terminal
@@ -1919,7 +1919,7 @@ final class EditorTerminalController: ObservableObject {
             throw TerminalOperationError.invalidArgument(
                 "The previously active SSH terminal \"\(closedRemoteRoute.title)\" "
                     + "(\(closedRemoteRoute.target)) was closed. Nothing was executed, and "
-                    + "WillDeep did not fall back to a local shell. Open or explicitly select "
+                    + "Qeditor did not fall back to a local shell. Open or explicitly select "
                     + "the intended terminal tab, call terminal_snapshot to verify its host, "
                     + "then retry."
             )

@@ -1,6 +1,6 @@
 //
 //  EditorLanguageServiceManager.swift
-//  WillDeep
+//  Qeditor
 //
 //  Owns process-backed LSP sessions for editor files.
 //

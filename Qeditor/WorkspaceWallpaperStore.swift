@@ -1,8 +1,8 @@
 //
 //  WorkspaceWallpaperStore.swift
-//  WillDeep
+//  Qeditor
 //
-//  Installs user-selected workspace wallpaper images into WillDeep's own
+//  Installs user-selected workspace wallpaper images into Qeditor's own
 //  Application Support directory. Keeping a managed copy means the wallpaper
 //  survives when the original file is moved, renamed, or lives on removable
 //  media.

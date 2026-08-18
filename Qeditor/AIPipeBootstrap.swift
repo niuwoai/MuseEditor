@@ -1,6 +1,6 @@
 //
 //  AIPipeBootstrap.swift
-//  WillDeep
+//  Qeditor
 //
 //  Keeps AIPipe crash/log reporting optional at runtime. Release builds
 //  compile the API configuration from a generated DerivedData source file;

@@ -1,6 +1,6 @@
 //
 //  ContentViewEditorChrome.swift
-//  WillDeep
+//  Qeditor
 //
 //  Editor chrome and panel leaf views split from ContentView.swift so the
 //  main window shell can stay focused on high-level layout and file routing.
