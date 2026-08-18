@@ -1,5 +1,26 @@
 # Changelog
 
+## [2.3.0-rc3] - 2026-08-18
+
+### Fixed
+
+- **从 Dock / 访达启动时，Go 与 Rust 的语言服务根本起不来**。macOS 下 GUI 启动的
+  应用不读 `.zshrc`，拿到的 PATH 只有 `/usr/bin:/bin:/usr/sbin:/sbin`，而 `gopls`
+  装在 `~/go/bin`、`rust-analyzer` 在 `~/.cargo/bin`、npm 全局包在 nvm 的 node 版本
+  目录 —— 一个都不在里面。表现就是终端里命令好好的，双击图标启动的编辑器却说没装。
+  现在查找语言服务器时会先问一次登录 shell（`$SHELL -lc 'printf %s "$PATH"'`）拿到
+  真实 PATH 并缓存（`static let` 惰性求值，每进程一次）；兜底路径也补上了
+  `~/go/bin`、`~/.cargo/bin`、`~/.local/bin`。
+  实测对照（均由访达启动、PATH 全程 `/usr/bin:/bin:/usr/sbin:/sbin`）：
+  修复前打开 Go 文件 gopls 进程数 0，修复后 14。
+
+### Added
+
+- `docs/LANGUAGE_SERVERS.md`：十种语言的安装命令、工作区标记为何影响速度、
+  三种验证方式，以及「终端里装好了但编辑器找不到」的完整排查步骤。
+- `LanguageServerExecutableResolverTests`：覆盖已安装服务器的解析、未安装时返回
+  nil（而不是退化成裸命令名）、绝对路径候选的可执行性校验。
+
 ## [2.3.0-rc2] - 2026-08-18
 
 ### Fixed

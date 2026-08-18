@@ -22,19 +22,17 @@ Qeditor 是一个原生、纯本地的 macOS 代码/文本编辑器。
 
 ## 语言服务器
 
-语言服务按需启动，只有装了对应的 server 才生效；没装的语言仍有本地语法高亮。
+智能功能（补全、跳转、重命名、诊断、类型提示）由 LSP 语言服务器提供，需按语言自行
+安装；未安装的语言仍有语法高亮等基础能力。支持 Swift、Go、Rust、TypeScript、
+JavaScript、Python、Ruby、Java、Kotlin、Bash 共 10 种。
 
-| 语言 | 服务器 | 安装 |
-|---|---|---|
-| Swift | sourcekit-lsp | 随 Xcode / Swift 工具链 |
-| Go | gopls | `go install golang.org/x/tools/gopls@latest` |
-| TypeScript / JavaScript | typescript-language-server | `yarn global add typescript typescript-language-server` |
-| Rust | rust-analyzer | `rustup component add rust-analyzer` |
-| Python | pyright | `npm i -g pyright` |
-| Ruby | ruby-lsp | `gem install ruby-lsp` |
-| Java | jdtls | `brew install jdtls`（需要 JDK 17+） |
-| Kotlin | kotlin-language-server | `brew install kotlin-language-server` |
-| Bash | bash-language-server | `npm i -g bash-language-server` |
+```bash
+go install golang.org/x/tools/gopls@latest   # Go
+rustup component add rust-analyzer            # Rust
+npm i -g pyright                              # Python
+```
+
+完整安装命令、验证方法与排查步骤见 [docs/LANGUAGE_SERVERS.md](docs/LANGUAGE_SERVERS.md)。
 
 ## 开发
 
@@ -53,4 +51,4 @@ Agent 窗口、侧栏面板、专家圆桌、桌宠、手机网关、Computer Us
 Qeditor 使用独立 Bundle ID `im.some.qeditor`、独立 UserDefaults、独立沙盒容器和独立
 Sparkle feed（`app_id=qeditor`）。它不会读取或迁移 WillDeep/Xedit 的设置和用户数据。
 
-当前版本：`2.3.0-rc2`
+当前版本：`2.3.0-rc3`

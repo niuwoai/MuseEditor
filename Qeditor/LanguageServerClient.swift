@@ -119,13 +119,8 @@ nonisolated enum LanguageServerExecutableResolver {
     }
 
     private static func executableURL(named name: String) -> URL? {
-        let pathValues = [
-            ProcessInfo.processInfo.environment["PATH"],
-            "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
-        ].compactMap { $0 }
-
-        for pathValue in pathValues {
-            for directory in pathValue.split(separator: ":") {
+        for pathValue in searchPathValues {
+            for directory in pathValue.split(separator: ":") where !directory.isEmpty {
                 let url = URL(fileURLWithPath: String(directory)).appendingPathComponent(name)
                 if FileManager.default.isExecutableFile(atPath: url.path) {
                     return url
@@ -133,6 +128,68 @@ nonisolated enum LanguageServerExecutableResolver {
             }
         }
         return nil
+    }
+
+    private static var searchPathValues: [String] {
+        [
+            ProcessInfo.processInfo.environment["PATH"],
+            loginShellPath,
+            fallbackPath
+        ].compactMap { $0 }
+    }
+
+    /// 从用户的登录 shell 里取一次真实 PATH，结果缓存。
+    ///
+    /// 从 Dock / Finder 启动的 app 不会读 `.zshrc`/`.zprofile`，拿到的是系统
+    /// 默认 PATH（`/usr/bin:/bin:/usr/sbin:/sbin` 一类）。而语言服务器几乎都装在
+    /// 用户目录下 —— gopls 在 `~/go/bin`、rust-analyzer 在 `~/.cargo/bin`、
+    /// npm 全局包在 nvm 的 node 版本目录里 —— 一个都不在默认 PATH 中。
+    /// 结果就是终端里 `gopls` 好好的，双击图标启动的编辑器却说找不到。
+    ///
+    /// 这是编辑器类应用的通行解法：问一次登录 shell。`static let` 是惰性且
+    /// 线程安全的，所以这趟子进程每个进程只跑一次，且只在真的要找语言服务器
+    /// 时才触发。
+    private static let loginShellPath: String? = {
+        let shell = ProcessInfo.processInfo.environment["SHELL"] ?? "/bin/zsh"
+        guard FileManager.default.isExecutableFile(atPath: shell) else { return nil }
+
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: shell)
+        // -l 读登录配置，-i 会拉起交互式初始化（可能很慢、还可能挂在提示符上），
+        // 所以只用 -l。
+        process.arguments = ["-lc", "printf %s \"$PATH\""]
+        let pipe = Pipe()
+        process.standardOutput = pipe
+        process.standardError = FileHandle.nullDevice
+
+        do {
+            try process.run()
+        } catch {
+            return nil
+        }
+
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        guard process.terminationStatus == 0 else { return nil }
+
+        let value = String(data: data, encoding: .utf8)?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return (value?.isEmpty == false) ? value : nil
+    }()
+
+    /// 登录 shell 也问不出来时的兜底：Homebrew 两个前缀，加上各语言工具链
+    /// 默认的用户级 bin 目录。
+    private static var fallbackPath: String {
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        return [
+            "/opt/homebrew/bin",
+            "/usr/local/bin",
+            "\(home)/go/bin",
+            "\(home)/.cargo/bin",
+            "\(home)/.local/bin",
+            "/usr/bin",
+            "/bin"
+        ].joined(separator: ":")
     }
 }
 

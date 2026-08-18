@@ -1,6 +1,6 @@
 # Product Overview
 
-> 最后更新：2026-08-18 | 当前版本：v2.3.0-rc2
+> 最后更新：2026-08-18 | 当前版本：v2.3.0-rc3
 
 ## 项目简介
 
@@ -18,7 +18,11 @@ Qeditor 是一个原生、纯本地的 macOS 代码/文本编辑器，面向需�
     （typescript-language-server）、Rust（rust-analyzer）、Python（pyright）、
     Ruby（ruby-lsp）、Java（jdtls）、Kotlin（kotlin-language-server）、
     Bash（bash-language-server）
-  - 服务器由用户自行安装，未安装的语言只保留本地正则高亮
+  - 服务器由用户自行安装，未安装的语言只保留本地正则高亮；
+    安装与排查见 [docs/LANGUAGE_SERVERS.md](docs/LANGUAGE_SERVERS.md)
+  - 查找语言服务器时会先问一次登录 shell 要 PATH 并缓存：GUI 启动的 app 只有
+    `/usr/bin:/bin:/usr/sbin:/sbin`，而 gopls / rust-analyzer / npm 全局包都装在
+    用户目录下，不这样做从 Dock 启动就找不到它们
   - 注册表在 `EditorLanguageServiceRegistry.all`；注意 `arguments` 是整条配置
     共享的，同一语言不要塞多个启动参数不同的候选 server
 - 命令面板、快速打开、跳转行、符号跳转
