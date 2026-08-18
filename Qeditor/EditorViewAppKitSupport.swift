@@ -44,7 +44,7 @@ struct BracketPair {
     }
 }
 
-final class WillDeepTextView: NSTextView {
+final class WillDeepTextView: NSTextView, NSTextStorageDelegate {
     private enum ShortcutKeyCode {
         static let leftArrow: UInt16 = 123
         static let rightArrow: UInt16 = 124
@@ -69,26 +69,24 @@ final class WillDeepTextView: NSTextView {
     var scopeGuideLanguage: Language?
     var inlayHintSpans: [EditorInlayHintSpan] = [] {
         didSet {
-            // 只有拿到**新**数据才重排。曾经写成「stale 时也重建」，结果编辑后
-            // SwiftUI 的下一次同步立刻拿旧 location 把空白又撑了回去，胶囊压在
-            // 别的词上 —— 比不推开还难看。
             guard oldValue != inlayHintSpans else { return }
-            // 新数据到了，解除「等待重建」再排版；否则 applyInlayHintSpacing()
-            // 会因为 stale 标记直接返回，提示永远撑不开。
-            inlayHintsNeedSpacingRebuild = false
+            // 编辑导致的位移只是把 location 跟着文本挪了一格，kern 是字符属性、
+            // 会自动跟着字符走，不需要（也不能）在 textStorage 回调里重排。
+            guard !isShiftingInlayHints else {
+                needsDisplay = true
+                return
+            }
             applyInlayHintSpacing()
             needsDisplay = true
         }
     }
 
-    /// 文本被编辑后、语言服务给出新 hints 之前，旧的 location 已经失效。
-    /// 这段时间既不撑开也不绘制，否则空白会留在错误的位置、胶囊压到别的
-    /// 代码上（编辑一次就能看到）。
-    private var inlayHintsNeedSpacingRebuild = false
-
     /// 上一轮是否真的往 textStorage 里写过 kern。没写过就不必清，
     /// 打字路径可以整段跳过。
     private var hasAppliedInlayHintSpacing = false
+
+    /// 正在因编辑而平移 hint 位置。期间的 `inlayHintSpans` 赋值只重绘，不重排。
+    private var isShiftingInlayHints = false
     var documentLinkSpans: [EditorDocumentLinkSpan] = []
     var languageServiceFoldingGuides: [ScopeGuide] = [] {
         didSet {
@@ -983,14 +981,6 @@ final class WillDeepTextView: NSTextView {
     /// 之后需要重新调用本方法（见 EditorView 的 applyAttributedText）。
     func applyInlayHintSpacing() {
         guard let textStorage else { return }
-        // 正在等语言服务回新数据：旧 location 已失效，绝不能拿它撑开。
-        // 打字时的高亮替换也会走到这里，直接返回可以让整条输入路径对
-        // textStorage 零写入 —— 那正是光标被顶到文件末尾的来源。
-        // （setAttributedString 本身已经把上一轮的 kern 洗掉了，无需再清。）
-        guard !inlayHintsNeedSpacingRebuild else {
-            hasAppliedInlayHintSpacing = false
-            return
-        }
         // 打字时每一次全量高亮替换都会走到这里。没有提示要撑开、也没有历史
         // kern 要清的时候必须原地返回：否则每个键都要跑一趟全文
         // removeAttribute + ensureLayout，代价高，还会在输入过程中扰动
@@ -1026,62 +1016,57 @@ final class WillDeepTextView: NSTextView {
             layoutManager.ensureLayout(for: textContainer)
         }
         hasAppliedInlayHintSpacing = applied
-        inlayHintsNeedSpacingRebuild = false
     }
 
     /// 文本变化时调用：撤掉撑开并停止绘制，等新的 hints 到达再重建。
-    /// 文本变化时调用：只停止绘制，**不碰 textStorage**。
+    /// 跟随编辑平移提示位置。
     ///
-    /// 早先这里会顺手把 kern 清掉，结果每敲一个键都在 AppKit 处理输入的中途
-    /// 改属性 + 重排，插入点被顶到文件末尾（用户报的「正在输入就跳到结尾」）。
-    /// 后来加的「存一份 selectedRanges 再放回去」不但没治好，反而添了新伤：
-    /// 保存的 range 在文本长度变化后可能越界，被 clamp 到末尾，等于亲手把光标
-    /// 送到文件结尾。
+    /// 为什么不再是「编辑就把提示藏起来，等语言服务回新数据」：那样每敲一个字
+    /// 提示都要消失、等 sourcekit-lsp 回包才重现（用户直观感受就是「没解析了」
+    /// 和「解析好慢」）；更糟的是，如果敲完又删回原样，LSP 回的数组与旧值完全
+    /// 相同，`didSet` 的值比较直接 return，提示就**再也不回来**了。
     ///
-    /// 现在打字路径对 textStorage 零写入：只把提示藏起来（旧 location 已失效，
-    /// 画出来必然错位），撑开的空白留到语言服务回新数据时由
-    /// `applyInlayHintSpacing()` 统一清理重建。代价是编辑后空隙会短暂留在原处，
-    /// 比光标乱跳轻得多。
-    /// 插入点异常跳到文件末尾的现场取证开关。默认关闭；需要抓的时候用
-    ///     QEDITOR_LOG_SELECTION_JUMPS=1 open -a Qeditor
-    /// 启动，跳一次就会把当时的调用栈写进 Console（`log stream` 可见）。
-    /// 这类问题是间歇性的，靠反复复现试改代价太高，留个取证口子。
-    nonisolated(unsafe) private static let logsSelectionJumps =
-        ProcessInfo.processInfo.environment["QEDITOR_LOG_SELECTION_JUMPS"] != nil
-
-    override func setSelectedRanges(
-        _ ranges: [NSValue],
-        affinity: NSSelectionAffinity,
-        stillSelecting: Bool
+    /// 现在按编辑量把 location 挪一格即可：撑开用的 `.kern` 是字符属性，
+    /// NSTextStorage 会自动让它跟着字符走，所以不需要重排，只要位置对上就行。
+    /// 落在编辑范围内的提示无法准确定位，直接丢弃，等 LSP 回权威数据。
+    func textStorage(
+        _ textStorage: NSTextStorage,
+        didProcessEditing editedMask: NSTextStorageEditActions,
+        range editedRange: NSRange,
+        changeInLength delta: Int
     ) {
-        if Self.logsSelectionJumps,
-           !stillSelecting,
-           let target = ranges.first?.rangeValue {
-            let documentEnd = (string as NSString).length
-            let previous = selectedRange()
-            // 只记录「从文档中间被甩到末尾」这一种。跳距必须大于 1，否则
-            // 回车/敲最后一个字符这类「正常前进到末尾」也会被记进来，反而误导。
-            if documentEnd > 0,
-               target.length == 0,
-               target.location >= documentEnd,
-               previous.location < documentEnd,
-               target.location - previous.location > 1 {
-                NSLog(
-                    "[QSEL] caret jumped %d -> %d (end=%d)\n%@",
-                    previous.location,
-                    target.location,
-                    documentEnd,
-                    Thread.callStackSymbols.dropFirst().prefix(20).joined(separator: "\n")
+        guard editedMask.contains(.editedCharacters) else { return }
+        // 只读地挪一下自己的数组，绝不在这个回调里回写 textStorage —— 那会重入，
+        // 也正是之前把插入点顶到文件末尾的那类操作。
+        shiftInlayHints(editedRange: editedRange, changeInLength: delta)
+    }
+
+    func shiftInlayHints(editedRange: NSRange, changeInLength delta: Int) {
+        guard !inlayHintSpans.isEmpty, delta != 0 else { return }
+        // `editedRange` 是编辑**后**的范围；换算回编辑前的末尾用于判断归属。
+        let editStart = editedRange.location
+        let priorEnd = editStart + max(0, editedRange.length - delta)
+
+        var shifted: [EditorInlayHintSpan] = []
+        shifted.reserveCapacity(inlayHintSpans.count)
+        for hint in inlayHintSpans {
+            if hint.location <= editStart {
+                shifted.append(hint)
+            } else if hint.location >= priorEnd {
+                shifted.append(
+                    EditorInlayHintSpan(
+                        location: hint.location + delta,
+                        label: hint.label,
+                        kind: hint.kind,
+                        tooltip: hint.tooltip
+                    )
                 )
             }
         }
-        super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: stillSelecting)
-    }
-
-    func invalidateInlayHintSpacing() {
-        guard !inlayHintsNeedSpacingRebuild else { return }
-        inlayHintsNeedSpacingRebuild = true
-        needsDisplay = true
+        guard shifted != inlayHintSpans else { return }
+        isShiftingInlayHints = true
+        inlayHintSpans = shifted
+        isShiftingInlayHints = false
     }
 
     private func drawInlayHints(in rect: NSRect) {
@@ -1089,7 +1074,6 @@ final class WillDeepTextView: NSTextView {
               let textContainer,
               font != nil,
               !inlayHintSpans.isEmpty,
-              !inlayHintsNeedSpacingRebuild,
               !string.isEmpty else {
             return
         }

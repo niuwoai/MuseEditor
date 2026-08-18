@@ -158,6 +158,8 @@ struct EditorView: NSViewRepresentable {
         textView.textContainer?.lineFragmentPadding = 0
         configureTextViewGeometry(textView, in: scrollView)
         textView.delegate = context.coordinator
+        // inlay hints 靠这个回调跟随编辑位移（见 WillDeepTextView.shiftInlayHints）。
+        textView.textStorage?.delegate = textView
         textView.layoutManager?.delegate = context.coordinator
         // NOTE: non-contiguous layout was tried here to speed up tab switching,
         // but it made window re-activation (clicking the Dock icon) janky and
@@ -560,9 +562,6 @@ struct EditorView: NSViewRepresentable {
             // AppKit to return to glyph display immediately.
             recordPublishedText(textView.string)
             parent.text = textView.string
-            // 编辑一发生，旧 hints 的 location 就失效了。先撤掉撑开的空白，
-            // 等语言服务回新数据再重建，否则空白会僵在原处、提示压到别的词上。
-            textView.invalidateInlayHintSpacing()
             if !suppressDirtyFlag {
                 parent.onImmediateEdit?()
             }
