@@ -728,10 +728,20 @@ struct EditorView: NSViewRepresentable {
                 source: newText,
                 defaultFont: parent.settings.editorFont()
             )
-            // Fresh content: don't preserve/restore a viewport (no full-document
-            // layout). Scroll is restored separately on tab switch; a freshly
-            // opened file starts at the top.
-            replaceTextStorage(in: textView, with: plain, preserveViewport: false)
+            // 「Fresh content 不保留 viewport」只对**真的换了内容**成立。
+            //
+            // `updateNSView` 触发 applyText 的条件里除了 `textView.string != text`，
+            // 还有 langChanged / settingsChanged / renderRevisionChanged /
+            // highlightRevisionChanged / semanticTokensChanged —— 也就是说用户正在
+            // 打字、文本早已同步的情况下，只要语言服务的语义 token 回包，也会整篇
+            // 替换一次 textStorage。而 setAttributedString 会让 AppKit 把插入点重置
+            // 到文档末尾，preserveViewport: false 又不恢复选区，光标就被甩到文件结尾。
+            // 这就是「打字打着打着光标忽然跳到最后」的来源，间歇性只是因为它取决于
+            // LSP 回包落在哪两次击键之间。
+            //
+            // 内容与当前完全一致时按「原地重刷」处理：保住插入点和滚动位置。
+            let isInPlaceRefresh = textView.string == newText
+            replaceTextStorage(in: textView, with: plain, preserveViewport: isInPlaceRefresh)
 
             guard let lang = currentLanguage, !newText.isEmpty else {
                 usesViewportHighlighting = false

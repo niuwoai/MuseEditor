@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.1.0-rc4] - 2026-08-18
+
+### Fixed
+
+- **打字时光标跳到文件末尾**（真正的根因，从 Xedit 移植过来的既有缺陷）。
+  `updateNSView` 触发 `applyText` 的条件里除了 `textView.string != text`，还包括
+  `highlightRevisionChanged` / `semanticTokensChanged` 等 —— 也就是说用户正在打字、
+  文本早已同步的情况下，只要语言服务的语义 token 回包，也会整篇替换一次 textStorage。
+  而 `applyText` 写死 `preserveViewport: false`（注释假设自己只在换文件时被调用），
+  于是选区不被恢复，`setAttributedString` 把插入点重置到文档末尾。间歇性只是因为
+  它取决于 LSP 回包落在哪两次击键之间。现在按「内容是否真的变了」决定：内容与当前
+  一致时视为原地重刷，保住插入点与滚动位置。
+- 收紧选区跳变取证的过滤条件（跳距须大于 1），避免把回车这类正常前进记成跳变。
+
 ## [2.1.0-rc3] - 2026-08-18
 
 ### Fixed

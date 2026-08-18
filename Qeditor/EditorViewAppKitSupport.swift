@@ -1059,11 +1059,13 @@ final class WillDeepTextView: NSTextView {
            let target = ranges.first?.rangeValue {
             let documentEnd = (string as NSString).length
             let previous = selectedRange()
-            // 只记录「从文档中间被甩到末尾」这一种，别把正常的翻页/点击也刷进去。
+            // 只记录「从文档中间被甩到末尾」这一种。跳距必须大于 1，否则
+            // 回车/敲最后一个字符这类「正常前进到末尾」也会被记进来，反而误导。
             if documentEnd > 0,
                target.length == 0,
                target.location >= documentEnd,
-               previous.location < documentEnd {
+               previous.location < documentEnd,
+               target.location - previous.location > 1 {
                 NSLog(
                     "[QSEL] caret jumped %d -> %d (end=%d)\n%@",
                     previous.location,
