@@ -98,8 +98,18 @@ enum EditorWindowID {
 /// 配合常驻呼吸动画曾把主线程钉死在 98% CPU（1.58.0-rc9 修复）。
 /// 放在 Commands 里，invalidation 只波及菜单树。
 private struct QeditorCommands: Commands {
-    @FocusedObject private var appState: AppState?
+    /// 只订阅菜单需要的值快照；动作执行时再去 registry 取当前聚焦窗口的
+    /// AppState。这样 AppState 的高频 publish 不会重建菜单树。
+    @FocusedValue(\.editorMenuState) private var menuState
     @Environment(\.openWindow) private var openWindow
+
+    private var appState: AppState? {
+        EditorAppStateRegistry.shared.current
+    }
+
+    private var state: EditorMenuState {
+        menuState ?? EditorMenuState()
+    }
 
     var body: some Commands {
             CommandGroup(replacing: .appInfo) {
@@ -164,55 +174,55 @@ private struct QeditorCommands: Commands {
                     appState?.showQuickOpen()
                 }
                 .keyboardShortcut("p", modifiers: .command)
-                .disabled(appState?.rootDirectory == nil)
+                .disabled(!state.hasRootDirectory)
 
                 Button(L10n.Menu.editGoToLine) {
                     appState?.showGoToLine()
                 }
                 .keyboardShortcut("l", modifiers: .command)
-                .disabled(appState?.activeTabID == nil)
+                .disabled(!state.hasActiveTab)
 
                 Button(L10n.Menu.editGoToSymbol) {
                     appState?.showSymbolJump()
                 }
                 .keyboardShortcut("o", modifiers: [.command, .shift])
-                .disabled(appState?.activeTabID == nil)
+                .disabled(!state.hasActiveTab)
 
                 Button(L10n.Menu.editFind) {
                     appState?.showFindBar()
                 }
                 .keyboardShortcut("f", modifiers: .command)
-                .disabled(appState?.activeTabID == nil)
+                .disabled(!state.hasActiveTab)
 
                 Button(L10n.Menu.editFindNext) {
                     appState?.findNext()
                 }
                 .keyboardShortcut("g", modifiers: .command)
-                .disabled(appState?.findMatchRanges.isEmpty ?? true)
+                .disabled(!state.hasFindMatches)
 
                 Button(L10n.Menu.editFindPrevious) {
                     appState?.findPrevious()
                 }
                 .keyboardShortcut("g", modifiers: [.command, .shift])
-                .disabled(appState?.findMatchRanges.isEmpty ?? true)
+                .disabled(!state.hasFindMatches)
 
                 Button(L10n.Menu.editDuplicateLine) {
                     appState?.duplicateCurrentLine()
                 }
                 .keyboardShortcut("d", modifiers: .command)
-                .disabled(appState?.activeTabID == nil)
+                .disabled(!state.hasActiveTab)
 
                 Button(L10n.Menu.editMoveLineUp) {
                     appState?.moveCurrentLineUp()
                 }
                 .keyboardShortcut(.upArrow, modifiers: .option)
-                .disabled(appState?.activeTabID == nil)
+                .disabled(!state.hasActiveTab)
 
                 Button(L10n.Menu.editMoveLineDown) {
                     appState?.moveCurrentLineDown()
                 }
                 .keyboardShortcut(.downArrow, modifiers: .option)
-                .disabled(appState?.activeTabID == nil)
+                .disabled(!state.hasActiveTab)
             }
 
             CommandGroup(after: .toolbar) {
@@ -220,19 +230,19 @@ private struct QeditorCommands: Commands {
                     appState?.toggleFocusMode()
                 }
                 .keyboardShortcut("z", modifiers: [.command, .shift])
-                .disabled(appState?.activeTabID == nil)
+                .disabled(!state.hasActiveTab)
 
                 Button(L10n.Menu.viewTogglePreview) {
                     appState?.togglePreview()
                 }
                 .keyboardShortcut("r", modifiers: [.command, .option])
-                .disabled(appState?.canShowPreview != true)
+                .disabled(!state.canShowPreview)
 
                 Button(L10n.Menu.viewToggleTerminal) {
                     appState?.toggleEditorTerminal(appState?.openedFileURL ?? appState?.rootDirectory)
                 }
                 .keyboardShortcut("j", modifiers: .command)
-                .disabled(appState?.rootDirectory == nil && appState?.openedFileURL == nil)
+                .disabled(!state.canToggleTerminal)
 
                 Button(L10n.Menu.viewOpenSplitFile) {
                     appState?.openSplitFile()
@@ -242,13 +252,13 @@ private struct QeditorCommands: Commands {
                 Button(L10n.Menu.viewOpenContainingFolder) {
                     appState?.openContainingFolder()
                 }
-                .disabled(appState?.openedFileURL == nil)
+                .disabled(!state.hasOpenedFile)
 
                 Button(L10n.Menu.viewToggleInspector) {
                     appState?.isInspectorVisible.toggle()
                 }
                 .keyboardShortcut("i", modifiers: [.command, .option])
-                .disabled(appState?.activeTabID == nil)
+                .disabled(!state.hasActiveTab)
 
             }
 
@@ -257,20 +267,20 @@ private struct QeditorCommands: Commands {
                     appState?.activatePreviousTab()
                 }
                 .keyboardShortcut("[", modifiers: [.command, .shift])
-                .disabled((appState?.tabs.count ?? 0) < 2)
+                .disabled(state.tabCount < 2)
 
                 Button(L10n.Menu.windowNextTab) {
                     appState?.activateNextTab()
                 }
                 .keyboardShortcut("]", modifiers: [.command, .shift])
-                .disabled((appState?.tabs.count ?? 0) < 2)
+                .disabled(state.tabCount < 2)
 
                 ForEach(1...9, id: \.self) { index in
                     Button(L10n.Menu.windowSelectTabIndex(String(index))) {
                         appState?.activateTab(atDisplayIndex: index)
                     }
                     .keyboardShortcut(KeyEquivalent(Character("\(index)")), modifiers: .command)
-                    .disabled((appState?.tabs.count ?? 0) < index)
+                    .disabled(state.tabCount < index)
                 }
 
                 Button(L10n.Menu.windowReopenClosedTab) {
@@ -282,7 +292,7 @@ private struct QeditorCommands: Commands {
                     appState?.closeActiveTab()
                 }
                 .keyboardShortcut("w", modifiers: .command)
-                .disabled(appState?.activeTabID == nil)
+                .disabled(!state.hasActiveTab)
             }
     }
 
@@ -308,6 +318,9 @@ private struct WindowRootView: View {
         ContentView()
             .environmentObject(appState)
             .focusedSceneObject(appState)
+            // 菜单只订阅这份 Equatable 快照，不订阅 AppState 全量变更。
+            // 详见 EditorMenuState.swift 里的说明。
+            .focusedSceneValue(\.editorMenuState, appState.editorMenuState)
             .background(
                 WindowAccessor { window in
                     windowFocus.attach(to: window, appState: appState)

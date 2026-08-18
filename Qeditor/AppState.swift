@@ -908,13 +908,21 @@ final class AppState: ObservableObject {
     }
 
     func refreshExternalFileStatus() {
-        guard let openedFileURL,
-              let knownDate = knownModificationDates[openedFileURL],
-              let currentDate = Self.modificationDate(at: openedFileURL) else {
-            hasExternalFileChanges = false
-            return
+        // 每 10 秒被状态栏定时器调用一次。`hasExternalFileChanges` 是
+        // @Published，无条件赋值即使值没变也会发 objectWillChange —— 菜单
+        // 命令通过 @FocusedObject 订阅同一个 AppState，于是整棵菜单树被
+        // 重建，正在展开的菜单会当场变样（AppKit 自动注入的「显示标签页
+        // 栏」「进入全屏幕」等标准项直接消失）。只在值真的变化时才写。
+        let updated: Bool
+        if let openedFileURL,
+           let knownDate = knownModificationDates[openedFileURL],
+           let currentDate = Self.modificationDate(at: openedFileURL) {
+            updated = currentDate > knownDate
+        } else {
+            updated = false
         }
-        hasExternalFileChanges = currentDate > knownDate
+        guard hasExternalFileChanges != updated else { return }
+        hasExternalFileChanges = updated
     }
 
     func findNext() {

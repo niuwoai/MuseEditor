@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.0.0-rc2] - 2026-08-18
+
+### Fixed
+
+- 菜单在展开状态下会自己变样：约 10 秒后「显示」菜单里 AppKit 自动注入的
+  「显示标签页栏」「显示所有标签页」「进入全屏幕」整组消失，「编辑」菜单的
+  剪切/拷贝/粘贴/全选启用状态也会跳变。根因是菜单命令通过 `@FocusedObject`
+  订阅了 `AppState` 的全量 `objectWillChange`，任何一次 publish 都会让 SwiftUI
+  重建整棵菜单树，重建时系统标准项被丢弃。两处修复：
+  - `refreshExternalFileStatus()` 不再无条件给 `hasExternalFileChanges` 赋值，
+    消除 10 秒轮询里「值没变也 publish」的噪音；
+  - 菜单改为通过 `focusedSceneValue` 订阅 Equatable 的 `EditorMenuState` 值快照，
+    只在真正影响菜单可用性的字段变化时重建；动作执行时再从
+    `EditorAppStateRegistry` 取当前聚焦窗口的 `AppState`。
+
 ## [2.0.0-rc1] - 2026-08-18
 
 ### Changed
