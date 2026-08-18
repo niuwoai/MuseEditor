@@ -69,10 +69,19 @@ final class WillDeepTextView: NSTextView {
     var scopeGuideLanguage: Language?
     var inlayHintSpans: [EditorInlayHintSpan] = [] {
         didSet {
+            // 只有拿到**新**数据才重排。曾经写成「stale 时也重建」，结果编辑后
+            // SwiftUI 的下一次同步立刻拿旧 location 把空白又撑了回去，胶囊压在
+            // 别的词上 —— 比不推开还难看。
             guard oldValue != inlayHintSpans else { return }
+            applyInlayHintSpacing()
             needsDisplay = true
         }
     }
+
+    /// 文本被编辑后、语言服务给出新 hints 之前，旧的 location 已经失效。
+    /// 这段时间既不撑开也不绘制，否则空白会留在错误的位置、胶囊压到别的
+    /// 代码上（编辑一次就能看到）。
+    private var inlayHintsNeedSpacingRebuild = false
     var documentLinkSpans: [EditorDocumentLinkSpan] = []
     var languageServiceFoldingGuides: [ScopeGuide] = [] {
         didSet {
@@ -939,30 +948,90 @@ final class WillDeepTextView: NSTextView {
         }
     }
 
+    /// 提示标签的渲染字体。宽度测量与实际绘制必须用同一套，否则撑开的空白
+    /// 和画出来的胶囊对不上。
+    private var inlayHintFont: NSFont {
+        let base = font ?? NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
+        return NSFont.monospacedSystemFont(ofSize: max(9, base.pointSize - 3), weight: .regular)
+    }
+
+    private func inlayHintLabel(for hint: EditorInlayHintSpan) -> NSString {
+        " \(hint.label) " as NSString
+    }
+
+    /// 一条提示占据的横向宽度（含胶囊左右各 1pt 的留白）。
+    private func inlayHintWidth(for hint: EditorInlayHintSpan) -> CGFloat {
+        let attributes: [NSAttributedString.Key: Any] = [.font: inlayHintFont]
+        return inlayHintLabel(for: hint).size(withAttributes: attributes).width + 2
+    }
+
+    /// 用 `.kern` 在每条提示**前一个字符**上撑出一段空白，让提示有地方落脚，
+    /// 不再压在代码上。
+    ///
+    /// 为什么是 kern 而不是往 textStorage 里插字符：`string` 的字符索引必须和
+    /// 磁盘文件、LSP 的位置、查找结果、保存内容严格一致，插入占位字符会让这
+    /// 一切错位。kern 只是排版属性，不进文件、不改索引。
+    ///
+    /// 语法高亮走的是 `addAttributes`，不会洗掉 kern；但整篇 `setAttributedString`
+    /// 之后需要重新调用本方法（见 EditorView 的 applyAttributedText）。
+    func applyInlayHintSpacing() {
+        guard let textStorage else { return }
+        let length = textStorage.length
+        let fullRange = NSRange(location: 0, length: length)
+
+        textStorage.beginEditing()
+        // 先清掉上一轮撑开：文本编辑后旧位置会漂移，逐个记录反而容易错位，
+        // 全文清除是唯一稳的做法（`.kern` 在本工程里由 inlay hints 独占）。
+        if length > 0 {
+            textStorage.removeAttribute(.kern, range: fullRange)
+        }
+
+        for hint in inlayHintSpans {
+            // location == 0 时前面没有字符可以挂 kern，只能不推开。行首提示
+            // 在实际语言服务里极罕见。
+            guard hint.location > 0, hint.location <= length else { continue }
+            let anchor = NSRange(location: hint.location - 1, length: 1)
+            guard NSMaxRange(anchor) <= length else { continue }
+            textStorage.addAttribute(.kern, value: inlayHintWidth(for: hint), range: anchor)
+        }
+        textStorage.endEditing()
+        // 撑开改变了排版。胶囊坐标是用 `withoutAdditionalLayout: true` 读的，
+        // 不先把布局跑完就会拿到重排**前**的字形位置 —— 空白撑对了地方，
+        // 胶囊却画到上一处去。
+        if let layoutManager, let textContainer {
+            layoutManager.ensureLayout(for: textContainer)
+        }
+        inlayHintsNeedSpacingRebuild = false
+    }
+
+    /// 文本变化时调用：撤掉撑开并停止绘制，等新的 hints 到达再重建。
+    func invalidateInlayHintSpacing() {
+        guard !inlayHintSpans.isEmpty || inlayHintsNeedSpacingRebuild else { return }
+        inlayHintsNeedSpacingRebuild = true
+        if let textStorage, textStorage.length > 0 {
+            textStorage.beginEditing()
+            textStorage.removeAttribute(.kern, range: NSRange(location: 0, length: textStorage.length))
+            textStorage.endEditing()
+        }
+        needsDisplay = true
+    }
+
     private func drawInlayHints(in rect: NSRect) {
         guard let layoutManager,
               let textContainer,
-              let font,
+              font != nil,
               !inlayHintSpans.isEmpty,
+              !inlayHintsNeedSpacingRebuild,
               !string.isEmpty else {
             return
         }
 
         let nsText = string as NSString
-        let hintFont = NSFont.monospacedSystemFont(ofSize: max(9, font.pointSize - 3), weight: .regular)
+        let hintFont = inlayHintFont
         let attributes: [NSAttributedString.Key: Any] = [
             .font: hintFont,
             .foregroundColor: foldedPlaceholderColor,
         ]
-        // 提示是**覆盖**绘制（不把正文推开），所以底下必然压着代码：先用编辑器
-        // 底色铺一层不透明遮罩把正文盖住，再叠折叠占位符那套淡胶囊底，观感和
-        // `drawFoldedPlaceholders` 一致。
-        //
-        // 这里不要再对 `foldedPlaceholderBackgroundColor` 调 `withAlphaComponent`：
-        // 它本身已经是 gutter 色的 12%，而 `withAlphaComponent` 是**覆盖** alpha
-        // 不是相乘 —— 之前写 0.78 等于把 12% 抬成 78%，浅色皮肤下就是一块实心
-        // 深灰糊在代码上。
-        let maskColor = drawsBackground ? backgroundColor : foldedPlaceholderBackgroundColor
         let capsuleColor = foldedPlaceholderBackgroundColor
 
         for hint in inlayHintSpans {
@@ -972,24 +1041,24 @@ final class WillDeepTextView: NSTextView {
                 continue
             }
 
-            let label = " \(hint.label) " as NSString
+            let label = inlayHintLabel(for: hint)
             let size = label.size(withAttributes: attributes)
+            let width = inlayHintWidth(for: hint)
+            // kern 撑出的空白落在提示位置**之前**：`location - 1` 的字符 advance
+            // 变宽了，于是 location 处的字形整体右移了 width。空白区间就是
+            // [新起点 - width, 新起点]，提示画进去正好，谁也不压谁。
+            let originX = hint.location > 0 ? point.x - width : point.x
             let backgroundRect = NSRect(
-                x: point.x - 1,
+                x: originX,
                 y: point.y,
                 width: size.width + 2,
                 height: size.height + 1
             )
-            let capsule = NSBezierPath(
-                roundedRect: backgroundRect,
-                xRadius: min(4, backgroundRect.height / 2),
-                yRadius: min(4, backgroundRect.height / 2)
-            )
-            maskColor.setFill()
-            capsule.fill()
+            let radius = min(4, backgroundRect.height / 2)
+            let capsule = NSBezierPath(roundedRect: backgroundRect, xRadius: radius, yRadius: radius)
             capsuleColor.setFill()
             capsule.fill()
-            label.draw(at: NSPoint(x: point.x, y: point.y), withAttributes: attributes)
+            label.draw(at: NSPoint(x: originX + 1, y: point.y), withAttributes: attributes)
         }
     }
 

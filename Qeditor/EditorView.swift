@@ -281,8 +281,11 @@ struct EditorView: NSViewRepresentable {
         textView.syntaxHighlightingSelection = syntaxHighlightingSelection
         textView.detectedLanguage = detectedLanguage
         textView.scopeGuideLanguage = language
+        // 无条件赋值：编辑后 kern 被作废，此时若语言服务回了一模一样的 hints
+        // （比如改的是注释），`inlayHintsChanged` 为 false，只在变化时赋值就
+        // 永远重建不回来。didSet 内部自己判断要不要真的重排。
+        textView.inlayHintSpans = inlayHintSpans
         if inlayHintsChanged {
-            textView.inlayHintSpans = inlayHintSpans
             textView.needsDisplay = true
         }
         if documentLinksChanged {
@@ -524,6 +527,9 @@ struct EditorView: NSViewRepresentable {
             // affect that correctness contract is deferred below, allowing
             // AppKit to return to glyph display immediately.
             parent.text = textView.string
+            // 编辑一发生，旧 hints 的 location 就失效了。先撤掉撑开的空白，
+            // 等语言服务回新数据再重建，否则空白会僵在原处、提示压到别的词上。
+            textView.invalidateInlayHintSpacing()
             if !suppressDirtyFlag {
                 parent.onImmediateEdit?()
             }
@@ -850,6 +856,9 @@ struct EditorView: NSViewRepresentable {
                     range: NSRange(location: 0, length: textStorage.length)
                 )
             }
+            // 整篇替换会连 inlay hints 撑开的 `.kern` 一起洗掉，重建一次，
+            // 否则换文件/重载后提示又压回代码上。
+            textView.applyInlayHintSpacing()
             refreshVisibleTextLayout(for: textView)
             applySearchHighlights(to: textView, scrollToActiveMatch: false)
             applyDiagnosticHighlights(to: textView)
