@@ -12,6 +12,8 @@ struct QeditorDocument: FileDocument {
         .commaSeparatedText,
     ]
 
+    static let writableContentTypes: [UTType] = [.plainText]
+
     var text: String
     var encoding: QeditorTextEncoding
     var lineEnding: QeditorLineEnding

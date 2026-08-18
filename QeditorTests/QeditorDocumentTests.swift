@@ -3,6 +3,12 @@ import Testing
 @testable import Qeditor
 
 struct QeditorDocumentTests {
+    @Test("new documents use plain text while existing source files remain readable")
+    func documentContentTypes() {
+        #expect(QeditorDocument.writableContentTypes == [.plainText])
+        #expect(QeditorDocument.readableContentTypes.contains(.sourceCode))
+    }
+
     @Test("save normalization keeps the selected line ending")
     func saveNormalization() {
         let result = QeditorDocument.prepareForSave(

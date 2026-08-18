@@ -27,4 +27,4 @@ ruby scripts/run_tests.rb
 
 Qeditor 使用独立 Bundle ID `im.some.qeditor`、独立 UserDefaults、独立沙盒容器和独立 Sparkle feed。它不会读取或迁移 WillDeep/Xedit 的设置和用户数据。
 
-当前版本：`1.0.0-rc1`
+当前版本：`1.1.0-rc5`

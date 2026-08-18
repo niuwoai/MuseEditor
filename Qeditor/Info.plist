@@ -6,6 +6,10 @@
 	<string>Qeditor</string>
 	<key>CFBundleName</key>
 	<string>Qeditor</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
