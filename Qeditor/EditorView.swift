@@ -366,12 +366,25 @@ struct EditorView: NSViewRepresentable {
         // outgoing tab's cursor/scroll before the content is replaced.
         let tabSwitched = context.coordinator.beginTabTransitionIfNeeded(to: activeTabID, in: textView)
 
+        // 换标签/换文件 = 换文档，上一份文档的发布历史对它毫无意义，必须清掉。
+        //
+        // 不清会丢数据：切回标签 A 时 SwiftUI 送来 A 的内容，而 A 的内容此前被
+        // 发布过、哈希还在窗口里，于是被误判成「滞后的回声」，`sourceText` 取了
+        // `textView.string` —— 那是标签 B 的内容。结果 B 的正文覆盖了 A，随后
+        // textDidChange 又把它写回 A 的 tab 模型，A 的代码就真没了。
+        if tabSwitched {
+            context.coordinator.resetPublishedTextHashes()
+        }
+
         // Detect programmatic text changes (file load, not user typing).
         // 滞后的回声不算「文本变了」：那只是 SwiftUI 把我们自己刚推上去的旧
         // 快照送回来，textView 里的内容比它新。当成外部改动去整篇替换，会抹掉
         // 用户刚敲的字并把光标甩到文件末尾。
+        //
+        // 但换标签时一律以传入的 `text` 为准：那是新文档的正文，任何「这看着
+        // 像回声」的推断在这里都只会指向上一份文档。
         let contentChangedExternally = textView.string != text
-            && !context.coordinator.isEchoOfPublishedText(text)
+            && (tabSwitched || !context.coordinator.isEchoOfPublishedText(text))
         if contentChangedExternally || langChanged || settingsChanged || renderRevisionChanged || highlightRevisionChanged || semanticTokensChanged {
             textView.clearFoldedScopes()
             context.coordinator.suppressDirtyFlag = true
@@ -437,11 +450,20 @@ struct EditorView: NSViewRepresentable {
         /// 是跳过一次同步，下一次 revision 变化会补上。
         private var publishedTextHashes: [Int] = []
 
+        /// 回声窗口。SwiftUI 的滞后通常只有一两拍，窗口开大只会放大「内容碰巧
+        /// 相同就被当成回声」的误判面。
+        private static let publishedTextHistoryLimit = 4
+
         func recordPublishedText(_ text: String) {
             publishedTextHashes.append(text.hashValue)
-            if publishedTextHashes.count > 8 {
-                publishedTextHashes.removeFirst(publishedTextHashes.count - 8)
+            if publishedTextHashes.count > Self.publishedTextHistoryLimit {
+                publishedTextHashes.removeFirst(publishedTextHashes.count - Self.publishedTextHistoryLimit)
             }
+        }
+
+        /// 切换文档时清空：回声识别只在同一份文档内部才有意义。
+        func resetPublishedTextHashes() {
+            publishedTextHashes.removeAll(keepingCapacity: true)
         }
 
         /// `text` 是不是我们自己刚推上去、又被 SwiftUI 原样送回来的回声。
