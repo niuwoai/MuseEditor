@@ -73,6 +73,9 @@ final class WillDeepTextView: NSTextView {
             // SwiftUI 的下一次同步立刻拿旧 location 把空白又撑了回去，胶囊压在
             // 别的词上 —— 比不推开还难看。
             guard oldValue != inlayHintSpans else { return }
+            // 新数据到了，解除「等待重建」再排版；否则 applyInlayHintSpacing()
+            // 会因为 stale 标记直接返回，提示永远撑不开。
+            inlayHintsNeedSpacingRebuild = false
             applyInlayHintSpacing()
             needsDisplay = true
         }
@@ -980,6 +983,14 @@ final class WillDeepTextView: NSTextView {
     /// 之后需要重新调用本方法（见 EditorView 的 applyAttributedText）。
     func applyInlayHintSpacing() {
         guard let textStorage else { return }
+        // 正在等语言服务回新数据：旧 location 已失效，绝不能拿它撑开。
+        // 打字时的高亮替换也会走到这里，直接返回可以让整条输入路径对
+        // textStorage 零写入 —— 那正是光标被顶到文件末尾的来源。
+        // （setAttributedString 本身已经把上一轮的 kern 洗掉了，无需再清。）
+        guard !inlayHintsNeedSpacingRebuild else {
+            hasAppliedInlayHintSpacing = false
+            return
+        }
         // 打字时每一次全量高亮替换都会走到这里。没有提示要撑开、也没有历史
         // kern 要清的时候必须原地返回：否则每个键都要跑一趟全文
         // removeAttribute + ensureLayout，代价高，还会在输入过程中扰动
@@ -988,9 +999,6 @@ final class WillDeepTextView: NSTextView {
 
         let length = textStorage.length
         let fullRange = NSRange(location: 0, length: length)
-        // 改 textStorage 属性会让 AppKit 重算布局，插入点可能被顺带重置。
-        // 自己存一份选区，改完原样放回去。
-        let selection = selectedRanges
 
         textStorage.beginEditing()
         // 先清掉上一轮撑开：文本编辑后旧位置会漂移，逐个记录反而容易错位，
@@ -1017,29 +1025,60 @@ final class WillDeepTextView: NSTextView {
         if applied, let layoutManager, let textContainer {
             layoutManager.ensureLayout(for: textContainer)
         }
-        if selectedRanges != selection {
-            selectedRanges = selection
-        }
         hasAppliedInlayHintSpacing = applied
         inlayHintsNeedSpacingRebuild = false
     }
 
     /// 文本变化时调用：撤掉撑开并停止绘制，等新的 hints 到达再重建。
+    /// 文本变化时调用：只停止绘制，**不碰 textStorage**。
+    ///
+    /// 早先这里会顺手把 kern 清掉，结果每敲一个键都在 AppKit 处理输入的中途
+    /// 改属性 + 重排，插入点被顶到文件末尾（用户报的「正在输入就跳到结尾」）。
+    /// 后来加的「存一份 selectedRanges 再放回去」不但没治好，反而添了新伤：
+    /// 保存的 range 在文本长度变化后可能越界，被 clamp 到末尾，等于亲手把光标
+    /// 送到文件结尾。
+    ///
+    /// 现在打字路径对 textStorage 零写入：只把提示藏起来（旧 location 已失效，
+    /// 画出来必然错位），撑开的空白留到语言服务回新数据时由
+    /// `applyInlayHintSpacing()` 统一清理重建。代价是编辑后空隙会短暂留在原处，
+    /// 比光标乱跳轻得多。
+    /// 插入点异常跳到文件末尾的现场取证开关。默认关闭；需要抓的时候用
+    ///     QEDITOR_LOG_SELECTION_JUMPS=1 open -a Qeditor
+    /// 启动，跳一次就会把当时的调用栈写进 Console（`log stream` 可见）。
+    /// 这类问题是间歇性的，靠反复复现试改代价太高，留个取证口子。
+    nonisolated(unsafe) private static let logsSelectionJumps =
+        ProcessInfo.processInfo.environment["QEDITOR_LOG_SELECTION_JUMPS"] != nil
+
+    override func setSelectedRanges(
+        _ ranges: [NSValue],
+        affinity: NSSelectionAffinity,
+        stillSelecting: Bool
+    ) {
+        if Self.logsSelectionJumps,
+           !stillSelecting,
+           let target = ranges.first?.rangeValue {
+            let documentEnd = (string as NSString).length
+            let previous = selectedRange()
+            // 只记录「从文档中间被甩到末尾」这一种，别把正常的翻页/点击也刷进去。
+            if documentEnd > 0,
+               target.length == 0,
+               target.location >= documentEnd,
+               previous.location < documentEnd {
+                NSLog(
+                    "[QSEL] caret jumped %d -> %d (end=%d)\n%@",
+                    previous.location,
+                    target.location,
+                    documentEnd,
+                    Thread.callStackSymbols.dropFirst().prefix(20).joined(separator: "\n")
+                )
+            }
+        }
+        super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: stillSelecting)
+    }
+
     func invalidateInlayHintSpacing() {
-        guard hasAppliedInlayHintSpacing || !inlayHintsNeedSpacingRebuild else { return }
+        guard !inlayHintsNeedSpacingRebuild else { return }
         inlayHintsNeedSpacingRebuild = true
-        guard hasAppliedInlayHintSpacing, let textStorage, textStorage.length > 0 else {
-            needsDisplay = true
-            return
-        }
-        let selection = selectedRanges
-        textStorage.beginEditing()
-        textStorage.removeAttribute(.kern, range: NSRange(location: 0, length: textStorage.length))
-        textStorage.endEditing()
-        if selectedRanges != selection {
-            selectedRanges = selection
-        }
-        hasAppliedInlayHintSpacing = false
         needsDisplay = true
     }
 

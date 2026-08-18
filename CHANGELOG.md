@@ -1,5 +1,28 @@
 # Changelog
 
+## [2.1.0-rc3] - 2026-08-18
+
+### Fixed
+
+- 继续追打字时光标跳到文件末尾。rc2 的「存一份 `selectedRanges` 再放回去」不但没治好，
+  反而添了新伤：保存的 range 在文本长度变化后可能越界，被 AppKit clamp 到末尾，等于
+  亲手把光标送到结尾。现在改为让整条输入路径对 textStorage **零写入**：
+  - `invalidateInlayHintSpacing()` 只停止绘制，不再清 kern、不再碰选区；
+  - `applyInlayHintSpacing()` 在「等新数据」期间直接返回，打字时的高亮替换不再重排；
+  - `replaceTextStorage` 里的重建挪到选区恢复**之后**执行。
+
+### Added
+
+- 选区跳变取证开关（默认关闭）。用 `QEDITOR_LOG_SELECTION_JUMPS=1` 启动后，插入点被
+  从文档中间甩到末尾时会把调用栈写进 Console，用于定位这类间歇性问题。
+
+### Changed
+
+- 清空从 Xedit 带来的三项 entitlement：`disable-library-validation`（为 WillDeep 捆绑的
+  ONNX Runtime 放宽库验证）、`keychain-access-groups` 的 `com.willdeep.app` 与
+  `com.someim.shared`。Qeditor 都用不到，其中 keychain 组还会强制要求 provisioning
+  profile、挡住 Developer ID 直签。终端捷径密码走既有的 legacy Keychain 降级路径。
+
 ## [2.1.0-rc2] - 2026-08-18
 
 ### Fixed

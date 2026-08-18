@@ -2,37 +2,21 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTD/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Hardened runtime: disable library validation so the bundled
-	     ONNX Runtime dylib (signed by Microsoft, then re-signed locally
-	     during development) can be loaded without Team ID matching the
-	     host process's certificate. Required for /transcribe to work
-	     in release builds. Notarization accepts this entitlement; the
-	     tradeoff is that any dylib placed inside the app bundle will
-	     load — we accept that since we already ship ONNX as a trusted
-	     third-party binary. -->
-	<key>com.apple.security.cs.disable-library-validation</key>
-	<true/>
+	<!-- Qeditor 是纯本地编辑器，不需要任何特殊 entitlement。
+	     从 Xedit 移植时这里带过来三项 WillDeep 专属配置，已全部移除：
 
-	<!-- Shared Keychain access group for cross-app some.im login state.
-	     $(AppIdentifierPrefix) expands to the Team ID prefix "ZH2S7D6PL6.".
-	     Every app that shares the login (museterm, etc.) must be signed with
-	     Team ZH2S7D6PL6 and carry this exact same group. Consumed by the
-	     SomeIMSharedSession package via
-	       SomeIMSharedSessionStore.shared.configure(accessGroup: "ZH2S7D6PL6.com.someim.shared"). -->
-	<key>keychain-access-groups</key>
-	<array>
-		<!-- App-owned Data Protection Keychain namespace. Keeping ordinary
-		     Agent credentials here avoids the legacy per-binary ACL dialog
-		     after WillDeep updates; macOS login / Touch ID unlock governs it. -->
-		<string>$(AppIdentifierPrefix)com.willdeep.app</string>
-		<string>$(AppIdentifierPrefix)com.someim.shared</string>
-	</array>
+	     - com.apple.security.cs.disable-library-validation
+	       为加载 WillDeep 捆绑的 ONNX Runtime dylib 而放宽库验证。
+	       Qeditor 不捆绑任何第三方 dylib，保留只会削弱 hardened runtime。
 
-	<!-- App Sandbox is OFF (default for this project). If sandbox ever
-	     gets enabled, also add:
-	       com.apple.security.app-sandbox = true
-	       com.apple.security.files.user-selected.read-only = true
-	     so the agent can still read user-picked audio files via the
-	     panel-driven path. -->
+	     - keychain-access-groups（com.willdeep.app / com.someim.shared）
+	       前者是 WillDeep 自己的 Keychain 命名空间，对 Qeditor 本就是错的；
+	       后者服务于 some.im 跨 app 共享登录，该账号体系已随 Agent 模式移除。
+	       这项 entitlement 还会强制要求 provisioning profile，挡住 Developer ID
+	       直签。终端捷径的密码改走 WillDeepKeychainStore 里既有的 legacy
+	       Keychain 降级路径，不依赖 access group。
+
+	     App Sandbox 保持关闭（沿用 Xedit 的配置）：编辑器要能打开用户
+	     指定的任意目录，内置终端也要能起本地 shell。 -->
 </dict>
 </plist>

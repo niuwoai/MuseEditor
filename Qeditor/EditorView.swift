@@ -856,9 +856,6 @@ struct EditorView: NSViewRepresentable {
                     range: NSRange(location: 0, length: textStorage.length)
                 )
             }
-            // 整篇替换会连 inlay hints 撑开的 `.kern` 一起洗掉，重建一次，
-            // 否则换文件/重载后提示又压回代码上。
-            textView.applyInlayHintSpacing()
             refreshVisibleTextLayout(for: textView)
             applySearchHighlights(to: textView, scrollToActiveMatch: false)
             applyDiagnosticHighlights(to: textView)
@@ -869,6 +866,13 @@ struct EditorView: NSViewRepresentable {
             if preserveViewport {
                 restoreTopVisibleAnchor(topAnchor, in: textView)
             }
+            // 整篇替换会连 inlay hints 撑开的 `.kern` 一起洗掉，重建一次，
+            // 否则换文件/重载后提示又压回代码上。
+            //
+            // 必须放在选区恢复**之后**：这条路径打字时的高亮替换也会走，早先
+            // 放在前面，等于在插入点落定之前又改一轮 textStorage 属性并触发重排，
+            // 光标会被顶到文件末尾。
+            textView.applyInlayHintSpacing()
             refreshEditorChrome(for: textView)
         }
 
