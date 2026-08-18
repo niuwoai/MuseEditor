@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.1.0-rc5] - 2026-08-18
+
+### Fixed
+
+- 打字时光标跳到文件末尾（第二处根因，同样是 Xedit 移植过来的既有缺陷）。
+  两条独立路径都会拿**旧文本**整篇替换 textStorage，抹掉刚敲的字并让 AppKit 把
+  插入点重置到末尾：
+  - 全量语法高亮的异步 completion 只校验 `highlightGeneration`，不校验内容。
+    高亮是后台算的，期间用户完全可能又敲了几个字。旁边 viewport 版的
+    `applySpans` 一直有 `textView.string == source` 这道校验，全量版漏了 —— 补上。
+  - SwiftUI 的 View 是值类型快照，连续快速输入时 `updateNSView` 拿到的 `text`
+    会滞后于 textView 的真实内容，而原判断 `textView.string != text` 把这种滞后
+    当成「外部改了文本」。现在记录最近 8 次推给 SwiftUI 的文本哈希来识别回声：
+    是回声就不当外部改动；因语义 token / 高亮 revision 变化而重刷时，改用
+    textView 的真实内容作为源。
+
 ## [2.1.0-rc4] - 2026-08-18
 
 ### Fixed

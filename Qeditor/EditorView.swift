@@ -365,10 +365,19 @@ struct EditorView: NSViewRepresentable {
         let tabSwitched = context.coordinator.beginTabTransitionIfNeeded(to: activeTabID, in: textView)
 
         // Detect programmatic text changes (file load, not user typing).
-        if textView.string != text || langChanged || settingsChanged || renderRevisionChanged || highlightRevisionChanged || semanticTokensChanged {
+        // 滞后的回声不算「文本变了」：那只是 SwiftUI 把我们自己刚推上去的旧
+        // 快照送回来，textView 里的内容比它新。当成外部改动去整篇替换，会抹掉
+        // 用户刚敲的字并把光标甩到文件末尾。
+        let contentChangedExternally = textView.string != text
+            && !context.coordinator.isEchoOfPublishedText(text)
+        if contentChangedExternally || langChanged || settingsChanged || renderRevisionChanged || highlightRevisionChanged || semanticTokensChanged {
             textView.clearFoldedScopes()
             context.coordinator.suppressDirtyFlag = true
-            context.coordinator.applyText(text, to: textView)
+            // 走到这里的原因可能只是语义 token / 高亮 revision 变了，而 `text`
+            // 是滞后的回声。那种情况下必须拿 textView 的真实内容去重刷，否则
+            // 又会用旧文本整篇覆盖，抹掉刚敲的字、把光标甩到末尾。
+            let sourceText = contentChangedExternally ? text : textView.string
+            context.coordinator.applyText(sourceText, to: textView)
             context.coordinator.suppressDirtyFlag = false
         } else if searchChanged {
             context.coordinator.applySearchHighlights(to: textView)
@@ -414,6 +423,29 @@ struct EditorView: NSViewRepresentable {
         /// When `true`, `textDidChange` will skip calling `onEdit` —
         /// used during programmatic text changes in `updateNSView`.
         var suppressDirtyFlag = false
+
+        /// 最近若干次由 `textDidChange` 推给 SwiftUI 的文本哈希。
+        ///
+        /// SwiftUI 的 View 是值类型快照，连续快速输入时 `updateNSView` 拿到的
+        /// `text` 可能滞后于 textView 的真实内容。原来的判断
+        /// `textView.string != text` 会把这种滞后当成「外部改了文本」，于是用
+        /// 旧内容整篇替换回去 —— 新敲的字被抹掉，插入点被 AppKit 重置到末尾。
+        ///
+        /// 用哈希而不是原文，是为了不给大文件留多份字符串副本。碰撞的后果仅仅
+        /// 是跳过一次同步，下一次 revision 变化会补上。
+        private var publishedTextHashes: [Int] = []
+
+        func recordPublishedText(_ text: String) {
+            publishedTextHashes.append(text.hashValue)
+            if publishedTextHashes.count > 8 {
+                publishedTextHashes.removeFirst(publishedTextHashes.count - 8)
+            }
+        }
+
+        /// `text` 是不是我们自己刚推上去、又被 SwiftUI 原样送回来的回声。
+        func isEchoOfPublishedText(_ text: String) -> Bool {
+            publishedTextHashes.contains(text.hashValue)
+        }
 
         /// Tracks the current language so we can detect changes.
         var currentLanguage: Language?
@@ -526,6 +558,7 @@ struct EditorView: NSViewRepresentable {
             // can never miss the newest keystroke. Everything that does not
             // affect that correctness contract is deferred below, allowing
             // AppKit to return to glyph display immediately.
+            recordPublishedText(textView.string)
             parent.text = textView.string
             // 编辑一发生，旧 hints 的 location 就失效了。先撤掉撑开的空白，
             // 等语言服务回新数据再重建，否则空白会僵在原处、提示压到别的词上。
@@ -768,6 +801,11 @@ struct EditorView: NSViewRepresentable {
             ) { [weak self, weak textView] highlighted in
                 guard let self = self, let textView = textView else { return }
                 guard self.highlightGeneration == generation else { return }
+                // 内容校验不能少（viewport 版的 applySpans 一直有，这里漏了）：
+                // 高亮是异步算的，期间用户完全可能又敲了几个字。拿算好的旧文本
+                // 整篇替换回去，等于把新输入抹掉，插入点还会被 AppKit 重置到
+                // 文档末尾 —— 就是「打字打着打着光标跳到最后」的另一半来源。
+                guard textView.string == newText else { return }
                 self.replaceTextStorage(in: textView, with: highlighted)
             }
         }
