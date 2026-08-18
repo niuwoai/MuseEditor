@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.0.0-rc4] - 2026-08-18
+
+### Fixed
+
+- 内联类型提示（inlay hints）不再是一块实心深灰糊在代码上。`withAlphaComponent`
+  是**覆盖** alpha 而不是相乘，`foldedPlaceholderBackgroundColor` 本身已是 gutter 色
+  的 12%，之前再调 `.withAlphaComponent(0.78)` 等于把它抬成 78% 不透明。现在保留
+  原本的淡色、加圆角胶囊，并先铺一层编辑器底色作遮罩。
+
+### Known issues
+
+- inlay hints 仍与紧邻的代码在视觉上重叠：它只能画在 `drawBackground(in:)`
+  里，也就是文本**下层**。NSTextView 是 layer-backed，`override func draw(_:)`
+  不会被调用（试过，结果是提示整个消失）。要让提示盖住代码需要额外加一层
+  overlay subview，或改排版把文本推开。
+
 ## [2.0.0-rc3] - 2026-08-18
 
 ### Fixed

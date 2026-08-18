@@ -719,6 +719,9 @@ final class WillDeepTextView: NSTextView {
         }
 
         drawFoldedPlaceholders(in: rect)
+        // 注意：inlay hints 只能画在这里（文本**下层**）。NSTextView 是
+        // layer-backed，`override func draw(_:)` 根本不会被调用 —— 试过，
+        // 结果是提示整个消失。真要画到文本之上得另加一层 overlay subview。
         drawInlayHints(in: rect)
     }
 
@@ -949,9 +952,18 @@ final class WillDeepTextView: NSTextView {
         let hintFont = NSFont.monospacedSystemFont(ofSize: max(9, font.pointSize - 3), weight: .regular)
         let attributes: [NSAttributedString.Key: Any] = [
             .font: hintFont,
-            .foregroundColor: foldedPlaceholderColor.withAlphaComponent(0.78),
+            .foregroundColor: foldedPlaceholderColor,
         ]
-        let backgroundColor = foldedPlaceholderBackgroundColor.withAlphaComponent(0.78)
+        // 提示是**覆盖**绘制（不把正文推开），所以底下必然压着代码：先用编辑器
+        // 底色铺一层不透明遮罩把正文盖住，再叠折叠占位符那套淡胶囊底，观感和
+        // `drawFoldedPlaceholders` 一致。
+        //
+        // 这里不要再对 `foldedPlaceholderBackgroundColor` 调 `withAlphaComponent`：
+        // 它本身已经是 gutter 色的 12%，而 `withAlphaComponent` 是**覆盖** alpha
+        // 不是相乘 —— 之前写 0.78 等于把 12% 抬成 78%，浅色皮肤下就是一块实心
+        // 深灰糊在代码上。
+        let maskColor = drawsBackground ? backgroundColor : foldedPlaceholderBackgroundColor
+        let capsuleColor = foldedPlaceholderBackgroundColor
 
         for hint in inlayHintSpans {
             guard hint.location >= 0, hint.location <= nsText.length else { continue }
@@ -968,8 +980,15 @@ final class WillDeepTextView: NSTextView {
                 width: size.width + 2,
                 height: size.height + 1
             )
-            backgroundColor.setFill()
-            backgroundRect.fill()
+            let capsule = NSBezierPath(
+                roundedRect: backgroundRect,
+                xRadius: min(4, backgroundRect.height / 2),
+                yRadius: min(4, backgroundRect.height / 2)
+            )
+            maskColor.setFill()
+            capsule.fill()
+            capsuleColor.setFill()
+            capsule.fill()
             label.draw(at: NSPoint(x: point.x, y: point.y), withAttributes: attributes)
         }
     }
