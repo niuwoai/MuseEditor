@@ -1,6 +1,6 @@
 # Product Overview
 
-> 最后更新：2026-08-18 | 当前版本：v2.2.0-rc4
+> 最后更新：2026-08-18 | 当前版本：v2.3.0-rc1
 
 ## 项目简介
 
@@ -14,6 +14,13 @@ Qeditor 是一个原生、纯本地的 macOS 代码/文本编辑器，面向需�
 - 多标签、多窗口编辑，标签与会话恢复
 - 语法高亮 + LSP 语言服务（补全、悬停、定义/声明/实现跳转、引用、重命名、
   诊断、文档与工作区符号、内联提示、折叠）
+  - 已接入：Swift（sourcekit-lsp）、Go（gopls）、TypeScript/JavaScript
+    （typescript-language-server）、Rust（rust-analyzer）、Python（pyright）、
+    Ruby（ruby-lsp）、Java（jdtls）、Kotlin（kotlin-language-server）、
+    Bash（bash-language-server）
+  - 服务器由用户自行安装，未安装的语言只保留本地正则高亮
+  - 注册表在 `EditorLanguageServiceRegistry.all`；注意 `arguments` 是整条配置
+    共享的，同一语言不要塞多个启动参数不同的候选 server
 - 命令面板、快速打开、跳转行、符号跳转
 - 查找替换、分栏对照、专注模式、检查器（缩略图 / 大纲）
 - Markdown 实时预览

@@ -1056,10 +1056,88 @@ nonisolated enum EditorLanguageServiceRegistry {
         installHint: "Install Xcode or a Swift toolchain that includes sourcekit-lsp."
     )
 
+    static let rust = EditorLanguageServerConfiguration(
+        id: "rust-analyzer",
+        displayName: "rust-analyzer",
+        languages: [.rust],
+        executableCandidates: ["rust-analyzer"],
+        arguments: [],
+        workspaceMarkers: ["Cargo.toml", "Cargo.lock", "rust-project.json"],
+        capabilities: firstStageCapabilities,
+        installHint: "Install with `rustup component add rust-analyzer`, or `brew install rust-analyzer`."
+    )
+
+    // 只列一个候选：`arguments` 是整条配置共享的，而各家 Python server 的启动
+    // 参数并不一致（pyright-langserver 要 --stdio，pylsp 传了会报错），混在一个
+    // candidates 数组里必然有一方起不来。选 pyright（最主流、类型推断最强）。
+    static let python = EditorLanguageServerConfiguration(
+        id: "pyright",
+        displayName: "Pyright",
+        languages: [.python],
+        executableCandidates: ["pyright-langserver"],
+        arguments: ["--stdio"],
+        workspaceMarkers: ["pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "Pipfile", ".venv"],
+        capabilities: firstStageCapabilities,
+        installHint: "Install with `npm i -g pyright`."
+    )
+
+    // 同样只列一个：solargraph 需要 `stdio` 子命令，ruby-lsp 默认就是 stdio，
+    // 两者不能共用一份 arguments。选 ruby-lsp（Shopify 维护，现在的主力）。
+    static let ruby = EditorLanguageServerConfiguration(
+        id: "ruby-lsp",
+        displayName: "Ruby LSP",
+        languages: [.ruby],
+        executableCandidates: ["ruby-lsp"],
+        arguments: [],
+        workspaceMarkers: ["Gemfile", ".ruby-version", "Rakefile"],
+        capabilities: firstStageCapabilities,
+        installHint: "Install with `gem install ruby-lsp`."
+    )
+
+    static let java = EditorLanguageServerConfiguration(
+        id: "jdtls",
+        displayName: "Eclipse JDT Language Server",
+        languages: [.java],
+        executableCandidates: ["jdtls"],
+        arguments: [],
+        workspaceMarkers: ["pom.xml", "build.gradle", "build.gradle.kts", "settings.gradle", ".project"],
+        capabilities: firstStageCapabilities,
+        installHint: "Install with `brew install jdtls` (needs a JDK 17+ on PATH)."
+    )
+
+    static let kotlin = EditorLanguageServerConfiguration(
+        id: "kotlin-language-server",
+        displayName: "Kotlin Language Server",
+        languages: [.kotlin],
+        executableCandidates: ["kotlin-language-server"],
+        arguments: [],
+        workspaceMarkers: ["build.gradle.kts", "build.gradle", "settings.gradle.kts", "pom.xml"],
+        capabilities: firstStageCapabilities,
+        installHint: "Install with `brew install kotlin-language-server`."
+    )
+
+    static let bash = EditorLanguageServerConfiguration(
+        id: "bash-language-server",
+        displayName: "Bash Language Server",
+        languages: [.shell],
+        executableCandidates: ["bash-language-server"],
+        arguments: ["start"],
+        // shell 脚本常常散落在仓库里，没有专属工程文件；用版本库根兜底。
+        workspaceMarkers: [".git", ".shellcheckrc"],
+        capabilities: firstStageCapabilities,
+        installHint: "Install with `npm i -g bash-language-server` (shellcheck 可选，用于诊断)."
+    )
+
     static let all: [EditorLanguageServerConfiguration] = [
         go,
         typescriptJavaScript,
-        swift
+        swift,
+        rust,
+        python,
+        ruby,
+        java,
+        kotlin,
+        bash
     ]
 
     static func configuration(for language: Language?) -> EditorLanguageServerConfiguration? {

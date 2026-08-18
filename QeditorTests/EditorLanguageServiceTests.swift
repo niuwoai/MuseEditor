@@ -12,15 +12,23 @@ import Testing
 
 @Suite(.serialized)
 struct EditorLanguageServiceTests {
-    @Test("first-stage IDE registry supports Go TypeScript JavaScript and Swift")
+    @Test("first-stage IDE registry maps each language to its server")
     func testFirstStageIDERegistrySupportsRequestedLanguages() {
         #expect(EditorLanguageServiceRegistry.configuration(for: .go)?.id == "gopls")
         #expect(EditorLanguageServiceRegistry.configuration(for: .typescript)?.id == "typescript-language-server")
         #expect(EditorLanguageServiceRegistry.configuration(for: .javascript)?.id == "typescript-language-server")
         #expect(EditorLanguageServiceRegistry.configuration(for: .swift)?.id == "sourcekit-lsp")
-        #expect(EditorLanguageServiceRegistry.configuration(for: .java) == nil)
+        #expect(EditorLanguageServiceRegistry.configuration(for: .rust)?.id == "rust-analyzer")
+        #expect(EditorLanguageServiceRegistry.configuration(for: .python)?.id == "pyright")
+        #expect(EditorLanguageServiceRegistry.configuration(for: .ruby)?.id == "ruby-lsp")
+        #expect(EditorLanguageServiceRegistry.configuration(for: .java)?.id == "jdtls")
+        #expect(EditorLanguageServiceRegistry.configuration(for: .kotlin)?.id == "kotlin-language-server")
+        #expect(EditorLanguageServiceRegistry.configuration(for: .shell)?.id == "bash-language-server")
+        // 仍未接入语言服务的语言：只有本地正则高亮。
+        #expect(EditorLanguageServiceRegistry.configuration(for: .php) == nil)
+        #expect(EditorLanguageServiceRegistry.configuration(for: .cpp) == nil)
 
-        for language in [Language.go, .typescript, .javascript, .swift] {
+        for language in [Language.go, .typescript, .javascript, .swift, .rust, .python, .ruby, .java, .kotlin, .shell] {
             let configuration = EditorLanguageServiceRegistry.configuration(for: language)
             #expect(configuration?.capabilities.contains(.diagnostics) == true)
             #expect(configuration?.capabilities.contains(.hover) == true)

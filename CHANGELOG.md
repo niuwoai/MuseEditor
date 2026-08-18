@@ -1,5 +1,24 @@
 # Changelog
 
+## [2.3.0-rc1] - 2026-08-18
+
+### Added
+
+- 语言服务新增六种语言：Rust（rust-analyzer）、Python（pyright）、Ruby（ruby-lsp）、
+  Java（jdtls）、Kotlin（kotlin-language-server）、Bash（bash-language-server）。
+  连同原有的 Swift / Go / TypeScript / JavaScript，共 10 种语言可用完整的
+  21 项能力（补全、悬停、跳转、引用、重命名、诊断、符号、内联提示、折叠……）。
+  服务器由用户自行安装，未安装的语言仍保留本地正则语法高亮。
+- `LanguageServiceRegistryTests`：锁住注册表的语言覆盖、一种语言只由一个 server
+  接管、以及各 server 的启动命令行。
+
+### Notes
+
+- 每种语言只登记一个候选可执行文件：`arguments` 是整条配置共享的，而各家
+  server 的启动方式并不一致（`pyright-langserver` 要 `--stdio`、`pylsp` 传了会
+  报错；`solargraph` 要 `stdio` 子命令、`ruby-lsp` 不要）。混在一个候选数组里
+  必然有一方起不来，因此 Python 选 pyright、Ruby 选 ruby-lsp。
+
 ## [2.2.0-rc4] - 2026-08-18
 
 ### Removed
