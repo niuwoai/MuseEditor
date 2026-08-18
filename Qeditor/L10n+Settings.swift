@@ -405,6 +405,7 @@ extension L10n {
             static let removeButton = String(localized: "settings.tools.remove", defaultValue: "Remove")
             static let clearAllButton = String(localized: "settings.tools.clear-all", defaultValue: "Clear All")
             static let cliSection = String(localized: "settings.tools.cli-section", defaultValue: "Command Line Tool")
+            static let cliDescription = String(localized: "settings.tools.cli-description", defaultValue: "Installs `qe` into ~/.local/bin. Then `qe file.txt` opens the file here, and `qe .` opens the folder.")
             static func installedAt(_ a1: String) -> String {
                 let template = String(localized: "settings.tools.cli-installed-at", defaultValue: "Installed at %@")
                 return String(format: template, a1)
@@ -413,13 +414,13 @@ extension L10n {
                 let template = String(localized: "settings.tools.cli-needs-update", defaultValue: "A command exists at %@ and can be updated.")
                 return String(format: template, a1)
             }
-            static let notInstalled = String(localized: "settings.tools.cli-not-installed", defaultValue: "Install the willdeep command for Terminal.")
+            static let notInstalled = String(localized: "settings.tools.cli-not-installed", defaultValue: "Install the qe command for Terminal.")
             static let installingButton = String(localized: "settings.tools.cli-installing", defaultValue: "Installing...")
             static let reinstallButton = String(localized: "settings.tools.cli-reinstall", defaultValue: "Reinstall")
             static let updateButton = String(localized: "settings.tools.cli-update", defaultValue: "Update")
             static let installButton = String(localized: "settings.tools.cli-install", defaultValue: "Install")
             static let installingMessage = String(localized: "settings.tools.cli-installing-message", defaultValue: "Installing without administrator privileges.")
-            static let installedMessage = String(localized: "settings.tools.cli-installed-message", defaultValue: "Installed. Try: willdeep . Add ~/.local/bin to PATH if needed.")
+            static let installedMessage = String(localized: "settings.tools.cli-installed-message", defaultValue: "Installed. Try: qe file.txt — add ~/.local/bin to PATH if needed.")
         }
 
         enum LocalAgents {

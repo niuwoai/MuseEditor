@@ -15,6 +15,7 @@ Qeditor 是一个原生、纯本地的 macOS 代码/文本编辑器。
 - 内置终端（⌘J）与终端捷径（可录制、可参数化、密码走 Keychain）
 - 文件树、Git 状态标记与分支显示
 - 界面皮肤、工作区壁纸、字体与缩进等编辑器偏好
+- 命令行工具 `qe`：`qe file.txt` 打开文件、`qe .` 打开目录（设置 → 终端 → 命令行工具）
 - 独立 Sparkle 自动更新通道
 
 ## 开发
@@ -34,4 +35,4 @@ Agent 窗口、侧栏面板、专家圆桌、桌宠、手机网关、Computer Us
 Qeditor 使用独立 Bundle ID `im.some.qeditor`、独立 UserDefaults、独立沙盒容器和独立
 Sparkle feed（`app_id=qeditor`）。它不会读取或迁移 WillDeep/Xedit 的设置和用户数据。
 
-当前版本：`2.1.0-rc6`
+当前版本：`2.2.0-rc1`

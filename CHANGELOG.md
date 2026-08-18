@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.2.0-rc1] - 2026-08-18
+
+### Added
+
+- 命令行工具 `qe`：`qe file.txt` 在 Qeditor 里打开文件，`qe .` 打开当前目录，
+  不带参数则只激活应用。安装入口在「设置 → 终端 → 命令行工具」，
+  装到 `~/.local/bin/qe`，不需要管理员权限。
+  （机制沿用 Xedit 的 `CommandLineToolInstaller`，原先装的是 `willdeep` 并指向
+  `/Applications/WillDeep.app`；现已改名并指向 `/Applications/Qeditor.app`。
+  原来承载安装按钮的「工具」页属于 Agent 设置组、已随 Agent 模式移除，
+  所以入口重新挂到了终端页 —— `qe` 本来就是终端里用的。）
+
 ## [2.1.0-rc6] - 2026-08-18
 
 ### Fixed

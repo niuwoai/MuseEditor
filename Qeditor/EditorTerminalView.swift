@@ -136,6 +136,25 @@ private struct EditorTerminalPaneContent: View {
 extension EditorSettingsView {
     var terminalSettings: some View {
         Form {
+            // 命令行工具装的是终端里用的 `qe`，归属终端页最贴合。
+            // （它原本挂在 Agent 的「工具」页下，那一整页已随 Agent 模式移除。）
+            Section(L10n.Settings.Tools.cliSection) {
+                LabeledContent(cliStatusText) {
+                    Button(cliButtonTitle) {
+                        installCLI()
+                    }
+                    .disabled(isInstallingCLI)
+                }
+                if !cliStatusMessage.isEmpty {
+                    Text(cliStatusMessage)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Text(L10n.Settings.Tools.cliDescription)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
             Section(L10n.EditorTerminal.settingsSection) {
                 LabeledContent(L10n.EditorTerminal.shell) {
                     HStack(spacing: 8) {

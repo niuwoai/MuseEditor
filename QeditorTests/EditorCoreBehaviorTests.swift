@@ -393,19 +393,20 @@ struct EditorCoreBehaviorTests {
         #expect(!script.contains("encode_path()"))
         #expect(!script.contains("willdeep://open?path=$encoded_path"))
         #expect(script.contains("/usr/bin/open -a \"$app_path\" \"$target\""))
-        #expect(script.contains("app_path='/Applications/WillDeep.app'"))
+        #expect(script.contains("app_path='/Applications/Qeditor.app'"))
     }
 
     @Test("command line installer uses a user-local path")
     func testCommandLineInstallerUsesUserLocalPath() {
         let path = CommandLineToolInstaller.installURL.standardizedFileURL.path
 
-        #expect(path.hasSuffix("/.local/bin/willdeep"))
+        #expect(path.hasSuffix("/.local/bin/qe"))
+        #expect(CommandLineToolInstaller.toolName == "qe")
     }
 
     @Test("command line installer shell quoting handles apostrophes")
     func testCommandLineInstallerShellQuoting() {
-        let quoted = CommandLineToolInstaller.singleQuotedShellString("/tmp/WillDeep's App.app")
+        let quoted = CommandLineToolInstaller.singleQuotedShellString("/tmp/Qeditor's App.app")
 
         #expect(quoted.hasPrefix("'"))
         #expect(quoted.hasSuffix("'"))

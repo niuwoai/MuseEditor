@@ -1,8 +1,9 @@
 //
 //  CommandLineToolInstaller.swift
-//  WillDeep
+//  Qeditor
 //
-//  Installs the small shell entry point used to launch WillDeep from Terminal.
+//  Installs the small shell entry point (`qe`) used to open files in Qeditor
+//  from Terminal.
 //
 
 import Foundation
@@ -21,17 +22,17 @@ enum CommandLineToolInstaller {
         var errorDescription: String? {
             switch self {
             case .missingAppBundle:
-                return "Could not locate the WillDeep app bundle."
+                return "Could not locate the Qeditor app bundle."
             case .installerFailed(let message):
                 return message.isEmpty ? "The command line tool could not be installed." : message
             }
         }
     }
 
-    nonisolated static var toolName: String { "willdeep" }
+    nonisolated static var toolName: String { "qe" }
     nonisolated static var installURL: URL {
         FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent(".local/bin/willdeep")
+            .appendingPathComponent(".local/bin/qe")
     }
 
     nonisolated static func install(appBundleURL: URL = Bundle.main.bundleURL) throws {
@@ -63,7 +64,7 @@ enum CommandLineToolInstaller {
 
     nonisolated private static func writeScriptThroughUserShell(appBundleURL: URL) throws {
         let tempURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("willdeep-cli-\(UUID().uuidString)")
+            .appendingPathComponent("qeditor-cli-\(UUID().uuidString)")
         try scriptContent(appBundleURL: appBundleURL)
             .write(to: tempURL, atomically: true, encoding: .utf8)
         defer { try? FileManager.default.removeItem(at: tempURL) }
@@ -92,7 +93,7 @@ enum CommandLineToolInstaller {
     }
 
     nonisolated static func scriptContent(appBundleURL: URL = Bundle.main.bundleURL) -> String {
-        let preferredAppPath = "/Applications/WillDeep.app"
+        let preferredAppPath = "/Applications/Qeditor.app"
         let fallbackAppPath = appBundleURL.path
 
         return """
@@ -118,9 +119,8 @@ enum CommandLineToolInstaller {
             target="$PWD/$target"
           fi
 
-          # Use macOS' native document-open event for filesystem paths. The
-          # app delegate receives this even when SwiftUI activates the default
-          # Agent scene before an Editor scene exists.
+          # 用 macOS 原生的 document-open 事件传路径：AppDelegate 收得到，
+          # 且不依赖当前有没有已经打开的编辑器窗口。
           /usr/bin/open -a "$app_path" "$target"
         done
         """

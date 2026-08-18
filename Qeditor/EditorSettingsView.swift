@@ -11,9 +11,9 @@ import AppKit
 struct EditorSettingsView: View {
     @EnvironmentObject var appState: AppState
     @ObservedObject private var settingsNavigation = EditorSettingsNavigation.shared
-    @State private var cliInstallState: CommandLineToolInstallState = .notInstalled
-    @State private var cliStatusMessage = ""
-    @State private var isInstallingCLI = false
+    @State var cliInstallState: CommandLineToolInstallState = .notInstalled
+    @State var cliStatusMessage = ""
+    @State var isInstallingCLI = false
     @State var isInstallingWorkspaceWallpaper = false
     @State var workspaceWallpaperErrorMessage = ""
 
@@ -247,7 +247,7 @@ struct EditorSettingsView: View {
         }
     }
 
-    private var cliStatusText: String {
+    var cliStatusText: String {
         switch cliInstallState {
         case .installed:
             return L10n.Settings.Tools.installedAt(CommandLineToolInstaller.installURL.path)
@@ -258,7 +258,7 @@ struct EditorSettingsView: View {
         }
     }
 
-    private var cliButtonTitle: String {
+    var cliButtonTitle: String {
         if isInstallingCLI {
             return L10n.Settings.Tools.installingButton
         }
@@ -273,11 +273,11 @@ struct EditorSettingsView: View {
         }
     }
 
-    private func refreshCLIState() {
+    func refreshCLIState() {
         cliInstallState = CommandLineToolInstaller.installState()
     }
 
-    private func installCLI() {
+    func installCLI() {
         isInstallingCLI = true
         cliStatusMessage = L10n.Settings.Tools.installingMessage
 
