@@ -82,6 +82,10 @@ final class WillDeepTextView: NSTextView {
     /// 这段时间既不撑开也不绘制，否则空白会留在错误的位置、胶囊压到别的
     /// 代码上（编辑一次就能看到）。
     private var inlayHintsNeedSpacingRebuild = false
+
+    /// 上一轮是否真的往 textStorage 里写过 kern。没写过就不必清，
+    /// 打字路径可以整段跳过。
+    private var hasAppliedInlayHintSpacing = false
     var documentLinkSpans: [EditorDocumentLinkSpan] = []
     var languageServiceFoldingGuides: [ScopeGuide] = [] {
         didSet {
@@ -976,8 +980,17 @@ final class WillDeepTextView: NSTextView {
     /// 之后需要重新调用本方法（见 EditorView 的 applyAttributedText）。
     func applyInlayHintSpacing() {
         guard let textStorage else { return }
+        // 打字时每一次全量高亮替换都会走到这里。没有提示要撑开、也没有历史
+        // kern 要清的时候必须原地返回：否则每个键都要跑一趟全文
+        // removeAttribute + ensureLayout，代价高，还会在输入过程中扰动
+        // 插入点（表现为光标忽然跳到文件末尾）和右侧大纲（不停闪动）。
+        guard !inlayHintSpans.isEmpty || hasAppliedInlayHintSpacing else { return }
+
         let length = textStorage.length
         let fullRange = NSRange(location: 0, length: length)
+        // 改 textStorage 属性会让 AppKit 重算布局，插入点可能被顺带重置。
+        // 自己存一份选区，改完原样放回去。
+        let selection = selectedRanges
 
         textStorage.beginEditing()
         // 先清掉上一轮撑开：文本编辑后旧位置会漂移，逐个记录反而容易错位，
@@ -986,6 +999,7 @@ final class WillDeepTextView: NSTextView {
             textStorage.removeAttribute(.kern, range: fullRange)
         }
 
+        var applied = false
         for hint in inlayHintSpans {
             // location == 0 时前面没有字符可以挂 kern，只能不推开。行首提示
             // 在实际语言服务里极罕见。
@@ -993,26 +1007,39 @@ final class WillDeepTextView: NSTextView {
             let anchor = NSRange(location: hint.location - 1, length: 1)
             guard NSMaxRange(anchor) <= length else { continue }
             textStorage.addAttribute(.kern, value: inlayHintWidth(for: hint), range: anchor)
+            applied = true
         }
         textStorage.endEditing()
+
         // 撑开改变了排版。胶囊坐标是用 `withoutAdditionalLayout: true` 读的，
         // 不先把布局跑完就会拿到重排**前**的字形位置 —— 空白撑对了地方，
-        // 胶囊却画到上一处去。
-        if let layoutManager, let textContainer {
+        // 胶囊却画到上一处去。没撑开任何东西时就不必付这笔钱。
+        if applied, let layoutManager, let textContainer {
             layoutManager.ensureLayout(for: textContainer)
         }
+        if selectedRanges != selection {
+            selectedRanges = selection
+        }
+        hasAppliedInlayHintSpacing = applied
         inlayHintsNeedSpacingRebuild = false
     }
 
     /// 文本变化时调用：撤掉撑开并停止绘制，等新的 hints 到达再重建。
     func invalidateInlayHintSpacing() {
-        guard !inlayHintSpans.isEmpty || inlayHintsNeedSpacingRebuild else { return }
+        guard hasAppliedInlayHintSpacing || !inlayHintsNeedSpacingRebuild else { return }
         inlayHintsNeedSpacingRebuild = true
-        if let textStorage, textStorage.length > 0 {
-            textStorage.beginEditing()
-            textStorage.removeAttribute(.kern, range: NSRange(location: 0, length: textStorage.length))
-            textStorage.endEditing()
+        guard hasAppliedInlayHintSpacing, let textStorage, textStorage.length > 0 else {
+            needsDisplay = true
+            return
         }
+        let selection = selectedRanges
+        textStorage.beginEditing()
+        textStorage.removeAttribute(.kern, range: NSRange(location: 0, length: textStorage.length))
+        textStorage.endEditing()
+        if selectedRanges != selection {
+            selectedRanges = selection
+        }
+        hasAppliedInlayHintSpacing = false
         needsDisplay = true
     }
 

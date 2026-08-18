@@ -1807,7 +1807,13 @@ extension AppState {
         let text = fileContent
         let root = rootDirectory
         let uri = url.absoluteString
-        editorLanguageServiceOutlineStatus = .loading(uri: uri)
+        // 已经有同一个文件的可用大纲时，不要先退回 .loading。这个方法在打字、
+        // 光标移动、诊断回包等多条路径上被反复调用，每次都切一趟
+        // loading → available 会让右侧结构面板不停闪空态。保留旧结果，
+        // 等新结果回来直接替换即可。
+        if editorLanguageServiceOutlineStatus != .available(uri: uri) {
+            editorLanguageServiceOutlineStatus = .loading(uri: uri)
+        }
 
         Task { [weak self] in
             guard let self else { return }
@@ -1825,8 +1831,12 @@ extension AppState {
                           self.fileContent == text else {
                         return
                     }
-                    self.editorLanguageServiceOutlineItems = outline
-                    self.editorLanguageServiceOutlineStatus = .available(uri: uri)
+                    if self.editorLanguageServiceOutlineItems != outline {
+                        self.editorLanguageServiceOutlineItems = outline
+                    }
+                    if self.editorLanguageServiceOutlineStatus != .available(uri: uri) {
+                        self.editorLanguageServiceOutlineStatus = .available(uri: uri)
+                    }
                 }
             } catch {
                 await MainActor.run {

@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.1.0-rc2] - 2026-08-18
+
+### Fixed
+
+- 打字时光标会突然跳到文件末尾。inlay hints 的撑开逻辑挂在全量高亮替换路径上，
+  每敲一个键都要跑一趟全文 `removeAttribute(.kern)` + `ensureLayout`，在输入过程中
+  扰动了插入点。现在：没有提示要撑开、也没有历史 kern 要清时整段跳过；确实要改
+  属性时前后自己存取一次 `selectedRanges`；`ensureLayout` 只在真的撑开了才调。
+- 右侧「结构」面板不停闪动。`refreshEditorLanguageServiceOutline()` 每次调用都无条件
+  把状态切成 `.loading` 再异步换回 `.available`，而它在打字、光标移动、诊断回包等
+  多条路径上被反复调用，面板就在空态和列表之间来回跳。现在同一文件已有可用大纲时
+  不再退回 loading，结果与旧值相同时也不再重复发布。
+
 ## [2.1.0-rc1] - 2026-08-18
 
 ### Changed
