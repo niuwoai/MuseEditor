@@ -212,7 +212,17 @@ struct AppVersion: Comparable, Equatable {
 }
 
 enum AppUpdateChecker {
-    nonisolated static let defaultAppID = "willdeep"
+    /// 更新检查的 control-plane 源站。原先取自 `SomeIMClient`，
+    /// some.im 账号体系随 Agent 模式一起移除后就地固化。
+    static let controlPlaneOrigin = "https://some.im"
+
+    /// 出网请求统一的客户端标识，形如 `some.im/Qeditor-1.2.3 (macOS)`。
+    /// 后端与反代日志靠它区分构建版本。
+    static let appVersionHeaderValue: String =
+        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "unknown"
+    static let userAgentHeaderValue: String = "some.im/Qeditor-\(appVersionHeaderValue) (macOS)"
+
+    nonisolated static let defaultAppID = "qeditor"
     nonisolated static let defaultPlatform = "macos"
     nonisolated static let defaultChannel = "stable"
 
@@ -246,9 +256,7 @@ enum AppUpdateChecker {
         request.timeoutInterval = 8
         request.cachePolicy = .reloadIgnoringLocalCacheData
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        // Reuse the single source of truth so the update-check UA matches every
-        // other outgoing request (`some.im/WillDeep-{version} (macOS)`).
-        request.setValue(AgentNetworkSupport.userAgentHeaderValue, forHTTPHeaderField: "User-Agent")
+        request.setValue(Self.userAgentHeaderValue, forHTTPHeaderField: "User-Agent")
         request.setValue(appVersion, forHTTPHeaderField: "X-App-Version")
         return request
     }
@@ -258,7 +266,7 @@ enum AppUpdateChecker {
     /// 纯推理网关,没有 app-updates 端点,跟随过去只会拿到 404,导致
     /// 「检查更新」永远弹错。刻意不接收 settings 参数,从签名上杜绝回归。
     static func managedUpdateURL(currentVersion: String) -> URL? {
-        guard var components = URLComponents(string: SomeIMClient.controlPlaneOrigin) else {
+        guard var components = URLComponents(string: Self.controlPlaneOrigin) else {
             return nil
         }
         components.path = "/api/v1/public/app-updates/latest"
@@ -273,7 +281,7 @@ enum AppUpdateChecker {
 
     /// 同上:appcast 一律走 control-plane origin,不吃 settings。
     static func managedAppcastURL() -> URL? {
-        guard var components = URLComponents(string: SomeIMClient.controlPlaneOrigin) else {
+        guard var components = URLComponents(string: Self.controlPlaneOrigin) else {
             return nil
         }
         components.path = "/api/v1/public/app-updates/appcast.xml"
@@ -287,13 +295,13 @@ enum AppUpdateChecker {
 
     nonisolated static func decodeUpdateMeta(from data: Data) throws -> AppUpdateMeta {
         let decoder = JSONDecoder()
-        if let envelope = try? decoder.decode(SomeIMAppUpdateEnvelope.self, from: data),
+        if let envelope = try? decoder.decode(AppUpdateEnvelope.self, from: data),
            envelope.code == 0,
            envelope.data.updateAvailable,
            let item = envelope.data.item {
             return item
         }
-        if let payload = try? decoder.decode(SomeIMAppUpdatePayload.self, from: data),
+        if let payload = try? decoder.decode(AppUpdatePayload.self, from: data),
            payload.updateAvailable,
            let item = payload.item {
             return item
@@ -303,9 +311,9 @@ enum AppUpdateChecker {
 
 }
 
-private struct SomeIMAppUpdateEnvelope: Decodable {
+private struct AppUpdateEnvelope: Decodable {
     let code: Int
-    let data: SomeIMAppUpdatePayload
+    let data: AppUpdatePayload
 
     private enum CodingKeys: String, CodingKey {
         case code
@@ -315,11 +323,11 @@ private struct SomeIMAppUpdateEnvelope: Decodable {
     nonisolated init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         code = try container.decode(Int.self, forKey: .code)
-        data = try container.decode(SomeIMAppUpdatePayload.self, forKey: .data)
+        data = try container.decode(AppUpdatePayload.self, forKey: .data)
     }
 }
 
-private struct SomeIMAppUpdatePayload: Decodable {
+private struct AppUpdatePayload: Decodable {
     let updateAvailable: Bool
     let item: AppUpdateMeta?
 

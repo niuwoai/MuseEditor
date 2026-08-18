@@ -4,7 +4,7 @@
 //
 //  Markdown rendering pipeline split out of ContentView.swift in rc39.
 //  Used by both the editor's side preview pane and (indirectly, via
-//  AgentMarkdownTableFormatter) the Agent chat history. Five public
+//  EditorMarkdownTableFormatter) the Agent chat history. Five public
 //  surfaces:
 //
 //    - `MarkdownPreviewBlock` / `MarkdownPreviewParser` — turn a
@@ -402,33 +402,20 @@ struct MarkdownPreviewTypography: Equatable {
     let lineHeightMultiple: CGFloat
 
     static let editorDefault = MarkdownPreviewTypography(
-        fontID: AgentSettingsStore.chatFontIDDefault,
+        fontID: MarkdownTypographyDefaults.fontIDDefault,
         baseFontSize: NSFont.systemFontSize,
         headingBaseFontSize: Self.headingReferenceFontSize,
         tableFontSize: 12,
         lineHeightMultiple: (NSFont.systemFontSize + 3) / NSFont.systemFontSize
     )
 
-    static func agentAppearance(
-        fontID: String,
-        baseFontSize: CGFloat,
-        lineHeightMultiple: CGFloat
-    ) -> MarkdownPreviewTypography {
-        MarkdownPreviewTypography(
-            fontID: AgentChatFontChoice.byID(fontID)?.id ?? AgentSettingsStore.chatFontIDDefault,
-            baseFontSize: AgentSettingsStore.clampChatBaseFontSize(baseFontSize),
-            headingBaseFontSize: AgentSettingsStore.clampChatBaseFontSize(baseFontSize),
-            tableFontSize: AgentSettingsStore.clampChatBaseFontSize(baseFontSize),
-            lineHeightMultiple: AgentSettingsStore.clampChatLineHeightMultiple(lineHeightMultiple)
-        )
-    }
 
-    var fontChoice: AgentChatFontChoice {
-        AgentChatFontChoice.byID(fontID) ?? .system
+    var fontChoice: EditorChatFontChoice {
+        EditorChatFontChoice.byID(fontID) ?? .system
     }
 
     var bodyLineSpacing: CGFloat {
-        AgentChatTypography.lineSpacing(
+        EditorChatTypography.lineSpacing(
             fontSize: baseFontSize,
             lineHeightMultiple: lineHeightMultiple
         )
@@ -454,7 +441,7 @@ struct MarkdownPreviewTypography: Equatable {
     }
 
     func headingLineSpacing(level: Int) -> CGFloat {
-        AgentChatTypography.lineSpacing(
+        EditorChatTypography.lineSpacing(
             fontSize: headingSize(level: level),
             lineHeightMultiple: lineHeightMultiple
         )
@@ -678,10 +665,10 @@ enum MarkdownTableColumnLayout {
         var visualWidths = Array(repeating: 0, count: columnCount)
         for row in allRows {
             for (column, rawCell) in row.enumerated() {
-                let visibleText = AgentMarkdownTableFormatter.visibleText(in: rawCell)
+                let visibleText = EditorMarkdownTableFormatter.visibleText(in: rawCell)
                 visualWidths[column] = max(
                     visualWidths[column],
-                    AgentMarkdownTableFormatter.displayWidth(of: visibleText)
+                    EditorMarkdownTableFormatter.displayWidth(of: visibleText)
                 )
             }
         }
@@ -781,7 +768,7 @@ struct MarkdownTableBlockView: View {
             inlineCodeFontSize: typography.tableFontSize
         ))
             .font(typography.tableFont(weight: isHeader ? .semibold : .regular))
-            .lineSpacing(AgentChatTypography.lineSpacing(
+            .lineSpacing(EditorChatTypography.lineSpacing(
                 fontSize: typography.tableFontSize,
                 lineHeightMultiple: typography.lineHeightMultiple
             ))

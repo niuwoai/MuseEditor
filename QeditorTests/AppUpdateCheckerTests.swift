@@ -1,11 +1,11 @@
 //
 //  AppUpdateCheckerTests.swift
-//  WillDeepTests
+//  QeditorCoreTests
 //
 
 import Foundation
 import Testing
-@testable import WillDeep
+@testable import Qeditor
 
 struct AppUpdateCheckerTests {
     @Test
@@ -104,7 +104,7 @@ struct AppUpdateCheckerTests {
         #expect(metadataURL.path == "/api/v1/public/app-updates/latest")
         #expect(metadataURL.query?.contains("current_version=1.180.0-rc1") == true)
         #expect(appcastURL.path == "/api/v1/public/app-updates/appcast.xml")
-        #expect(appcastURL.query?.contains("app_id=willdeep") == true)
+        #expect(appcastURL.query?.contains("app_id=qeditor") == true)
         #expect(appcastURL.query?.contains("platform=macos") == true)
         #expect(appcastURL.query?.contains("channel=stable") == true)
     }

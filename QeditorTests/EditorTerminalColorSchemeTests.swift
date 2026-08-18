@@ -1,13 +1,13 @@
 //
 //  EditorTerminalColorSchemeTests.swift
-//  WillDeepTests
+//  QeditorCoreTests
 //
 //  Guard rails for terminal palettes and interface-skin terminal defaults.
 //
 
 import AppKit
 import Testing
-@testable import WillDeep
+@testable import Qeditor
 
 @Suite(.serialized)
 struct EditorTerminalColorSchemeTests {

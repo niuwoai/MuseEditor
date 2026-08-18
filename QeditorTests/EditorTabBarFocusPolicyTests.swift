@@ -9,7 +9,7 @@ struct EditorTabBarFocusPolicyTests {
             .deletingLastPathComponent()
             .deletingLastPathComponent()
         let sourceURL = repositoryRoot
-            .appendingPathComponent("Xedit", isDirectory: true)
+            .appendingPathComponent("Qeditor", isDirectory: true)
             .appendingPathComponent("ContentViewEditorChrome.swift")
         let source = try String(contentsOf: sourceURL, encoding: .utf8)
         let tabBar = try #require(source.range(of: "struct EditorTabBar: View"))
@@ -33,7 +33,7 @@ struct EditorTabBarFocusPolicyTests {
             .deletingLastPathComponent()
             .deletingLastPathComponent()
         let sourceURL = repositoryRoot
-            .appendingPathComponent("Xedit", isDirectory: true)
+            .appendingPathComponent("Qeditor", isDirectory: true)
             .appendingPathComponent("ContentView.swift")
         let source = try String(contentsOf: sourceURL, encoding: .utf8)
         let tabBar = try #require(source.range(of: "EditorTabBar("))

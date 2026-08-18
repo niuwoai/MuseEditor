@@ -71,30 +71,16 @@ private struct CompatibleChangeModifier<Value: Equatable>: ViewModifier {
     }
 }
 
-enum EditorSettingsTab: Hashable {
+enum EditorSettingsTab: Hashable, CaseIterable {
     case updates
     case editing
     case typography
     case appearance
     case workspace
-    case agentAppearance
-    case agent
-    case notifications
-    case subagents
-    case someIM
-    case replicate
-    case localAgents
-    case remoteRuntimes
-    case mobileGateway
-    case memory
-    case rules
-    case skills
-    case connectors
-    case mcp
-    case tools
-    case secrets
     case terminal
-    case pet
+
+    /// 设置窗口里应当可达的全部页签，用于「每个页恰好属于一个分组」的断言。
+    static let allSettingsTabs: [EditorSettingsTab] = allCases
 }
 
 extension EditorSettingsTab {
@@ -106,20 +92,9 @@ extension EditorSettingsTab {
     var group: SettingsGroup {
         switch self {
         case .updates: return .general
-        // Everything that shapes the editor itself lives under one Editor
-        // tab. Workspace wallpaper is Agent-owned and therefore no longer
-        // appears as a duplicate Editor pane.
+        // Everything that shapes the editor itself lives under one Editor tab.
         case .editing, .typography, .appearance, .workspace: return .editor
-        case .agentAppearance: return .agentAppearance
-        case .agent, .notifications, .subagents, .memory, .rules: return .ai
-        case .skills, .mcp, .tools, .secrets: return .agentTools
-        case .localAgents, .remoteRuntimes: return .runtimes
         case .terminal: return .terminal
-        case .someIM, .mobileGateway: return .accountAndDevices
-        // `.replicate` stays a distinct case for deep-links, but renders as
-        // a sub-connector inside the unified connectors hub.
-        case .replicate, .connectors: return .integrations
-        case .pet: return .pet
         }
     }
 
@@ -132,24 +107,7 @@ extension EditorSettingsTab {
         case .typography: return L10n.Settings.tabTypography
         case .appearance: return L10n.Settings.tabAppearance
         case .workspace: return L10n.Settings.tabWorkspace
-        case .agentAppearance: return L10n.Settings.tabAgentAppearance
-        case .agent: return L10n.Settings.tabAgent
-        case .notifications: return L10n.AgentNotifications.Settings.tabTitle
-        case .subagents: return L10n.AgentProfiles.tabTitle
-        case .someIM: return L10n.Settings.tabSomeIM
-        case .replicate: return L10n.Settings.tabReplicate
-        case .localAgents: return L10n.Settings.tabLocalAgents
-        case .remoteRuntimes: return L10n.Settings.tabRemoteRuntimes
-        case .mobileGateway: return L10n.Settings.tabMobileGateway
-        case .memory: return L10n.Settings.tabMemory
-        case .rules: return L10n.Settings.tabRules
-        case .skills: return L10n.Settings.tabSkills
-        case .connectors: return L10n.Settings.tabConnectors
-        case .mcp: return L10n.Settings.tabMcp
-        case .tools: return L10n.Settings.tabTools
-        case .secrets: return L10n.SecretManager.tabTitle
         case .terminal: return L10n.Settings.tabTerminal
-        case .pet: return L10n.DesktopPet.settingsTabTitle
         }
     }
 }
@@ -157,20 +115,10 @@ extension EditorSettingsTab {
 /// Top-level Settings groupings. Each becomes one tab in the Settings window;
 /// groups with more than one pane render a second-level segmented picker.
 enum SettingsGroup: Hashable, Identifiable {
-    case accountAndDevices
-    case ai
-    case agentTools
-    case runtimes
-    case integrations
-    case terminal
-    case pet
     case editor
-    case agentAppearance
+    case terminal
     case general
 
-    /// Qeditor 是纯编辑器：Agent 相关的分组（AI / 工具 / 运行时 /
-    /// 集成 / 手机网关 / 桌宠 / Agent 外观）不再出现在设置窗口里。
-    /// 枚举 case 保留是为了让既有深链接与解码路径不至于断裂。
     static let allCases: [Self] = [
         .editor,
         .terminal,
@@ -184,17 +132,7 @@ enum SettingsGroup: Hashable, Identifiable {
     var tabs: [EditorSettingsTab] {
         switch self {
         case .general: return [.updates]
-        // Wallpaper is configured exclusively under Agent Appearance.
         case .editor: return [.editing, .appearance, .typography, .workspace]
-        case .agentAppearance: return [.agentAppearance]
-        case .pet: return [.pet]
-        case .ai: return [.agent, .notifications, .subagents, .memory, .rules]
-        case .agentTools: return [.skills, .mcp, .tools, .secrets]
-        case .accountAndDevices: return [.someIM, .mobileGateway]
-        case .runtimes: return [.localAgents, .remoteRuntimes]
-        // A single connectors hub pane; each integration (飞书 / 钉钉 /
-        // 企业微信 / Replicate / …) is a sub-connector inside it.
-        case .integrations: return [.connectors]
         case .terminal: return [.terminal]
         }
     }
@@ -203,13 +141,6 @@ enum SettingsGroup: Hashable, Identifiable {
         switch self {
         case .general: return L10n.Settings.tabUpdates
         case .editor: return L10n.Settings.groupEditor
-        case .agentAppearance: return L10n.Settings.groupAgentAppearance
-        case .pet: return L10n.DesktopPet.settingsTabTitle
-        case .ai: return L10n.Settings.groupAI
-        case .agentTools: return L10n.Settings.groupAgentTools
-        case .accountAndDevices: return L10n.Settings.groupAccountAndDevices
-        case .runtimes: return L10n.Settings.groupRuntimes
-        case .integrations: return L10n.Settings.groupIntegrations
         case .terminal: return L10n.Settings.groupTerminal
         }
     }
@@ -218,13 +149,6 @@ enum SettingsGroup: Hashable, Identifiable {
         switch self {
         case .general: return "arrow.triangle.2.circlepath"
         case .editor: return "pencil.line"
-        case .agentAppearance: return "textformat.size"
-        case .pet: return "pawprint.fill"
-        case .ai: return "sparkles"
-        case .agentTools: return "wrench.and.screwdriver"
-        case .accountAndDevices: return "person.crop.circle.badge.checkmark"
-        case .runtimes: return "network"
-        case .integrations: return "puzzlepiece.extension"
         case .terminal: return "rectangle.bottomthird.inset.filled"
         }
     }
@@ -245,23 +169,6 @@ final class EditorSettingsNavigation: ObservableObject {
         openFallbackSettingsWindow(appState: appState)
         DispatchQueue.main.async { [weak self] in
             self?.selectedTab = tab
-        }
-    }
-
-    func openSomeIM(autogenerateBrowserLogin: Bool, appState: AppState? = nil) {
-        if autogenerateBrowserLogin {
-            someIMBrowserLoginAutogenerateRequestID = UUID()
-        }
-        // Always use the same concrete Settings window for this deep-link.
-        // `showSettingsWindow:` may report success from the Agent window while
-        // leaving the system Settings scene on its previous tab (or hidden).
-        // The fallback controller is stable for both logged-in and logged-out
-        // account footer actions, so the account name and gear reliably land
-        // on the some.im integration pane.
-        selectedTab = .someIM
-        openFallbackSettingsWindow(appState: appState)
-        DispatchQueue.main.async { [weak self] in
-            self?.selectedTab = .someIM
         }
     }
 

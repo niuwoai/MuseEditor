@@ -1,5 +1,5 @@
 import Testing
-@testable import WillDeep
+@testable import Qeditor
 
 struct EditorTerminalLaunchEnvironmentTests {
     @Test("WillDeep local shells expose the Claude Code compatibility marker")

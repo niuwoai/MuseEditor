@@ -65,15 +65,6 @@ private struct AboutView: View {
                         .frame(width: 96, height: 96)
                         .accessibilityLabel(L10n.About.appName)
 
-                    DesktopPetAnimatedSceneView(
-                        appearance: .bearGirl,
-                        mood: .idle,
-                        appIsActive: NSApp.isActive,
-                        isAnimating: true
-                    )
-                    .frame(width: 128, height: 128)
-                    .accessibilityHidden(true)
-
                     VStack(alignment: .leading, spacing: 8) {
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
                             Text(L10n.About.appName)

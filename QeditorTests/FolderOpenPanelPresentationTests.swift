@@ -1,13 +1,13 @@
 //
 //  FolderOpenPanelPresentationTests.swift
-//  WillDeepTests
+//  QeditorCoreTests
 //
 
 import AppKit
 import Testing
-@testable import WillDeep
+@testable import Qeditor
 
-extension WillDeepTests {
+extension QeditorCoreTests {
     @MainActor
     @Test("folder picker uses an independent panel instead of attaching to a global key window")
     func folderPickerUsesStandalonePresentation() {

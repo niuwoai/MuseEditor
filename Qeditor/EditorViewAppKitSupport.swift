@@ -89,8 +89,6 @@ final class WillDeepTextView: NSTextView {
     var syntaxHighlightingSelection: SyntaxHighlightingSelection = .automatic
     var detectedLanguage: Language?
     var onSyntaxHighlightingChange: ((SyntaxHighlightingSelection) -> Void)?
-    var onAddSelectionToAgentConversation: ((AgentEditorSelectionContext) -> Void)?
-    var onAskSelectionInAgentPanel: ((AgentEditorSelectionContext) -> Void)?
     var onGoToDefinition: ((EditorDefinitionRequest) -> Void)?
     var onGoToDeclaration: ((EditorDeclarationRequest) -> Void)?
     var onGoToTypeDefinition: ((EditorTypeDefinitionRequest) -> Void)?
@@ -262,19 +260,6 @@ final class WillDeepTextView: NSTextView {
             item.target = self
             menu.addItem(item)
         }
-        if currentAgentSelectionContext() != nil {
-            if menu.items.isEmpty == false {
-                menu.addItem(.separator())
-            }
-            menu.addItem(agentSelectionMenuItem(
-                title: L10n.AgentSelection.addToConversation,
-                action: #selector(addSelectionToAgentConversation(_:))
-            ))
-            menu.addItem(agentSelectionMenuItem(
-                title: L10n.AgentSelection.askInSidebar,
-                action: #selector(askSelectionInAgentPanel(_:))
-            ))
-        }
         if menu.items.isEmpty == false {
             menu.addItem(.separator())
         }
@@ -363,16 +348,6 @@ final class WillDeepTextView: NSTextView {
             guard let language = Language(rawValue: value) else { return }
             onSyntaxHighlightingChange?(.language(language))
         }
-    }
-
-    @objc private func addSelectionToAgentConversation(_ sender: NSMenuItem) {
-        guard let context = currentAgentSelectionContext() else { return }
-        onAddSelectionToAgentConversation?(context)
-    }
-
-    @objc private func askSelectionInAgentPanel(_ sender: NSMenuItem) {
-        guard let context = currentAgentSelectionContext() else { return }
-        onAskSelectionInAgentPanel?(context)
     }
 
     @objc private func goToDefinition(_ sender: NSMenuItem) {
@@ -644,36 +619,6 @@ final class WillDeepTextView: NSTextView {
         default:
             return false
         }
-    }
-
-    private func agentSelectionMenuItem(title: String, action: Selector) -> NSMenuItem {
-        let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
-        item.target = self
-        return item
-    }
-
-    private func currentAgentSelectionContext() -> AgentEditorSelectionContext? {
-        let selected = selectedRange()
-        guard selected.length > 0 else { return nil }
-        let nsText = string as NSString
-        let boundedLocation = min(max(0, selected.location), nsText.length)
-        let boundedEnd = min(max(boundedLocation, NSMaxRange(selected)), nsText.length)
-        guard boundedEnd > boundedLocation else { return nil }
-
-        let selectedText = nsText.substring(with: NSRange(
-            location: boundedLocation,
-            length: boundedEnd - boundedLocation
-        ))
-        let trimmed = selectedText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return nil }
-
-        let startLine = Self.lineNumber(for: boundedLocation, in: nsText)
-        let endLine = Self.lineNumber(for: max(boundedLocation, boundedEnd - 1), in: nsText)
-        return AgentEditorSelectionContext(
-            text: selectedText,
-            startLine: startLine,
-            endLine: max(startLine, endLine)
-        )
     }
 
     private static func lineNumber(for location: Int, in text: NSString) -> Int {

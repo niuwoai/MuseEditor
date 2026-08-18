@@ -12,7 +12,7 @@ struct TerminalShortcutEditorWindowRoot: View {
         Group {
             if let request, let appState = registry.current {
                 TerminalShortcutEditorView(
-                    controller: appState.agentTerminalController,
+                    controller: appState.editorTerminalController,
                     shortcutID: request.shortcutID
                 )
                 .environmentObject(appState)
@@ -41,14 +41,14 @@ private struct TerminalShortcutSecretRow: Identifiable {
     var id: UUID { event.id }
     var name: String {
         event.protectedPlaceholder?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
-            ?? L10n.AgentTerminal.shortcutSecretDefaultName("\(index + 1)")
+            ?? L10n.EditorTerminalRuntime.shortcutSecretDefaultName("\(index + 1)")
     }
 }
 
 private struct TerminalShortcutEditorView: View {
     @EnvironmentObject private var appState: AppState
     @Environment(\.dismiss) private var dismiss
-    @ObservedObject var controller: AgentInteractiveTerminalController
+    @ObservedObject var controller: EditorTerminalController
     let shortcutID: UUID
 
     @State private var jsonText = ""
@@ -80,15 +80,15 @@ private struct TerminalShortcutEditorView: View {
             validateJSON()
             isDirty = true
         }
-        .navigationTitle(L10n.AgentTerminal.shortcutEditorTitle)
+        .navigationTitle(L10n.EditorTerminalRuntime.shortcutEditorTitle)
     }
 
     private var toolbar: some View {
         HStack(spacing: 12) {
-            Text(L10n.AgentTerminal.shortcutEditorTitle)
+            Text(L10n.EditorTerminalRuntime.shortcutEditorTitle)
                 .font(.system(size: 14, weight: .semibold))
             Divider().frame(height: 20)
-            Text(parsedShortcut?.title ?? L10n.AgentTerminal.shortcutDefaultTitle)
+            Text(parsedShortcut?.title ?? L10n.EditorTerminalRuntime.shortcutDefaultTitle)
                 .font(.system(size: 13, weight: .medium))
                 .lineLimit(1)
             validationBadge
@@ -98,8 +98,8 @@ private struct TerminalShortcutEditorView: View {
                     .font(.system(size: 11))
                     .foregroundStyle(palette.secondaryText)
             }
-            Button(L10n.AgentTerminal.shortcutEditorCancel) { dismiss() }
-            Button(L10n.AgentTerminal.shortcutEditorSave) { save() }
+            Button(L10n.EditorTerminalRuntime.shortcutEditorCancel) { dismiss() }
+            Button(L10n.EditorTerminalRuntime.shortcutEditorSave) { save() }
                 .buttonStyle(.borderedProminent)
                 .disabled(validationError != nil || !isDirty)
                 .keyboardShortcut("s", modifiers: .command)
@@ -112,7 +112,7 @@ private struct TerminalShortcutEditorView: View {
     @ViewBuilder
     private var validationBadge: some View {
         Label(
-            validationError == nil ? L10n.AgentTerminal.shortcutEditorJSONValid : L10n.AgentTerminal.shortcutEditorJSONInvalid,
+            validationError == nil ? L10n.EditorTerminalRuntime.shortcutEditorJSONValid : L10n.EditorTerminalRuntime.shortcutEditorJSONInvalid,
             systemImage: validationError == nil ? "checkmark.circle.fill" : "exclamationmark.triangle.fill"
         )
         .font(.system(size: 11, weight: .medium))
@@ -130,11 +130,11 @@ private struct TerminalShortcutEditorView: View {
                 if let validationError {
                     Text(validationError).foregroundStyle(Color.orange)
                 } else {
-                    Text(L10n.AgentTerminal.shortcutEditorJSONHint)
+                    Text(L10n.EditorTerminalRuntime.shortcutEditorJSONHint)
                         .foregroundStyle(palette.secondaryText)
                 }
                 Spacer()
-                Text(L10n.AgentTerminal.shortcutEditorJSON)
+                Text(L10n.EditorTerminalRuntime.shortcutEditorJSON)
                     .foregroundStyle(palette.secondaryText)
             }
             .font(.system(size: 10))
@@ -156,9 +156,9 @@ private struct TerminalShortcutEditorView: View {
                     Image(systemName: "key.horizontal")
                         .font(.system(size: 22))
                         .foregroundStyle(palette.secondaryText)
-                    Text(L10n.AgentTerminal.shortcutSecretsEmpty)
+                    Text(L10n.EditorTerminalRuntime.shortcutSecretsEmpty)
                         .font(.system(size: 12, weight: .semibold))
-                    Text(L10n.AgentTerminal.shortcutSecretsEmptyDescription)
+                    Text(L10n.EditorTerminalRuntime.shortcutSecretsEmptyDescription)
                         .font(.system(size: 10))
                         .foregroundStyle(palette.secondaryText)
                 }
@@ -181,29 +181,29 @@ private struct TerminalShortcutEditorView: View {
 
     private var secretsHeader: some View {
         HStack(spacing: 10) {
-            Label(L10n.AgentTerminal.shortcutSecretsCount("\(secretRows.count)"), systemImage: "key.horizontal")
+            Label(L10n.EditorTerminalRuntime.shortcutSecretsCount("\(secretRows.count)"), systemImage: "key.horizontal")
                 .font(.system(size: 12, weight: .semibold))
-            TextField(L10n.AgentTerminal.shortcutSecretsSearch, text: $searchText)
+            TextField(L10n.EditorTerminalRuntime.shortcutSecretsSearch, text: $searchText)
                 .textFieldStyle(.roundedBorder)
                 .frame(maxWidth: 320)
                 .onChange(of: searchText) { _ in page = 0 }
-            Picker(L10n.AgentTerminal.shortcutSecretsStatus, selection: $statusFilter) {
-                Text(L10n.AgentTerminal.shortcutSecretsAll).tag(TerminalShortcutSecretStatus.all)
-                Text(L10n.AgentTerminal.shortcutSecretsSaved).tag(TerminalShortcutSecretStatus.saved)
-                Text(L10n.AgentTerminal.shortcutSecretsMissing).tag(TerminalShortcutSecretStatus.missing)
+            Picker(L10n.EditorTerminalRuntime.shortcutSecretsStatus, selection: $statusFilter) {
+                Text(L10n.EditorTerminalRuntime.shortcutSecretsAll).tag(TerminalShortcutSecretStatus.all)
+                Text(L10n.EditorTerminalRuntime.shortcutSecretsSaved).tag(TerminalShortcutSecretStatus.saved)
+                Text(L10n.EditorTerminalRuntime.shortcutSecretsMissing).tag(TerminalShortcutSecretStatus.missing)
             }
             .labelsHidden()
             .frame(width: 120)
             .onChange(of: statusFilter) { _ in page = 0 }
             Spacer()
-            Text(L10n.AgentTerminal.shortcutSecretsSafety)
+            Text(L10n.EditorTerminalRuntime.shortcutSecretsSafety)
                 .font(.system(size: 10))
                 .foregroundStyle(palette.secondaryText)
                 .lineLimit(1)
             Button {
                 addSecretEvent()
             } label: {
-                Label(L10n.AgentTerminal.shortcutSecretsAdd, systemImage: "plus")
+                Label(L10n.EditorTerminalRuntime.shortcutSecretsAdd, systemImage: "plus")
             }
         }
         .padding(.horizontal, 12)
@@ -212,10 +212,10 @@ private struct TerminalShortcutEditorView: View {
 
     private var secretColumnHeaders: some View {
         HStack(spacing: 12) {
-            Text(L10n.AgentTerminal.shortcutSecretName).frame(width: 150, alignment: .leading)
-            Text(L10n.AgentTerminal.shortcutSecretReference).frame(maxWidth: .infinity, alignment: .leading)
-            Text(L10n.AgentTerminal.shortcutSecretValue).frame(width: 240, alignment: .leading)
-            Text(L10n.AgentTerminal.shortcutSecretState).frame(width: 80, alignment: .leading)
+            Text(L10n.EditorTerminalRuntime.shortcutSecretName).frame(width: 150, alignment: .leading)
+            Text(L10n.EditorTerminalRuntime.shortcutSecretReference).frame(maxWidth: .infinity, alignment: .leading)
+            Text(L10n.EditorTerminalRuntime.shortcutSecretValue).frame(width: 240, alignment: .leading)
+            Text(L10n.EditorTerminalRuntime.shortcutSecretState).frame(width: 80, alignment: .leading)
         }
         .font(.system(size: 10, weight: .medium))
         .foregroundStyle(palette.secondaryText)
@@ -232,13 +232,13 @@ private struct TerminalShortcutEditorView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .lineLimit(1)
             SecureField(
-                row.isSaved ? L10n.AgentTerminal.shortcutSecretReplacePlaceholder : L10n.AgentTerminal.shortcutSecretEnterPlaceholder,
+                row.isSaved ? L10n.EditorTerminalRuntime.shortcutSecretReplacePlaceholder : L10n.EditorTerminalRuntime.shortcutSecretEnterPlaceholder,
                 text: secretBinding(for: row.id)
             )
             .textFieldStyle(.roundedBorder)
             .frame(width: 240)
             Label(
-                row.isSaved ? L10n.AgentTerminal.shortcutSecretsSaved : L10n.AgentTerminal.shortcutSecretsMissing,
+                row.isSaved ? L10n.EditorTerminalRuntime.shortcutSecretsSaved : L10n.EditorTerminalRuntime.shortcutSecretsMissing,
                 systemImage: row.isSaved ? "checkmark.circle.fill" : "exclamationmark.circle"
             )
             .font(.system(size: 10, weight: .medium))
@@ -252,10 +252,10 @@ private struct TerminalShortcutEditorView: View {
 
     private var secretsFooter: some View {
         HStack {
-            Picker(L10n.AgentTerminal.shortcutSecretsPageSize, selection: $pageSize) {
-                Text(L10n.AgentTerminal.shortcutSecretsPerPage("25")).tag(25)
-                Text(L10n.AgentTerminal.shortcutSecretsPerPage("50")).tag(50)
-                Text(L10n.AgentTerminal.shortcutSecretsPerPage("100")).tag(100)
+            Picker(L10n.EditorTerminalRuntime.shortcutSecretsPageSize, selection: $pageSize) {
+                Text(L10n.EditorTerminalRuntime.shortcutSecretsPerPage("25")).tag(25)
+                Text(L10n.EditorTerminalRuntime.shortcutSecretsPerPage("50")).tag(50)
+                Text(L10n.EditorTerminalRuntime.shortcutSecretsPerPage("100")).tag(100)
             }
             .labelsHidden()
             .frame(width: 110)
@@ -310,10 +310,10 @@ private struct TerminalShortcutEditorView: View {
     private var maxPage: Int { max(0, (filteredSecrets.count - 1) / pageSize) }
 
     private var pageSummary: String {
-        guard !filteredSecrets.isEmpty else { return L10n.AgentTerminal.shortcutSecretsPageSummary("0", "0", "0") }
+        guard !filteredSecrets.isEmpty else { return L10n.EditorTerminalRuntime.shortcutSecretsPageSummary("0", "0", "0") }
         let start = page * pageSize + 1
         let end = min((page + 1) * pageSize, filteredSecrets.count)
-        return L10n.AgentTerminal.shortcutSecretsPageSummary("\(start)", "\(end)", "\(filteredSecrets.count)")
+        return L10n.EditorTerminalRuntime.shortcutSecretsPageSummary("\(start)", "\(end)", "\(filteredSecrets.count)")
     }
 
     private func secretBinding(for id: UUID) -> Binding<String> {
@@ -361,7 +361,7 @@ private struct TerminalShortcutEditorView: View {
                     shortcutID: shortcutID,
                     eventID: eventID
                 ),
-                protectedPlaceholder: L10n.AgentTerminal.shortcutSecretDefaultName("\(secretRows.count + 1)")
+                protectedPlaceholder: L10n.EditorTerminalRuntime.shortcutSecretDefaultName("\(secretRows.count + 1)")
             )
         )
         shortcut.hasProtectedInput = true
@@ -375,7 +375,7 @@ private struct TerminalShortcutEditorView: View {
             try controller.saveShortcutEdit(id: shortcutID, json: jsonText, protectedValues: secretDrafts)
             secretDrafts.removeAll()
             loadCanonicalShortcut()
-            saveMessage = L10n.AgentTerminal.shortcutEditorSaved
+            saveMessage = L10n.EditorTerminalRuntime.shortcutEditorSaved
         } catch {
             validationError = error.localizedDescription
         }

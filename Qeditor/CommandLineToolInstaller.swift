@@ -137,9 +137,9 @@ enum CommandLineToolInstaller {
             "-e",
             "do shell script \(appleScriptStringLiteral(shellScript))"
         ]
-        let output: AgentSubprocess.Output
+        let output: EditorSubprocess.Output
         do {
-            output = try AgentSubprocess.runSynchronously(process, timeout: 120)
+            output = try EditorSubprocess.runSynchronously(process, timeout: 120)
         } catch {
             throw InstallError.installerFailed(error.localizedDescription)
         }

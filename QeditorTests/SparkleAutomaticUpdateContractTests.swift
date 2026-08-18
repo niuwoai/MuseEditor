@@ -1,6 +1,6 @@
 //
 //  SparkleAutomaticUpdateContractTests.swift
-//  WillDeepTests
+//  QeditorCoreTests
 //
 //  Guards the four Info.plist keys that decide whether an update installs by
 //  itself. They are easy to lose in a merge and impossible to notice locally:
@@ -10,7 +10,7 @@
 
 import Testing
 import Foundation
-@testable import WillDeep
+@testable import Qeditor
 
 @Suite
 struct SparkleAutomaticUpdateContractTests {
@@ -18,7 +18,7 @@ struct SparkleAutomaticUpdateContractTests {
         let url = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
-            .appendingPathComponent("Xedit/Info.plist")
+            .appendingPathComponent("Qeditor/Info.plist")
         let data = try Data(contentsOf: url)
         let plist = try PropertyListSerialization.propertyList(
             from: data,
@@ -69,7 +69,7 @@ struct SparkleAutomaticUpdateContractTests {
         #expect(!key.isEmpty, "without the EdDSA public key Sparkle refuses every update")
         let feed = try #require(info["SUFeedURL"] as? String)
         #expect(feed.hasPrefix("https://"), "an http feed would be rejected")
-        #expect(feed.contains("app_id=willdeep"))
+        #expect(feed.contains("app_id=qeditor"))
     }
 
     @Test("the automatic-update toggle has user-facing copy in every state")

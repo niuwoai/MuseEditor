@@ -36,11 +36,6 @@ struct ContentView: View {
         ZStack {
             WorkspaceWindowBackground(settings: appState.editorSettings)
 
-            // 1.80.0-rc1：Agent 不再在 editor 窗口内 toggle 全屏，已经
-            // 拆成独立的 singleton Window scene（见 XeditApp.swift +
-            // AgentWindowRootView.swift）。这里只渲染 editor；
-            // `appState.appMode` 字段保留供其它仍依赖它的代码读，但不
-            // 再控制 UI 切换。
             HStack(spacing: 0) {
                 sidebar
                 sidebarControl
@@ -240,12 +235,6 @@ struct ContentView: View {
                             onSyntaxHighlightingChange: { selection in
                                 appState.setSyntaxHighlightingSelection(selection)
                             },
-                            onAddSelectionToAgentConversation: { selection in
-                                appState.addEditorSelectionToAgentConversation(selection)
-                            },
-                            onAskSelectionInAgentPanel: { selection in
-                                appState.askAgentAboutEditorSelection(selection)
-                            },
                             onGoToDefinition: { request in
                                 appState.goToDefinition(request: request)
                             },
@@ -331,12 +320,6 @@ struct ContentView: View {
                             InspectorCollapsedRail {
                                 appState.isInspectorVisible = true
                             }
-                        }
-
-                        if appState.isAgentPanelVisible && !appState.isFocusModeEnabled && !isEditorMaximized {
-                            AgentPanelView()
-                                .environmentObject(appState)
-                                .frame(width: 330)
                         }
                     }
 
@@ -519,10 +502,6 @@ private struct CommandPalettePanel: View {
             PaletteCommand(title: L10n.Command.toggleInspectorTitle, subtitle: L10n.Command.toggleInspectorSubtitle, icon: "sidebar.right", isEnabled: appState.activeTabID != nil, keywords: ["minimap", "outline"]) {
                 appState.hideCommandPalette()
                 appState.isInspectorVisible.toggle()
-            },
-            PaletteCommand(title: L10n.Command.toggleAgentTitle, subtitle: L10n.Command.toggleAgentSubtitle, icon: "sparkles", isEnabled: true, keywords: ["ai", "chat", "assistant"]) {
-                appState.hideCommandPalette()
-                appState.toggleAgentPanel()
             },
             PaletteCommand(title: L10n.Command.toggleFocusModeTitle, subtitle: L10n.Command.toggleFocusModeSubtitle, icon: "viewfinder", isEnabled: appState.activeTabID != nil, keywords: ["zen", "clean"]) {
                 appState.hideCommandPalette()
@@ -1370,4 +1349,4 @@ private struct QuickOpenPanel: View {
 
 // `GoToLinePanel` / `EditorStatusBar` / `SplitEditorPane` / `PreviewPane` /
 // `EditorInspectorSidebar` / `FindReplaceBar` / `EditorTabBar` /
-// `EnterAgentModeButton` live in `ContentViewEditorChrome.swift` since rc56.
+// 编辑器 chrome 组件住在 `ContentViewEditorChrome.swift`。

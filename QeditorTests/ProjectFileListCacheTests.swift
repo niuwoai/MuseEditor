@@ -1,6 +1,6 @@
 //
 //  ProjectFileListCacheTests.swift
-//  XeditTests
+//  QeditorTests
 //
 //  Locks in the invariants of the Quick Open disk cache: SHA-256-based
 //  per-project directory stability, schema-version invalidation, mtime/
@@ -16,7 +16,7 @@
 
 import Testing
 import Foundation
-@testable import WillDeep
+@testable import Qeditor
 
 @Suite
 struct ProjectFileListCacheTests {
@@ -314,7 +314,7 @@ struct ProjectFileListCacheTests {
 
 private func makeTempDir() throws -> URL {
     let url = FileManager.default.temporaryDirectory
-        .appendingPathComponent("XeditTests-\(UUID().uuidString)", isDirectory: true)
+        .appendingPathComponent("QeditorTests-\(UUID().uuidString)", isDirectory: true)
     try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
     return url
 }

@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 import ImageIO
 import Testing
-@testable import WillDeep
+@testable import Qeditor
 
 struct WorkspaceWallpaperTests {
     @Test("selected wallpaper is copied into managed Application Support storage")
@@ -123,7 +123,7 @@ struct WorkspaceWallpaperTests {
             .deletingLastPathComponent()
             .deletingLastPathComponent()
         let resources = repositoryRoot
-            .appendingPathComponent("Xedit", isDirectory: true)
+            .appendingPathComponent("Qeditor", isDirectory: true)
             .appendingPathComponent("BuiltInWallpapers", isDirectory: true)
 
         for wallpaper in wallpapers {

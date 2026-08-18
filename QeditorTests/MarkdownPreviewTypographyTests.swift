@@ -1,54 +1,57 @@
+import AppKit
 import Foundation
 import Testing
-@testable import WillDeep
+@testable import Qeditor
 
 @Suite
 struct MarkdownPreviewTypographyTests {
-    @Test("Agent preview typography follows the chat appearance values")
-    func agentAppearanceValues() {
-        let typography = MarkdownPreviewTypography.agentAppearance(
-            fontID: AgentChatFontChoice.serif.id,
-            baseFontSize: 18,
-            lineHeightMultiple: 1.75
-        )
+    @Test("编辑器默认预览排版跟随系统字号")
+    func editorDefaultValues() {
+        let typography = MarkdownPreviewTypography.editorDefault
 
-        #expect(typography.fontID == AgentChatFontChoice.serif.id)
-        #expect(typography.baseFontSize == 18)
-        #expect(typography.headingBaseFontSize == 18)
-        #expect(typography.tableFontSize == 18)
-        #expect(abs(typography.bodyLineSpacing - 13.5) < 0.001)
-        #expect(abs(typography.headingSize(level: 1) - 31.2) < 0.001)
-        #expect(abs(typography.headingSize(level: 4) - 18) < 0.001)
+        #expect(typography.fontID == MarkdownTypographyDefaults.fontIDDefault)
+        #expect(typography.baseFontSize == NSFont.systemFontSize)
+        #expect(typography.tableFontSize == 12)
+        #expect(abs(typography.headingSize(level: 4) - typography.headingBaseFontSize) < 0.001)
     }
 
-    @Test("Agent preview typography uses the same persisted setting clamps as chat")
-    func agentAppearanceClampsInvalidValues() {
-        let typography = MarkdownPreviewTypography.agentAppearance(
+    @Test("字体 ID 解析失败时回落到系统字体")
+    func fontChoiceFallsBackToSystem() {
+        let typography = MarkdownPreviewTypography(
             fontID: "missing-font",
-            baseFontSize: 200,
-            lineHeightMultiple: 10
+            baseFontSize: 15,
+            headingBaseFontSize: 15,
+            tableFontSize: 12,
+            lineHeightMultiple: 1.5
         )
 
-        #expect(typography.fontID == AgentSettingsStore.chatFontIDDefault)
-        #expect(typography.baseFontSize == AgentSettingsStore.chatBaseFontSizeMax)
-        #expect(typography.headingBaseFontSize == AgentSettingsStore.chatBaseFontSizeMax)
-        #expect(typography.tableFontSize == AgentSettingsStore.chatBaseFontSizeMax)
-        #expect(typography.lineHeightMultiple == AgentSettingsStore.chatLineHeightMultipleMax)
+        #expect(typography.fontChoice.id == EditorChatFontChoice.system.id)
     }
 
-    @Test("The Agent preview sidebar injects current chat appearance settings")
-    func previewSidebarWiring() throws {
-        let repositoryRoot = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-        let source = try String(
-            contentsOf: repositoryRoot.appendingPathComponent("Xedit/AgentSidePanel.swift"),
-            encoding: .utf8
+    @Test("排版默认值的夹取边界与持久化范围一致")
+    func defaultsClampOutOfRangeValues() {
+        #expect(
+            MarkdownTypographyDefaults.clampBaseFontSize(200)
+                == MarkdownTypographyDefaults.baseFontSizeMax
         )
+        #expect(
+            MarkdownTypographyDefaults.clampBaseFontSize(1)
+                == MarkdownTypographyDefaults.baseFontSizeMin
+        )
+        #expect(
+            MarkdownTypographyDefaults.clampLineHeightMultiple(10)
+                == MarkdownTypographyDefaults.lineHeightMultipleMax
+        )
+        #expect(
+            MarkdownTypographyDefaults.clampLineHeightMultiple(0.1)
+                == MarkdownTypographyDefaults.lineHeightMultipleMin
+        )
+    }
 
-        #expect(source.contains("fontID: appState.agentChatFontID"))
-        #expect(source.contains("baseFontSize: appState.agentChatBaseFontSize"))
-        #expect(source.contains("lineHeightMultiple: appState.agentChatLineHeightMultiple"))
-        #expect(source.contains("typography: previewTypography"))
+    @Test("行距按字号与倍数换算")
+    func lineSpacingDerivesFromMultiple() {
+        let spacing = EditorChatTypography.lineSpacing(fontSize: 18, lineHeightMultiple: 1.75)
+        #expect(abs(spacing - 13.5) < 0.001)
+        #expect(EditorChatTypography.lineSpacing(fontSize: 18, lineHeightMultiple: 0.5) == 0)
     }
 }

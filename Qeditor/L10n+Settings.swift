@@ -248,16 +248,6 @@ extension L10n {
             static let braveKeyLabel = String(localized: "settings.web-tools.brave-api-key", defaultValue: "Brave Search API Key")
             static let description = String(localized: "settings.web-tools.description", defaultValue: "Enables the built-in web_search tool. Auto tries local Exa first, then Brave; if both keys are empty and some.im is signed in, it uses some.im managed search. API keys are stored in the macOS Keychain. web_fetch needs no key and asks for approval per domain.")
 
-            static func providerName(_ provider: AgentWebSearchProvider) -> String {
-                switch provider {
-                case .auto:
-                    return providerAuto
-                case .exa:
-                    return providerExa
-                case .brave:
-                    return providerBrave
-                }
-            }
         }
 
         enum SomeIM {
@@ -336,16 +326,6 @@ extension L10n {
                 let template = String(localized: "settings.some-im.fetched-models", defaultValue: "Fetched %@ models.")
                 return String(format: template, a1)
             }
-            static func regionName(_ region: SomeIMRelayRegion) -> String {
-                switch region {
-                case .china:
-                    return String(localized: "settings.some-im.region.china", defaultValue: "China (api.niuwoai.com)")
-                case .international:
-                    return String(localized: "settings.some-im.region.international", defaultValue: "International (some.im)")
-                case .custom:
-                    return String(localized: "settings.some-im.region.custom", defaultValue: "Custom")
-                }
-            }
         }
 
         enum ImageUnderstanding {
@@ -417,21 +397,6 @@ extension L10n {
             static func findFailed(_ message: String) -> String {
                 let template = String(localized: "settings.local-model.find-failed", defaultValue: "查找失败：%@")
                 return String(format: template, message)
-            }
-        }
-
-        enum AgentBehavior {
-            static let saveBehaviorNote = String(localized: "settings.agent-behavior.save-note", defaultValue: "Keystrokes stay local until you press Save (⌘↩). API keys are stored separately in Keychain.")
-            static let titleModelLabel = String(localized: "settings.agent-behavior.title-model", defaultValue: "Title Model")
-            static let titleModelPlaceholder = String(localized: "settings.agent-behavior.title-model-placeholder", defaultValue: "(leave empty → use Flash model)")
-            static let titleModelDescription = String(localized: "settings.agent-behavior.title-model-description", defaultValue: "A short one-shot completion summarizes each new chat into a ≤12-char title after the first assistant reply. Set a cheap/fast model here (e.g. `deepseek-chat`, `gpt-4o-mini`, `qwen-turbo`) to avoid burning Pro tokens on titling. Empty → falls back to the active provider's Flash model.")
-            static let toolApprovalDescription = String(localized: "settings.agent-behavior.tool-approval-description", defaultValue: "Read-only shell commands in the built-in allowlist (cat, head, tail, ls, find without -delete/-exec, git diff/log/status/show, rg, grep, wc, file, stat, which, pwd, echo, …) run without asking. Commands outside the allowlist are passed to a one-shot LLM judge running on the active provider's **Flash** model (cheap & fast — never Pro), and only YES verdicts auto-run. Destructive patterns (rm, sudo, git push --force, git reset --hard, …) still require typing \"confirm\".")
-            static let concurrencyDescription = String(localized: "settings.agent-behavior.concurrency-description", defaultValue: "Cap on simultaneous Agent turns per provider. Each provider has its own quota — running 3 DashScope sessions doesn't block OpenAI sessions. When the cap is hit, new dispatches queue (FIFO) and drain as turns finish. Raising the cap immediately promotes queued work; lowering it just stops promoting new ones (running turns are never aborted). Default 3 is conservative — bump up if your provider's rate limit comfortably allows.")
-            static let anthropicMaxOutputTokens = String(localized: "settings.agent-behavior.anthropic-max-output-tokens", defaultValue: "Anthropic reply limit")
-            static let anthropicMaxOutputTokensDescription = String(localized: "settings.agent-behavior.anthropic-max-output-tokens-description", defaultValue: "Maximum tokens a single Anthropic reply may produce (max_tokens). Default 32K keeps long documents and large refactor replies from truncating; legacy Claude 3.x models are automatically clamped to their lower API caps.")
-            static func agentAppearanceDescription(_ a1: String, _ a2: String) -> String {
-                let template = String(localized: "settings.agent-behavior.appearance-description", defaultValue: "Base size (pt) for Agent chat message body and rendered Markdown blocks (paragraphs, lists, quotes, fenced code, tables). Tool-call summaries, footers, message headers, and composer chrome keep their fixed sizes — this knob is about reading the conversation, not resizing the whole UI. Default is 15 pt; range %1$@ – %2$@ pt.")
-                return String(format: template, a1, a2)
             }
         }
 
@@ -1147,27 +1112,6 @@ extension L10n {
             static let sourceManual = String(localized: "settings.memory.source-manual", defaultValue: "Manual")
             static let projectScopeRequiresWorkspace = String(localized: "settings.memory.project-scope-requires-workspace", defaultValue: "Open a workspace before saving a project-scoped memory.")
             static let addMemoryButton = String(localized: "settings.memory.add-memory", defaultValue: "Add memory")
-
-            static func lifetimeName(_ lifetime: AgentMemoryLifetime) -> String {
-                switch lifetime {
-                case .transient: lifetimeTransient
-                case .longTerm: lifetimeLongTerm
-                }
-            }
-
-            static func scopeName(_ scope: AgentMemoryScope) -> String {
-                switch scope {
-                case .global: scopeGlobal
-                case .project: scopeProject
-                }
-            }
-
-            static func sourceName(_ source: AgentMemorySource) -> String {
-                switch source {
-                case .automatic: sourceAutomatic
-                case .manual: sourceManual
-                }
-            }
 
             static let searchSection = String(localized: "settings.memory.search-section", defaultValue: "Search Memories")
             static let searchPlaceholder = String(localized: "settings.memory.search-placeholder", defaultValue: "Search by text...")

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import WillDeep
+@testable import Qeditor
 
 /// The editor toggles (line numbers / current-line highlight) kept
 /// "forgetting" their state across launches: with two live AppStates, the

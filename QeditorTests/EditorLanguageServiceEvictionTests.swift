@@ -1,6 +1,6 @@
 //
 //  EditorLanguageServiceEvictionTests.swift
-//  WillDeepTests
+//  QeditorCoreTests
 //
 //  Regression tests for the LSP session LRU cap: before 1.129.0-rc28
 //  `closeAll()` had no callers and sessions were never evicted, so every
@@ -10,7 +10,7 @@
 
 import Foundation
 import Testing
-@testable import WillDeep
+@testable import Qeditor
 
 @Suite(.serialized)
 struct EditorLanguageServiceEvictionTests {

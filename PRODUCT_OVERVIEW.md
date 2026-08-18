@@ -1,44 +1,64 @@
 # Product Overview
 
-> 最后更新：2026-08-15 | 当前版本：v1.1.0-rc5
+> 最后更新：2026-08-18 | 当前版本：v2.0.0-rc1
 
 ## 项目简介
 
-Qeditor 是一个轻量、原生、纯本地的 macOS 文本编辑器，面向希望快速打开和修改文本或源码文件的用户。
+Qeditor 是一个原生、纯本地的 macOS 代码/文本编辑器，面向需要一个趁手、开箱即用、
+不联网不打扰的本地编辑器的开发者与写作者。
+
+2.0 起，编辑器代码层整体移植自 Xedit（WillDeep）的编辑器部分，Agent 模式被完整移除。
 
 ## 核心功能
 
-- 原生文档窗口与 macOS 文件打开/保存流程
-- 直接启动或无窗口重开时自动创建空白未命名编辑器
-- 纯文本和常见源码文件编辑
-- 行号、查找、撤销/重做、自动换行
-- 字体、字号、缩进和保存行为设置
-- 常见编码与换行符处理
+- 多标签、多窗口编辑，标签与会话恢复
+- 语法高亮 + LSP 语言服务（补全、悬停、定义/声明/实现跳转、引用、重命名、
+  诊断、文档与工作区符号、内联提示、折叠）
+- 命令面板、快速打开、跳转行、符号跳转
+- 查找替换、分栏对照、专注模式、检查器（缩略图 / 大纲）
+- Markdown 实时预览
+- 内置终端与终端捷径（录制、参数化、凭据走 Keychain）
+- 文件树、Git 状态标记与分支显示
+- 界面皮肤、工作区壁纸、字体与缩进偏好
 - 独立 Sparkle 自动更新
 - 独立的轻量科幻风 Qeditor App Icon
 
 ## 明确不做
 
-- AI 或 Agent
-- 登录、账号或订阅
+- AI 或 Agent（Agent 窗口、圆桌、桌宠、Computer Use、Skills/MCP/工具、
+  工作流引擎、远程运行时均已移除）
+- 登录、账号或订阅（some.im 账号体系已移除）
 - 云同步与旧设置迁移
-- 终端、远程执行或浏览器自动化
-- 遥测和后台服务
+- 手机网关、浏览器自动化
+- 遥测和常驻后台服务
 
 ## 技术栈
 
 - Swift 5 + SwiftUI + AppKit
-- `DocumentGroup` / `FileDocument`
-- Sparkle 2
+- SwiftTerm（内置终端）
+- Sparkle 2（自动更新）
 - macOS 13.7+
+
+## 场景结构
+
+- 主场景：`WindowGroup(id: "editor-window")` —— 普通启动直接落到编辑器窗口
+- URL 场景：`WindowGroup(for: URL.self)` —— 「打开文件夹…」与 CLI 传入路径开新窗口
+- 终端捷径编辑器：`WindowGroup(for: TerminalShortcutEditorRequest.self)`
+- 设置：`Settings`，只有「编辑器 / 终端 / 更新」三组
+
+> 主场景之外的场景**不要**声明 `.handlesExternalEvents(matching: ["*"])`：
+> 那会把普通启动路由到 value-based 场景，没有 payload 就一个窗口都不开。
+> 菜单命令也只在主场景挂一次，否则菜单项会重复。
 
 ## 数据与网络
 
 - Bundle ID：`im.some.qeditor`
 - 设置：Qeditor 自己的 UserDefaults/沙盒容器
-- 文件权限：仅用户主动选择的文件
-- 网络：只用于访问 Qeditor 独立 Sparkle feed
+- 凭据：终端捷径密码存 Keychain（`EditorCredentialStore`）
+- 文件权限：仅用户主动选择的文件与文件夹
+- 网络：只用于访问 Qeditor 独立 Sparkle feed（`app_id=qeditor`）
 
 ## 已知待办
 
 - [ ] 接入 Qeditor 独立发布元数据与签名流水线
+- [ ] 清理 `Localizable.xcstrings` 中随 Agent 模式一起作废的翻译条目

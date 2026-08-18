@@ -1,15 +1,15 @@
 //
 //  EditorWorkflowTests.swift
-//  WillDeepTests
+//  QeditorCoreTests
 //
-//  Split from XeditTests.swift to keep editor workflow coverage
+//  Split from QeditorTests.swift to keep editor workflow coverage
 //  grouped away from Agent authorization and runtime tests.
 //
 
 import Testing
 import Foundation
 import AppKit
-@testable import WillDeep
+@testable import Qeditor
 
 @MainActor
 private func applyLoadedEditorFile(
@@ -22,12 +22,12 @@ private func applyLoadedEditorFile(
     return content
 }
 
-extension WillDeepTests {
+extension QeditorCoreTests {
     @Test("willdeep open URL decodes a file path")
     func testWillDeepOpenURLDecodesPath() throws {
         let path = "/tmp/willdeep cli path/\u{4e2d}\u{6587}.txt"
         var components = URLComponents()
-        components.scheme = "willdeep"
+        components.scheme = "qeditor"
         components.host = "open"
         components.queryItems = [URLQueryItem(name: "path", value: path)]
 
@@ -46,30 +46,30 @@ extension WillDeepTests {
         #expect(decoded == fileURL.standardizedFileURL)
     }
 
-    @Test("plain and explicit launches keep WillDeep on the Agent scene")
-    func testPlainLaunchOpensAgentDirectly() {
-        #expect(InitialLaunchPolicy.plainLaunchWindowID == AgentWindowID.value)
-        #expect(!InitialLaunchPolicy.shouldOpenEditor(forInitialExternalURL: nil))
-        #expect(!InitialLaunchPolicy.shouldOpenEditor(
-            forInitialExternalURL: URL(fileURLWithPath: "/tmp/willdeep-explicit-open.md")
+    @Test("普通启动与显式打开都落在编辑器场景")
+    func testPlainLaunchOpensEditorDirectly() {
+        #expect(InitialLaunchPolicy.plainLaunchWindowID == EditorWindowID.value)
+        #expect(InitialLaunchPolicy.shouldOpenEditor(forInitialExternalURL: nil))
+        #expect(InitialLaunchPolicy.shouldOpenEditor(
+            forInitialExternalURL: URL(fileURLWithPath: "/tmp/qeditor-explicit-open.md")
         ))
     }
 
-    @Test("cold external URL launch does not recreate the removed Editor scene")
-    func testColdExternalURLLaunchStaysAgentOnly() {
+    @Test("冷启动的外部 URL 同样进编辑器场景")
+    func testColdExternalURLLaunchOpensEditor() {
         var components = URLComponents()
-        components.scheme = "willdeep"
+        components.scheme = "qeditor"
         components.host = "open"
         components.queryItems = [URLQueryItem(name: "path", value: "/tmp/from-cli.txt")]
 
-        #expect(!InitialLaunchPolicy.shouldOpenEditor(forInitialExternalURL: components.url))
+        #expect(InitialLaunchPolicy.shouldOpenEditor(forInitialExternalURL: components.url))
     }
 
     @Test("AppKit queues a cold CLI URL until an Editor-capable scene appears")
     @MainActor
     func testColdCLIURLIsQueuedForEditorScene() throws {
         let router = QeditorExternalOpenRouter()
-        let url = try #require(URL(string: "willdeep://open?path=%2Ftmp%2Ffrom-cli.txt"))
+        let url = try #require(URL(string: "qeditor://open?path=%2Ftmp%2Ffrom-cli.txt"))
 
         #expect(router.enqueue(url, now: Date(timeIntervalSince1970: 100)))
         #expect(router.drain() == [url])
@@ -80,7 +80,7 @@ extension WillDeepTests {
     @MainActor
     func testDuplicateCLIURLCallbacksAreSuppressed() throws {
         let router = QeditorExternalOpenRouter()
-        let url = try #require(URL(string: "willdeep://open?path=%2Ftmp%2Fonce.txt"))
+        let url = try #require(URL(string: "qeditor://open?path=%2Ftmp%2Fonce.txt"))
         let firstDelivery = Date(timeIntervalSince1970: 100)
 
         #expect(router.enqueue(url, now: firstDelivery))
@@ -357,7 +357,6 @@ extension WillDeepTests {
     @Test("showEditor opens an untitled tab when editor has no tabs")
     func testShowEditorCreatesUntitledTabWhenEmpty() {
         let appState = AppState()
-        appState.isAgentPanelVisible = true
         appState.isPreviewVisible = true
         appState.isEditorTerminalVisible = true
         appState.isFocusModeEnabled = true
@@ -367,7 +366,6 @@ extension WillDeepTests {
         #expect(appState.tabs.count == 1)
         #expect(appState.activeTab?.title == "Untitled")
         #expect(appState.activeTab?.isUntitled == true)
-        #expect(appState.isAgentPanelVisible == false)
         #expect(appState.isPreviewVisible == false)
         #expect(appState.isEditorTerminalVisible == false)
         #expect(appState.isFocusModeEnabled == false)

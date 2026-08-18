@@ -1,6 +1,6 @@
 //
 //  EditorTerminalFontCascadeTests.swift
-//  WillDeepTests
+//  QeditorCoreTests
 //
 //  Guard rails for the terminal font fallback chain: whatever base font the
 //  user picks (including a Nerd Font, which ships no Han glyphs), the resolved
@@ -10,7 +10,7 @@
 
 import AppKit
 import Testing
-@testable import WillDeep
+@testable import Qeditor
 
 @Suite(.serialized)
 struct EditorTerminalFontCascadeTests {

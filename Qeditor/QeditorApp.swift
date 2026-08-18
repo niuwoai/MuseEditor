@@ -28,18 +28,14 @@ struct QeditorApp: App {
             QeditorCommands()
         }
 
+        // 「打开文件夹…」与 CLI 传入的路径经 `openWindow(value:)` 落到这里。
+        // 注意不要给它 `.handlesExternalEvents(matching: ["*"])`：那会把普通
+        // 启动也路由进这个 value-based 场景，而它没有 URL payload 就不开窗。
         WindowGroup(for: URL.self) { $url in
             WindowRootView(initialExternalURL: url)
         }
-        // 没有显式的 external-event owner 时 SwiftUI 会落到第一个无
-        // 限定条件的场景；`*` 是文档给的 match-all，保证文件/文件夹
-        // 打开事件进这个 WindowGroup。
-        .handlesExternalEvents(matching: ["*"])
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: defaultSize.width, height: defaultSize.height)
-        .commands {
-            QeditorCommands()
-        }
 
         WindowGroup(for: TerminalShortcutEditorRequest.self) { $request in
             TerminalShortcutEditorWindowRoot(request: $request)
@@ -356,9 +352,6 @@ private struct WindowRootView: View {
             return
         }
 
-        if CollaborationConnectorOAuthCoordinator.handleCallback(url) {
-            return
-        }
         appState.openExternalURL(url)
     }
 

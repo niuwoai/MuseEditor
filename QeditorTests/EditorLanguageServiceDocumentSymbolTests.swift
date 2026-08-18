@@ -1,13 +1,13 @@
 //
 //  EditorLanguageServiceDocumentSymbolTests.swift
-//  WillDeepTests
+//  QeditorCoreTests
 //
 //  Focused tests for LSP-backed document symbols and outline mapping.
 //
 
 import Foundation
 import Testing
-@testable import WillDeep
+@testable import Qeditor
 
 @Suite(.serialized)
 struct EditorLanguageServiceDocumentSymbolTests {

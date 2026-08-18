@@ -1,6 +1,6 @@
 //
 //  EditorLanguageServiceTests.swift
-//  WillDeepTests
+//  QeditorCoreTests
 //
 //  Tests for first-stage IDE language service and LSP infrastructure.
 //
@@ -8,7 +8,7 @@
 import Foundation
 import AppKit
 import Testing
-@testable import WillDeep
+@testable import Qeditor
 
 @Suite(.serialized)
 struct EditorLanguageServiceTests {

@@ -1,6 +1,6 @@
 //
 //  EditorCJKLiveRedrawTests.swift
-//  WillDeepTests
+//  QeditorCoreTests
 //
 //  Regression coverage for the 1.192.0-rc5 live CJK fallback-font pass:
 //  rewriting `.font` inside `textDidChange` without begin/endEditing or an
@@ -14,7 +14,7 @@ import Testing
 import Foundation
 import AppKit
 import SwiftUI
-@testable import WillDeep
+@testable import Qeditor
 
 private final class InvalidationSpyLayoutManager: NSLayoutManager {
     var displayInvalidations: [NSRange] = []
@@ -49,7 +49,7 @@ private final class EditorIMEBindingSpy {
     }
 }
 
-extension WillDeepTests {
+extension QeditorCoreTests {
     @MainActor
     private static func makeLiveEditorTextSystem(
         text: String,

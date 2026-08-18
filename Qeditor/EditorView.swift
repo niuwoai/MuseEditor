@@ -84,14 +84,6 @@ struct EditorView: NSViewRepresentable {
     /// Called when the user picks a syntax highlighting mode from the editor menu.
     var onSyntaxHighlightingChange: ((SyntaxHighlightingSelection) -> Void)?
 
-    /// Called from the editor context menu to stage the current text selection
-    /// as Agent conversation context without immediately sending it.
-    var onAddSelectionToAgentConversation: ((AgentEditorSelectionContext) -> Void)?
-
-    /// Called from the editor context menu to reveal the side Agent panel and
-    /// stage the current text selection as context for a question.
-    var onAskSelectionInAgentPanel: ((AgentEditorSelectionContext) -> Void)?
-
     /// Called when the user asks to jump to the project-local definition of a
     /// symbol under the cursor.
     var onGoToDefinition: ((EditorDefinitionRequest) -> Void)?
@@ -181,12 +173,6 @@ struct EditorView: NSViewRepresentable {
         textView.languageServiceFoldingIsAuthoritative = languageServiceFoldingIsAuthoritative
         textView.onSyntaxHighlightingChange = { [weak coordinator = context.coordinator] selection in
             coordinator?.parent.onSyntaxHighlightingChange?(selection)
-        }
-        textView.onAddSelectionToAgentConversation = { [weak coordinator = context.coordinator] selection in
-            coordinator?.parent.onAddSelectionToAgentConversation?(selection)
-        }
-        textView.onAskSelectionInAgentPanel = { [weak coordinator = context.coordinator] selection in
-            coordinator?.parent.onAskSelectionInAgentPanel?(selection)
         }
         textView.onGoToDefinition = { [weak coordinator = context.coordinator] request in
             coordinator?.parent.onGoToDefinition?(request)
@@ -310,12 +296,6 @@ struct EditorView: NSViewRepresentable {
         }
         textView.onSyntaxHighlightingChange = { [weak coordinator = context.coordinator] selection in
             coordinator?.parent.onSyntaxHighlightingChange?(selection)
-        }
-        textView.onAddSelectionToAgentConversation = { [weak coordinator = context.coordinator] selection in
-            coordinator?.parent.onAddSelectionToAgentConversation?(selection)
-        }
-        textView.onAskSelectionInAgentPanel = { [weak coordinator = context.coordinator] selection in
-            coordinator?.parent.onAskSelectionInAgentPanel?(selection)
         }
         textView.onGoToDefinition = { [weak coordinator = context.coordinator] request in
             coordinator?.parent.onGoToDefinition?(request)

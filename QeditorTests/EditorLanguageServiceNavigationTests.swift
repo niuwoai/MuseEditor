@@ -1,13 +1,13 @@
 //
 //  EditorLanguageServiceNavigationTests.swift
-//  WillDeepTests
+//  QeditorCoreTests
 //
 //  Focused tests for LSP-backed source navigation.
 //
 
 import Foundation
 import Testing
-@testable import WillDeep
+@testable import Qeditor
 
 @Suite(.serialized)
 struct EditorLanguageServiceNavigationTests {

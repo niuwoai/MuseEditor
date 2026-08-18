@@ -42,24 +42,7 @@ enum AppTerminationGuard {
 
 @MainActor
 extension AppState {
-    var hasTerminationSensitiveActivity: Bool {
-        if !agentConsultationTasks.isEmpty || !agentRoundtableTasks.isEmpty {
-            return true
-        }
-        if agentDispatchCoordinator.goals.contains(where: { $0.activeTaskCount > 0 }) {
-            return true
-        }
-        if agentMediaTaskRegistry.tasks(forRuntime: nil).contains(where: \.isActive) {
-            return true
-        }
-
-        return agentRuntimes.values.contains { runtime in
-            runtime.isResponding
-                || runtime.isAwaitingProviderSlot
-                || runtime.isCompressingContext
-                || !runtime.workflowTasks.isEmpty
-                || !agentJobRegistry.aliveJobs(forRuntime: runtime.id).isEmpty
-                || agentSubagentRegistry.activeCount(forParentRuntime: runtime.id) > 0
-        }
-    }
+    /// Qeditor 没有后台 Agent 活动可等：退出敏感性完全由未保存的
+    /// 编辑内容决定（见 `AppTerminationGuard.shouldAllowTermination`）。
+    var hasTerminationSensitiveActivity: Bool { false }
 }

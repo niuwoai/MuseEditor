@@ -111,60 +111,6 @@ extension EditorSettingsView {
         .formStyle(.grouped)
     }
 
-    var agentAppearanceSettings: some View {
-        Form {
-            agentBackgroundSelectionSection
-            agentWallpaperSettingsSection
-
-            Section(L10n.Settings.sectionAgentChatText) {
-                Picker(L10n.Settings.labelFont, selection: $appState.agentChatFontID) {
-                    ForEach(AgentChatFontChoice.allCases) { font in
-                        Text(font.displayName).tag(font.id)
-                    }
-                }
-
-                LabeledContent(L10n.Settings.labelTextSize) {
-                    HStack {
-                        Slider(
-                            value: Binding(
-                                get: { Double(appState.agentChatBaseFontSize) },
-                                set: { appState.agentChatBaseFontSize = CGFloat($0.rounded()) }
-                            ),
-                            in: Double(AgentSettingsStore.chatBaseFontSizeMin)
-                                ... Double(AgentSettingsStore.chatBaseFontSizeMax),
-                            step: 1
-                        )
-                        Text("\(Int(appState.agentChatBaseFontSize.rounded())) pt")
-                            .monospacedDigit()
-                            .frame(width: 48, alignment: .trailing)
-                    }
-                }
-
-                LabeledContent(L10n.Settings.labelLineHeight) {
-                    HStack {
-                        Slider(
-                            value: Binding(
-                                get: { Double(appState.agentChatLineHeightMultiple) },
-                                set: { appState.agentChatLineHeightMultiple = CGFloat($0) }
-                            ),
-                            in: Double(AgentSettingsStore.chatLineHeightMultipleMin)
-                                ... Double(AgentSettingsStore.chatLineHeightMultipleMax),
-                            step: 0.05
-                        )
-                        Text(String(format: "%.2fx", appState.agentChatLineHeightMultiple))
-                            .monospacedDigit()
-                            .frame(width: 56, alignment: .trailing)
-                    }
-                }
-
-                Text(L10n.Settings.AgentBehavior.agentAppearanceDescription("\(Int(AgentSettingsStore.chatBaseFontSizeMin))", "\(Int(AgentSettingsStore.chatBaseFontSizeMax))"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .formStyle(.grouped)
-    }
-
     /// 「编辑」标签：编辑行为类设置的唯一归属——此前行号/当前行高亮混在
     /// 「外观」的玻璃效果区、保存行为躲在「工作区」里，编辑相关偏好没有
     /// 一个明确的家。
@@ -240,63 +186,6 @@ extension EditorSettingsView {
     }
 
     @ViewBuilder
-    var agentBackgroundSelectionSection: some View {
-        Section {
-            LazyVGrid(
-                columns: [GridItem(.adaptive(minimum: 132, maximum: 180), spacing: 10)],
-                alignment: .leading,
-                spacing: 10
-            ) {
-                NoWorkspaceWallpaperCard(
-                    isSelected: appState.editorSettings.windowBackgroundImagePath == nil,
-                    action: clearBackgroundImage
-                )
-
-                ForEach(BuiltInWorkspaceWallpaper.all) { wallpaper in
-                    BuiltInWorkspaceWallpaperCard(
-                        wallpaper: wallpaper,
-                        isSelected: appState.editorSettings.windowBackgroundImagePath == wallpaper.persistedPath
-                    ) {
-                        selectBuiltInWallpaper(wallpaper)
-                    }
-                }
-            }
-            .padding(.vertical, 2)
-
-            LabeledContent(L10n.Settings.labelImage) {
-                HStack {
-                    Text(backgroundImageLabel)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                    Spacer(minLength: 8)
-                    Button(L10n.Settings.buttonChoose) { chooseBackgroundImage() }
-                    Button(L10n.Settings.buttonClear) { clearBackgroundImage() }
-                        .disabled(appState.editorSettings.windowBackgroundImagePath == nil)
-                }
-            }
-
-            Picker(L10n.Settings.labelImageMode, selection: setting(\.windowBackgroundImageMode)) {
-                ForEach(EditorBackgroundImageMode.allCases) { mode in
-                    Text(mode.displayName).tag(mode)
-                }
-            }
-            .disabled(appState.editorSettings.windowBackgroundImagePath == nil)
-
-            LabeledContent(L10n.Settings.labelImageOpacity) {
-                HStack {
-                    Slider(value: setting(\.windowBackgroundImageOpacity), in: 0...1, step: 0.05)
-                    Text("\(Int(appState.editorSettings.windowBackgroundImageOpacity * 100))%")
-                        .monospacedDigit()
-                        .frame(width: 44, alignment: .trailing)
-                }
-            }
-            .disabled(appState.editorSettings.windowBackgroundImagePath == nil)
-        } header: {
-            Text(L10n.Settings.backgroundChoices)
-        }
-    }
-
-    @ViewBuilder
     var editorSurfaceSection: some View {
         // 行号/当前行高亮已迁往「编辑」标签；这里只留纯外观的玻璃效果。
         Section(L10n.Settings.sectionEditor) {
@@ -359,65 +248,6 @@ extension EditorSettingsView {
             return wallpaper.displayName
         }
         return WorkspaceWallpaperStore.displayName(for: path)
-    }
-
-    @ViewBuilder
-    var agentWallpaperSettingsSection: some View {
-        Section {
-            Toggle(
-                L10n.Settings.toggleAgentWallpaper,
-                isOn: setting(\.agentWallpaperEnabled)
-            )
-            .disabled(!appState.editorSettings.hasConfiguredWorkspaceWallpaper)
-
-            LabeledContent(L10n.Settings.labelAgentWallpaperSurfaceOpacity) {
-                HStack {
-                    Slider(value: setting(\.agentWallpaperSurfaceOpacity), in: 0.2...1, step: 0.05)
-                    Text("\(Int(appState.editorSettings.agentWallpaperSurfaceOpacity * 100))%")
-                        .monospacedDigit()
-                        .frame(width: 44, alignment: .trailing)
-                }
-            }
-            .disabled(!appState.editorSettings.hasConfiguredAgentWallpaper)
-
-            Toggle(
-                L10n.Settings.toggleAgentWallpaperGlass,
-                isOn: setting(\.agentWallpaperGlassEnabled)
-            )
-            .disabled(!appState.editorSettings.hasConfiguredAgentWallpaper)
-
-            Picker(
-                L10n.Settings.labelGlassMaterial,
-                selection: setting(\.agentWallpaperGlassMaterial)
-            ) {
-                ForEach(EditorGlassMaterial.allCases) { material in
-                    Text(material.displayName).tag(material)
-                }
-            }
-            .disabled(
-                !appState.editorSettings.hasConfiguredAgentWallpaper
-                    || !appState.editorSettings.agentWallpaperGlassEnabled
-            )
-
-            LabeledContent(L10n.Settings.labelGlassStrength) {
-                HStack {
-                    Slider(value: setting(\.agentWallpaperGlassOpacity), in: 0...1, step: 0.05)
-                    Text("\(Int(appState.editorSettings.agentWallpaperGlassOpacity * 100))%")
-                        .monospacedDigit()
-                        .frame(width: 44, alignment: .trailing)
-                }
-            }
-            .disabled(
-                !appState.editorSettings.hasConfiguredAgentWallpaper
-                    || !appState.editorSettings.agentWallpaperGlassEnabled
-            )
-
-            Text(L10n.Settings.agentWallpaperHelp)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        } header: {
-            Text(L10n.Settings.sectionAgentWallpaper)
-        }
     }
 
     func selectBuiltInWallpaper(_ wallpaper: BuiltInWorkspaceWallpaper) {

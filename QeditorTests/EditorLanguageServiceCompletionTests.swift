@@ -1,13 +1,13 @@
 //
 //  EditorLanguageServiceCompletionTests.swift
-//  WillDeepTests
+//  QeditorCoreTests
 //
 //  Focused tests for LSP-backed completion edits.
 //
 
 import Foundation
 import Testing
-@testable import WillDeep
+@testable import Qeditor
 
 @Suite(.serialized)
 struct EditorLanguageServiceCompletionTests {

@@ -98,7 +98,7 @@ enum TerminalAppearance {
 /// VT100/ANSI terminal (matching the Agent side-panel terminal). Single
 /// session; keeps the small lifecycle surface the pane + AppState use.
 @MainActor
-final class EditorTerminalSession: ObservableObject, AgentTerminalProcessDelegate {
+final class EditorTerminalSession: ObservableObject, EditorTerminalProcessDelegate {
     @Published var workingDirectoryPath: String = FileManager.default.homeDirectoryForCurrentUser.path
     @Published private(set) var isRunning = false
 
@@ -109,8 +109,8 @@ final class EditorTerminalSession: ObservableObject, AgentTerminalProcessDelegat
     /// constructed in headless unit tests, where GPU/Metal view init is
     /// unsafe and crashed CI. Lazy keeps test-time AppState() cheap and
     /// view-free.
-    lazy var terminalView: AgentLocalProcessTerminalView = {
-        let view = AgentLocalProcessTerminalView(frame: NSRect(x: 0, y: 0, width: 640, height: 220))
+    lazy var terminalView: EditorLocalProcessTerminalView = {
+        let view = EditorLocalProcessTerminalView(frame: NSRect(x: 0, y: 0, width: 640, height: 220))
         view.processDelegate = self
         return view
     }()
@@ -162,14 +162,14 @@ final class EditorTerminalSession: ObservableObject, AgentTerminalProcessDelegat
         TerminalAppearance.apply(to: terminalView, settings: settings.normalized(), skin: skin)
     }
 
-    // MARK: AgentTerminalProcessDelegate
+    // MARK: EditorTerminalProcessDelegate
 
-    func sizeChanged(source: AgentLocalProcessTerminalView, newCols: Int, newRows: Int) {}
-    func setTerminalTitle(source: AgentLocalProcessTerminalView, title: String) {}
-    func hostCurrentDirectoryUpdate(source: AgentLocalProcessTerminalView, directory: String?) {
+    func sizeChanged(source: EditorLocalProcessTerminalView, newCols: Int, newRows: Int) {}
+    func setTerminalTitle(source: EditorLocalProcessTerminalView, title: String) {}
+    func hostCurrentDirectoryUpdate(source: EditorLocalProcessTerminalView, directory: String?) {
         if let directory, !directory.isEmpty { workingDirectoryPath = directory }
     }
-    func processTerminated(source: AgentLocalProcessTerminalView, exitCode: Int32?) {
+    func processTerminated(source: EditorLocalProcessTerminalView, exitCode: Int32?) {
         isRunning = false
     }
 
@@ -187,9 +187,9 @@ final class EditorTerminalSession: ObservableObject, AgentTerminalProcessDelegat
 /// Mounts the editor session's SwiftTerm view (owned by the session, so
 /// it survives SwiftUI re-renders).
 struct EditorTerminalSurfaceView: NSViewRepresentable {
-    let terminalView: AgentLocalProcessTerminalView
+    let terminalView: EditorLocalProcessTerminalView
 
-    func makeNSView(context: Context) -> AgentLocalProcessTerminalView {
+    func makeNSView(context: Context) -> EditorLocalProcessTerminalView {
         DispatchQueue.main.async {
             terminalView.refreshVisibleTerminalDisplay()
             terminalView.window?.makeFirstResponder(terminalView)
@@ -197,7 +197,7 @@ struct EditorTerminalSurfaceView: NSViewRepresentable {
         return terminalView
     }
 
-    func updateNSView(_ nsView: AgentLocalProcessTerminalView, context: Context) {
+    func updateNSView(_ nsView: EditorLocalProcessTerminalView, context: Context) {
         DispatchQueue.main.async {
             nsView.refreshVisibleTerminalDisplay()
         }

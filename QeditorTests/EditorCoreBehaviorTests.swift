@@ -1,16 +1,16 @@
 //
 //  EditorCoreBehaviorTests.swift
-//  WillDeepTests
+//  QeditorCoreTests
 //
 //  Core editor, file detection, appearance, highlighting, and outline tests
-//  split out of XeditTests.swift to keep the main integration suite small.
+//  split out of QeditorTests.swift to keep the main integration suite small.
 //
 
 import Testing
 import Foundation
 import AppKit
 import SwiftUI
-@testable import WillDeep
+@testable import Qeditor
 
 @Suite(.serialized)
 struct EditorCoreBehaviorTests {
@@ -298,7 +298,7 @@ struct EditorCoreBehaviorTests {
             .deletingLastPathComponent()
             .deletingLastPathComponent()
         let sourceURL = repositoryRoot
-            .appendingPathComponent("Xedit", isDirectory: true)
+            .appendingPathComponent("Qeditor", isDirectory: true)
             .appendingPathComponent("AppState.swift")
         let source = try String(contentsOf: sourceURL, encoding: .utf8)
 

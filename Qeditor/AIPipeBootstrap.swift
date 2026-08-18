@@ -14,10 +14,6 @@ final class QeditorAppDelegate: NSObject, NSApplicationDelegate {
     private var isFlushingBeforeTermination = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Wire the shared some.im login store before anything reads credentials:
-        // sets the shared Keychain access group, migrates legacy per-app keys,
-        // and starts forwarding cross-app login/logout changes.
-        SomeIMIntegrationStore.configureSharedSession()
         guard !Self.isRunningUnderXCTest else { return }
         Self.refreshExistingCommandLineToolIfNeeded()
         AIPipeBootstrap.initialize()

@@ -48,54 +48,6 @@ extension AppState {
         }
     }
 
-    /// Composer-side entry point: open a folder picker AND, on success,
-    /// immediately spin up a fresh Agent session anchored to that
-    /// workspace path. Use this from the Composer's WorkspacePickerPill
-    /// "Choose folder…" entry and the sidebar's "Workspaces +" button
-    /// so the new directory shows up as its own workspace group right
-    /// away (rather than the user picking a folder and then having to
-    /// manually start a new chat to make the group appear).
-    ///
-    /// If the user already has the picked folder open and an active
-    /// session sits in that workspace, we just switch root without
-    /// creating a duplicate empty session.
-    func openFolderAndStartAgentSession() {
-        let panel = Self.folderOpenPanel()
-        Self.presentFolderOpenPanel(panel) { [weak self] response in
-            guard response == .OK, let url = panel.url else { return }
-            guard let self else { return }
-            let standardized = url.standardizedFileURL
-            // Already rooted here AND already has a non-archived session
-            // in this workspace → switching root would be a no-op and
-            // creating another empty session is annoying noise.
-            let alreadyHere = self.rootDirectory?.standardizedFileURL.path == standardized.path
-            let hasSessionHere = self.agentSessions.contains { session in
-                guard let path = session.workspaceRootPath, !path.isEmpty else { return false }
-                return URL(fileURLWithPath: path).standardizedFileURL.path == standardized.path
-                    && !session.isArchived
-            }
-            if alreadyHere && hasSessionHere,
-               let runtime = self.activeRuntime,
-               runtime.workspaceRootPath == standardized.path {
-                // This is a genuine no-op. The old path called openFolderURL,
-                // which unnecessarily restarted the editor Quick Open scan,
-                // editor Git status, Agent Git status, and session persistence
-                // just because the user picked the already-active workspace.
-                _ = self.activateSecurityScope(for: standardized)
-                self.registerRecentFolder(standardized)
-                self.unhideWorkspace(key: runtime.session.workspaceSidebarGroupKey)
-                self.ensureAgentProject(forFolderPath: standardized.path)
-                return
-            }
-            _ = self.moveActiveAgentSessionToWorkspace(at: standardized.path)
-            // Adding a folder means adding a project: anchoring the session
-            // first and creating the project second lets the project's own
-            // rebind pick the session up, so the group shows up named rather
-            // than as a bare folder path.
-            self.ensureAgentProject(forFolderPath: standardized.path)
-        }
-    }
-
     static func folderOpenPanel() -> NSOpenPanel {
         let panel = NSOpenPanel()
         panel.title = "Choose a Folder"
@@ -199,68 +151,6 @@ extension AppState {
             fallbackURL: fallbackURL,
             allowLargeFile: allowLargeFile
         )
-    }
-
-    /// Route a chat path reference (`~/.oh-my-zsh/cache`, `/Users/...`, or a
-    /// workspace-relative path) to the right place:
-    ///   • a folder inside the current workspace → expand the right-hand Files
-    ///     tree down to it and select it;
-    ///   • any path outside the workspace → locate it in Finder;
-    ///   • everything else → the existing resolve→Preview / empty-Files-panel
-    ///     fallback.
-    /// Replaces the old always-Preview behavior, which never resolved `~/`
-    /// paths or directories at all.
-    func revealAgentReferencedPath(_ rawPath: String) {
-        let cleaned = Self.agentFilePathWithoutLineSuffix(rawPath)
-        let expanded = (cleaned as NSString).expandingTildeInPath
-
-        let attachmentDocuments = agentPendingFiles
-            + agentSessionDocuments
-            + agentKnowledgeFolders.flatMap(\.documents)
-        if let attachment = AgentAttachmentCitationResolver.matchingFile(
-            relativePath: cleaned,
-            in: attachmentDocuments
-        ), activeRuntime?.workspaceRootPath?.isEmpty != false {
-            revealInFinder(attachment.url)
-            return
-        }
-
-        if expanded.hasPrefix("/") {
-            let url = URL(fileURLWithPath: expanded).standardizedFileURL
-            var isDirectory: ObjCBool = false
-            if FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) {
-                if agentReferencedPathIsInsideWorkspace(url) {
-                    if isDirectory.boolValue {
-                        agentSidePanelRequest = AgentSidePanelOpenRequest(kind: .files, revealFolder: url)
-                        return
-                    }
-                    // In-workspace file — fall through to the existing Preview path.
-                } else {
-                    // Outside the workspace — let Finder open/locate it.
-                    revealInFinder(url)
-                    return
-                }
-            }
-        }
-
-        // Relative refs, in-workspace files, and unresolved paths keep the
-        // existing resolve→Preview / empty-Files-panel behavior.
-        revealAgentReferencedFileInSidePanel(rawPath)
-    }
-
-    /// Whether `url` sits inside the current workspace, resolved the same way
-    /// `AgentSidePanelFilesView` roots its tree (active runtime workspace path,
-    /// else the editor's `rootDirectory`), so "inside" matches the tree shown.
-    private func agentReferencedPathIsInsideWorkspace(_ url: URL) -> Bool {
-        let base: URL?
-        if let path = activeRuntime?.workspaceRootPath, !path.isEmpty {
-            base = URL(fileURLWithPath: path).standardizedFileURL
-        } else {
-            base = rootDirectory?.standardizedFileURL
-        }
-        guard let basePath = base?.path else { return false }
-        let target = url.standardizedFileURL.path
-        return target == basePath || target.hasPrefix(basePath + "/")
     }
 
     @discardableResult
@@ -684,9 +574,9 @@ extension AppState {
     private func reloadTerminalShortcutsIfNeeded(savedURL: URL) {
         let reloaded: Bool
         if TerminalShortcutStore.isStoreFile(savedURL) {
-            reloaded = agentTerminalController.reloadShortcutsFromDisk()
+            reloaded = editorTerminalController.reloadShortcutsFromDisk()
         } else if let shortcutID = TerminalShortcutStore.editableShortcutID(for: savedURL) {
-            reloaded = agentTerminalController.reloadShortcutFromEditFile(id: shortcutID, url: savedURL)
+            reloaded = editorTerminalController.reloadShortcutFromEditFile(id: shortcutID, url: savedURL)
         } else {
             return
         }

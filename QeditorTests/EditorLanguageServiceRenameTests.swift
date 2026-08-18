@@ -1,13 +1,13 @@
 //
 //  EditorLanguageServiceRenameTests.swift
-//  WillDeepTests
+//  QeditorCoreTests
 //
 //  Focused tests for LSP-backed rename preparation.
 //
 
 import Foundation
 import Testing
-@testable import WillDeep
+@testable import Qeditor
 
 @Suite(.serialized)
 struct EditorLanguageServiceRenameTests {

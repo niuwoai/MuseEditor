@@ -4,3 +4,5 @@ DerivedData/
 *.xcresult
 *.xcuserstate
 xcuserdata/
+*.xcresult
+build/DerivedData/

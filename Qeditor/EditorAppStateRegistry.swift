@@ -26,7 +26,7 @@ final class EditorAppStateRegistry: ObservableObject {
 
     /// 当前应该被 agent 窗口跟随的 editor AppState。SwiftUI 用
     /// `@ObservedObject` 订阅 → 这个值变化 agent 窗口 body 重算 →
-    /// 注入新的 AppState 到 environment（配合 `.id()` 强制 AgentModeView
+    /// 注入新的 AppState 到 environment（配合 `.id()` 强制 编辑器视图
     /// 重建，避免旧窗口的滚动位置 / 草稿之类 stale @State）。
     ///
     /// rc12 起 never-nil:`unregister` 关掉最后一个 editor 不再清空它;
@@ -64,7 +64,6 @@ final class EditorAppStateRegistry: ObservableObject {
         let fallback = AppState()
         headlessFallback = fallback
         current = fallback
-        syncDockBadgeTracking()
     }
 
     /// Editor 窗口 onAppear 调用。注册自己;如果是第一个窗口,或者
@@ -75,7 +74,6 @@ final class EditorAppStateRegistry: ObservableObject {
         activeEditors[ObjectIdentifier(appState)] = appState
         if current == nil {
             current = appState
-            syncDockBadgeTracking()
             return
         }
         if let existing = current,
@@ -83,7 +81,6 @@ final class EditorAppStateRegistry: ObservableObject {
             // existing 是 orphan headless,优先切到刚注册的真 editor。
             current = appState
         }
-        syncDockBadgeTracking()
     }
 
     /// Editor 窗口的 NSWindow becomeKey 时调用。把本窗口提升为
@@ -100,7 +97,6 @@ final class EditorAppStateRegistry: ObservableObject {
         // 发，但比较一下能省 N 次 body 重算）。
         if current === appState { return }
         current = appState
-        syncDockBadgeTracking()
     }
 
     /// Editor 窗口 onDisappear 调用。摘掉自己;如果是 current,优先
@@ -128,57 +124,9 @@ final class EditorAppStateRegistry: ObservableObject {
             }
             // 都没有:保留 current 指向 orphan,不主动置 nil(rc12)。
         }
-        syncDockBadgeTracking()
     }
 
     /// 找到拥有指定 runtimeID 的 AppState。1.84.0-rc2 起 `run_workflow`
-    /// 工具用这个把 agent 主动派的 workflow 注入到正确的 transcript。
-    /// 跨所有仍被 registry 持有的 AppState 扫一遍，包括活跃 editor、
-    /// Agent-only 冷启动创建的 headless fallback，以及关闭最后一个
-    /// editor 后仍作为 current 保留的 orphan。window 数量极小（用户开
-    /// 3 个就算多），扫表无所谓。
-    func appState(forRuntime runtimeID: UUID) -> AppState? {
-        for appState in appStatesForTerminationCheck {
-            if appState.agentRuntimes[runtimeID] != nil {
-                return appState
-            }
-        }
-        return nil
-    }
-
-    /// Find the (AppState, sessionID) of a runtime that currently has a
-    /// tool call waiting on the user (approval / confirm / answer). Used
-    /// by the notification responder to deep-link the user straight to
-    /// the session that needs them, instead of making them hunt for it.
-    /// When several are pending, returns the one whose runtime turn
-    /// started most recently.
-    func appStateWithPendingAttention() -> (appState: AppState, sessionID: AgentSession.ID)? {
-        var best: (appState: AppState, sessionID: AgentSession.ID, since: Date)?
-        var candidates = Array(activeEditors.values)
-        if let current, !candidates.contains(where: { $0 === current }) {
-            candidates.append(current)
-        }
-        for appState in candidates {
-            for runtime in appState.agentRuntimes.values {
-                let isWaiting = runtime.toolCalls.contains { call in
-                    switch call.status {
-                    case .pendingApproval, .awaitingConfirm, .awaitingUserAnswer:
-                        return true
-                    case .running, .succeeded, .failed, .denied:
-                        return false
-                    }
-                }
-                guard isWaiting else { continue }
-                let since = runtime.turnStartedAt ?? .distantPast
-                if best == nil || since > best!.since {
-                    best = (appState, runtime.id, since)
-                }
-            }
-        }
-        guard let best else { return nil }
-        return (best.appState, best.sessionID)
-    }
-
     /// 把当前 current 对应的 editor 窗口激活到前台，供菜单命令和文件
     /// 打开动作复用。返回 false 表示当前只有 orphan AppState 或窗口弱
     /// 引用已失效，调用方应通过 SwiftUI `openWindow` 创建/显示主 editor
@@ -215,12 +163,4 @@ final class EditorAppStateRegistry: ObservableObject {
         init(_ window: NSWindow) { self.window = window }
     }
 
-    private func syncDockBadgeTracking() {
-        var appStates = Array(activeEditors.values)
-        if let current,
-           !appStates.contains(where: { $0 === current }) {
-            appStates.append(current)
-        }
-        AgentDockBadgeCoordinator.shared.track(appStates: appStates)
-    }
 }

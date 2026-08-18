@@ -1,6 +1,6 @@
 //
 //  EditorTerminalFontResolutionTests.swift
-//  WillDeepTests
+//  QeditorCoreTests
 //
 //  Guard rails for the startup-path font id resolution: `byID` must resolve
 //  built-in ids from its fixed table and Nerd Font ids by probing only the
@@ -12,7 +12,7 @@
 
 import AppKit
 import Testing
-@testable import WillDeep
+@testable import Qeditor
 
 @Suite("终端字体 ID 解析（启动路径短路）")
 struct EditorTerminalFontResolutionTests {

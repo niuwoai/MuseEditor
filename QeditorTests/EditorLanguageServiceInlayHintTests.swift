@@ -1,13 +1,13 @@
 //
 //  EditorLanguageServiceInlayHintTests.swift
-//  WillDeepTests
+//  QeditorCoreTests
 //
 //  Focused tests for LSP-backed inlay hints.
 //
 
 import Foundation
 import Testing
-@testable import WillDeep
+@testable import Qeditor
 
 @Suite(.serialized)
 struct EditorLanguageServiceInlayHintTests {

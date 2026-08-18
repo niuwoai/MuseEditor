@@ -1,6 +1,6 @@
 //
 //  GitCommandHangRegressionTests.swift
-//  WillDeepTests
+//  QeditorCoreTests
 //
 //  Guards the subprocess-output failure that previously stranded the main
 //  thread while waiting for Git pipe readers to observe EOF.
@@ -8,7 +8,7 @@
 
 import Foundation
 import Testing
-@testable import WillDeep
+@testable import Qeditor
 
 @Suite(.serialized)
 struct GitCommandHangRegressionTests {
