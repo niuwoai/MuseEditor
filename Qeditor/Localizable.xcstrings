@@ -92665,6 +92665,41 @@
         }
       }
     },
+    "settings.tools.cli-description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installs `qe` into ~/.local/bin. Then `qe file.txt` opens the file here, and `qe .` opens the folder."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instala `qe` en ~/.local/bin. Después, `qe file.txt` abre el archivo aquí y `qe .` abre la carpeta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installe `qe` dans ~/.local/bin. Ensuite `qe file.txt` ouvre le fichier ici et `qe .` ouvre le dossier."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "`qe` を ~/.local/bin にインストールします。以降は `qe file.txt` でファイルを、`qe .` でフォルダを開けます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把 qe 装到 ~/.local/bin。之后 qe file.txt 用 Qeditor 打开文件，qe . 打开当前目录。"
+          }
+        }
+      }
+    },
     "settings.tools.cli-install": {
       "extractionState": "manual",
       "localizations": {
@@ -92741,31 +92776,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installed. Try: qeditor . Add ~/.local/bin to PATH if needed."
+            "value": "Installed. Try: qe file.txt — add ~/.local/bin to PATH if needed."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instalado. Prueba: qeditor . Añade ~/.local/bin al PATH si es necesario."
+            "value": "Instalado. Prueba: qe file.txt. Añade ~/.local/bin al PATH si es necesario."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installé. Essayez : qeditor . Ajoutez ~/.local/bin à PATH si nécessaire."
+            "value": "Installé. Essayez : qe file.txt. Ajoutez ~/.local/bin au PATH si nécessaire."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "インストールしました。試してみてください：qeditor 。必要に応じて ~/.local/bin を PATH に追加してください。"
+            "value": "インストールしました。qe file.txt を試してください。必要に応じて ~/.local/bin を PATH に追加してください。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已安装。试试 qeditor 。如有需要把 ~/.local/bin 加入 PATH。"
+            "value": "已安装。试试 qe file.txt。如有需要把 ~/.local/bin 加入 PATH。"
           }
         }
       }
@@ -92881,31 +92916,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Install the qeditor command for Terminal."
+            "value": "Install the qe command for Terminal."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instala el comando qeditor para Terminal."
+            "value": "Instala el comando qe para la Terminal."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installez la commande qeditor pour le Terminal."
+            "value": "Installer la commande qe pour le Terminal."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ターミナル用の qeditor コマンドをインストールします。"
+            "value": "ターミナル用の qe コマンドをインストールします。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在终端安装 qeditor 命令。"
+            "value": "安装终端命令 qe。"
           }
         }
       }
