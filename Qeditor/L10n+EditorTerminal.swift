@@ -4,22 +4,6 @@ import Foundation
 // complexity-guard hard limit. Same `nonisolated` isolation as the parent
 // `enum L10n` so these lookups stay callable from nonisolated model code.
 extension L10n {
-    nonisolated enum ExecutionAgent {
-        static let willDeepName = String(localized: "execution-agent.willdeep.name", defaultValue: "Qeditor")
-        static let claudeCodeName = String(localized: "execution-agent.claude-code.name", defaultValue: "Claude Code")
-        static let codexName = String(localized: "execution-agent.codex.name", defaultValue: "Codex")
-        static let hermesName = String(localized: "execution-agent.hermes.name", defaultValue: "Hermes")
-        static let cursorName = String(localized: "execution-agent.cursor.name", defaultValue: "Cursor Agent")
-        static let clineName = String(localized: "execution-agent.cline.name", defaultValue: "Cline")
-        static let willDeepSummary = String(localized: "execution-agent.willdeep.summary", defaultValue: "Let Qeditor run this task with its built-in model and tools.")
-        static let claudeCodeSummary = String(localized: "execution-agent.claude-code.summary", defaultValue: "Run this task with the local Claude Code CLI.")
-        static let codexSummary = String(localized: "execution-agent.codex.summary", defaultValue: "Run this task with the local Codex CLI.")
-        static let hermesSummary = String(localized: "execution-agent.hermes.summary", defaultValue: "Run this task with a local Hermes profile.")
-        static let cursorSummary = String(localized: "execution-agent.cursor.summary", defaultValue: "Run this task with the local Cursor Agent CLI.")
-        static let clineSummary = String(localized: "execution-agent.cline.summary", defaultValue: "Run this task with the local Cline CLI.")
-        static let pickerHelp = String(localized: "execution-agent.picker.help", defaultValue: "Choose whether Qeditor runs this turn or delegates it to a local external coding CLI.")
-    }
-
     nonisolated enum EditorTerminalRuntime {
         static let clear = String(localized: "agent-terminal.clear", defaultValue: "Clear")
         static let connect = String(localized: "agent-terminal.connect", defaultValue: "Connect")

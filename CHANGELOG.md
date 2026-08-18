@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.2.0-rc4] - 2026-08-18
+
+### Removed
+
+- 清理 `Localizable.xcstrings` 中随 Agent 模式一起作废的死键：3453 → 1827 条
+  （删除 1626 条），文件从 2.8MB 降到 1.6MB。判定方式是拿源码里所有
+  `String(localized:)` 的 key 加上全部字符串字面量做并集，只删完全没有引用的，
+  避免误伤 SwiftUI 以文本字面量为 key 的条目。
+- 删除两处只有定义、没有任何使用方的本地化死代码：`L10n.ExecutionAgent`
+  （选择「本轮由谁执行」，属 Agent 委派功能）与 some.im 浏览器登录密钥缺失提示。
+
+### Changed
+
+- 至此 `Qeditor/` 与测试目录下的 WillDeep 残留全部归零，包括 `xcstrings` 的
+  key 名与 comment。
+
 ## [2.2.0-rc3] - 2026-08-18
 
 ### Fixed
