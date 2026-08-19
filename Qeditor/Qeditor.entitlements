@@ -1,12 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTD/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>com.apple.security.app-sandbox</key>
-	<true/>
-	<key>com.apple.security.files.user-selected.read-write</key>
-	<true/>
-	<key>com.apple.security.network.client</key>
-	<true/>
+	<!-- Qeditor 是纯本地编辑器，不需要任何特殊 entitlement。
+	     从 Xedit 移植时这里带过来三项 WillDeep 专属配置，已全部移除：
+
+	     - com.apple.security.cs.disable-library-validation
+	       为加载 WillDeep 捆绑的 ONNX Runtime dylib 而放宽库验证。
+	       Qeditor 不捆绑任何第三方 dylib，保留只会削弱 hardened runtime。
+
+	     - keychain-access-groups（com.willdeep.app / com.someim.shared）
+	       前者是 WillDeep 自己的 Keychain 命名空间，对 Qeditor 本就是错的；
+	       后者服务于 some.im 跨 app 共享登录，该账号体系已随 Agent 模式移除。
+	       这项 entitlement 还会强制要求 provisioning profile，挡住 Developer ID
+	       直签。终端捷径的密码改走 WillDeepKeychainStore 里既有的 legacy
+	       Keychain 降级路径，不依赖 access group。
+
+	     App Sandbox 保持关闭（沿用 Xedit 的配置）：编辑器要能打开用户
+	     指定的任意目录，内置终端也要能起本地 shell。 -->
 </dict>
 </plist>

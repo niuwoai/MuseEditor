@@ -2,10 +2,26 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUAutomaticallyUpdate</key>
+	<true/>
+	<key>SUScheduledCheckInterval</key>
+	<integer>3600</integer>
+	<key>SUFeedURL</key>
+	<string>https://some.im/api/v1/public/app-updates/appcast.xml?app_id=qeditor&amp;platform=macos&amp;channel=stable</string>
+	<key>SUPublicEDKey</key>
+	<string>3QVMPCYo42ORmq8uUHqUdW8ayy5nw8Hs5uq9DLKDp0A=</string>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
 	<key>CFBundleDisplayName</key>
 	<string>Qeditor</string>
 	<key>CFBundleName</key>
 	<string>Qeditor</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
@@ -24,15 +40,16 @@
 			</array>
 		</dict>
 	</array>
-	<key>SUEnableAutomaticChecks</key>
-	<true/>
-	<key>SUAutomaticallyUpdate</key>
-	<true/>
-	<key>SUFeedURL</key>
-	<string>https://some.im/api/v1/public/app-updates/appcast.xml?app_id=qeditor&amp;platform=macos&amp;channel=stable</string>
-	<key>SUPublicEDKey</key>
-	<string>3QVMPCYo42ORmq8uUHqUdW8ayy5nw8Hs5uq9DLKDp0A=</string>
-	<key>SUVerifyUpdateBeforeExtraction</key>
-	<true/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>Qeditor Open Callback</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>qeditor</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

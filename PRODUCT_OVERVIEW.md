@@ -1,43 +1,79 @@
 # Product Overview
 
-> 最后更新：2026-08-13 | 当前版本：v1.0.0-rc1
+> 最后更新：2026-08-18 | 当前版本：v2.3.0-rc5
 
 ## 项目简介
 
-Qeditor 是一个轻量、原生、纯本地的 macOS 文本编辑器，面向希望快速打开和修改文本或源码文件的用户。
+Qeditor 是一个原生、纯本地的 macOS 代码/文本编辑器，面向需要一个趁手、开箱即用、
+不联网不打扰的本地编辑器的开发者与写作者。
+
+2.0 起，编辑器代码层整体移植自 Xedit（WillDeep）的编辑器部分，Agent 模式被完整移除。
 
 ## 核心功能
 
-- 原生文档窗口与 macOS 文件打开/保存流程
-- 纯文本和常见源码文件编辑
-- 行号、查找、撤销/重做、自动换行
-- 字体、字号、缩进和保存行为设置
-- 常见编码与换行符处理
+- 多标签、多窗口编辑，标签与会话恢复
+- 语法高亮 + LSP 语言服务（补全、悬停、定义/声明/实现跳转、引用、重命名、
+  诊断、文档与工作区符号、内联提示、折叠）
+  - 已接入：Swift（sourcekit-lsp）、Go（gopls）、TypeScript/JavaScript
+    （typescript-language-server）、Rust（rust-analyzer）、Python（pyright）、
+    Ruby（ruby-lsp）、Java（jdtls）、Kotlin（kotlin-language-server）、
+    Bash（bash-language-server）
+  - 服务器由用户自行安装，未安装的语言只保留本地正则高亮；
+    安装与排查见 [docs/LANGUAGE_SERVERS.md](docs/LANGUAGE_SERVERS.md)
+  - 查找语言服务器时会先问一次登录 shell 要 PATH 并缓存：GUI 启动的 app 只有
+    `/usr/bin:/bin:/usr/sbin:/sbin`，而 gopls / rust-analyzer / npm 全局包都装在
+    用户目录下，不这样做从 Dock 启动就找不到它们
+  - 注册表在 `EditorLanguageServiceRegistry.all`；注意 `arguments` 是整条配置
+    共享的，同一语言不要塞多个启动参数不同的候选 server
+- 命令面板、快速打开、跳转行、符号跳转
+- 查找替换、分栏对照、专注模式、检查器（缩略图 / 大纲）
+- Markdown 实时预览
+- 内置终端与终端捷径（录制、参数化、凭据走 Keychain）
+- 文件树、Git 状态标记与分支显示
+- 界面皮肤、工作区壁纸、字体与缩进偏好
+  - 编辑器主题自带背景/前景/语法配色；盖在正文上的底色（选区、同名符号高亮、括号
+    匹配）一律由主题背景推导：深底提亮、浅底压暗，面积越小推得越多
+    （`EditorTheme.tintedBackground`，22%/14% → 30%/20% → 38%/26%）。不要退回
+    `NSColor.selectedTextBackgroundColor`——它跟的是窗口外观而不是主题，深色主题
+    配浅色系统外观时就是一块白底，会把正文糊掉
 - 独立 Sparkle 自动更新
+- 独立的轻量科幻风 Qeditor App Icon
 
 ## 明确不做
 
-- AI 或 Agent
-- 登录、账号或订阅
+- AI 或 Agent（Agent 窗口、圆桌、桌宠、Computer Use、Skills/MCP/工具、
+  工作流引擎、远程运行时均已移除）
+- 登录、账号或订阅（some.im 账号体系已移除）
 - 云同步与旧设置迁移
-- 终端、远程执行或浏览器自动化
-- 遥测和后台服务
+- 手机网关、浏览器自动化
+- 遥测和常驻后台服务
 
 ## 技术栈
 
 - Swift 5 + SwiftUI + AppKit
-- `DocumentGroup` / `FileDocument`
-- Sparkle 2
+- SwiftTerm（内置终端）
+- Sparkle 2（自动更新）
 - macOS 13.7+
+
+## 场景结构
+
+- 主场景：`WindowGroup(id: "editor-window")` —— 普通启动直接落到编辑器窗口
+- URL 场景：`WindowGroup(for: URL.self)` —— 「打开文件夹…」与 CLI 传入路径开新窗口
+- 终端捷径编辑器：`WindowGroup(for: TerminalShortcutEditorRequest.self)`
+- 设置：`Settings`，只有「编辑器 / 终端 / 更新」三组
+
+> 主场景之外的场景**不要**声明 `.handlesExternalEvents(matching: ["*"])`：
+> 那会把普通启动路由到 value-based 场景，没有 payload 就一个窗口都不开。
+> 菜单命令也只在主场景挂一次，否则菜单项会重复。
 
 ## 数据与网络
 
 - Bundle ID：`im.some.qeditor`
 - 设置：Qeditor 自己的 UserDefaults/沙盒容器
-- 文件权限：仅用户主动选择的文件
-- 网络：只用于访问 Qeditor 独立 Sparkle feed
+- 凭据：终端捷径密码存 Keychain（`EditorCredentialStore`）
+- 文件权限：仅用户主动选择的文件与文件夹
+- 网络：只用于访问 Qeditor 独立 Sparkle feed（`app_id=qeditor`）
 
 ## 已知待办
 
-- [ ] 为 Qeditor 设计独立 App Icon
 - [ ] 接入 Qeditor 独立发布元数据与签名流水线

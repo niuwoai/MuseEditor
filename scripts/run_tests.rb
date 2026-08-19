@@ -11,7 +11,7 @@ derived_data = File.join(report_dir, "DerivedData")
 command = [
   "xcodebuild", "test",
   "-project", File.join(root, "Qeditor.xcodeproj"),
-  "-scheme", "Qeditor",
+  "-scheme", "QeditorUnitTests",
   "-destination", "platform=macOS",
   "-derivedDataPath", derived_data,
   "CODE_SIGNING_ALLOWED=NO",
