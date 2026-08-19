@@ -50,19 +50,23 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate {
         static let rightArrow: UInt16 = 124
     }
 
-    /// AppKit's default selection overlay may preserve syntax-token foreground
-    /// colors. A light system selection background can therefore leave light
-    /// code text on a light fill. Apply the system foreground/background as a
-    /// semantic pair so every editor theme gets the platform's intended
-    /// contrast in both active appearances.
-    static var codeSelectionTextAttributes: [NSAttributedString.Key: Any] {
-        [
-            .backgroundColor: NSColor.selectedTextBackgroundColor,
-            .foregroundColor: NSColor.selectedTextColor,
-        ]
+    /// 选区只覆写背景色，前景色留给语法高亮。选区底色由主题背景推导
+    /// （`EditorTheme.selectionBackgroundColor`），与正文底色只差一档，
+    /// 原本为这套主题挑的代码配色在选区里依旧读得清。
+    static func selectionTextAttributes(background: NSColor) -> [NSAttributedString.Key: Any] {
+        [.backgroundColor: background]
     }
 
-    var currentLineColor: NSColor = NSColor.selectedTextBackgroundColor.withAlphaComponent(0.16)
+    /// 选中文字的背景色。默认取默认主题，真实值由 `applyAppearance` 按当前主题写入。
+    var selectionBackgroundColor: NSColor = EditorTheme.paper.selectionBackgroundColor {
+        didSet {
+            guard oldValue != selectionBackgroundColor else { return }
+            selectedTextAttributes = Self.selectionTextAttributes(background: selectionBackgroundColor)
+        }
+    }
+
+    /// 当前行底色。同样默认取默认主题，真实值由 `applyAppearance` 写入。
+    var currentLineColor: NSColor = EditorTheme.paper.currentLineBackgroundColor
     var foldedPlaceholderColor: NSColor = NSColor.secondaryLabelColor
     var foldedPlaceholderBackgroundColor: NSColor = NSColor.secondaryLabelColor.withAlphaComponent(0.12)
     var showsCurrentLineHighlight = true
@@ -162,7 +166,7 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate {
         isContinuousSpellCheckingEnabled = false
         isGrammarCheckingEnabled = false
         isAutomaticTextCompletionEnabled = false
-        selectedTextAttributes = Self.codeSelectionTextAttributes
+        selectedTextAttributes = Self.selectionTextAttributes(background: selectionBackgroundColor)
     }
 
     override func menu(for event: NSEvent) -> NSMenu? {

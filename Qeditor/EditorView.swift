@@ -728,7 +728,7 @@ struct EditorView: NSViewRepresentable {
             textView.drawsBackground = true
             textView.backgroundColor = editorBackgroundColor
             textView.insertionPointColor = theme.insertionPointColor
-            textView.selectedTextAttributes = QeditorTextView.codeSelectionTextAttributes
+            textView.selectionBackgroundColor = theme.selectionBackgroundColor
             textView.currentLineColor = theme.currentLineBackgroundColor
             textView.foldedPlaceholderColor = theme.gutterTextColor
             textView.foldedPlaceholderBackgroundColor = theme.gutterTextColor.withAlphaComponent(0.12)
@@ -756,6 +756,13 @@ struct EditorView: NSViewRepresentable {
                     ruler.invalidateRuleThickness()
                 }
             }
+
+            // 符号高亮与括号匹配的底色现在跟着主题走，而它们是已经写进 layoutManager
+            // 的 temporary attribute：换主题后不重画一次，旧主题的底色会一直挂着，
+            // 直到下一次光标移动才自愈。两者都从已缓存的 span 与当前光标位置重算，
+            // 成本与一次光标移动相当，而 applyAppearance 本就只在设置/语言/渲染变更时跑。
+            applyDiagnosticHighlights(to: textView)
+            applyBracketHighlight(to: textView)
             textView.needsDisplay = true
         }
 
@@ -1028,7 +1035,7 @@ struct EditorView: NSViewRepresentable {
             case 2:
                 return NSColor.controlAccentColor.withAlphaComponent(0.14)
             default:
-                return NSColor.selectedTextBackgroundColor.withAlphaComponent(0.32)
+                return parent.settings.theme.symbolHighlightBackgroundColor
             }
         }
 
@@ -1358,7 +1365,7 @@ struct EditorView: NSViewRepresentable {
                 return
             }
 
-            let color = NSColor.selectedTextBackgroundColor.withAlphaComponent(0.55)
+            let color = parent.settings.theme.bracketMatchBackgroundColor
             layoutManager.addTemporaryAttribute(.backgroundColor, value: color, forCharacterRange: match.opening)
             layoutManager.addTemporaryAttribute(.backgroundColor, value: color, forCharacterRange: match.closing)
             highlightedBracketRanges = [match.opening, match.closing]

@@ -652,20 +652,71 @@ extension QeditorCoreTests {
     }
 
     @MainActor
-    @Test("editor selection applies a matched system foreground and background pair")
-    func testEditorSelectionUsesMatchedSemanticColors() throws {
+    @Test("editor selection tints the theme background and leaves syntax colors alone")
+    func testEditorSelectionUsesThemeDerivedBackground() throws {
         let textView = QeditorTextView(frame: .zero)
 
         textView.configureCodeEditingBehavior()
+        textView.selectionBackgroundColor = EditorTheme.graphite.selectionBackgroundColor
 
-        let foreground = try #require(
-            textView.selectedTextAttributes[.foregroundColor] as? NSColor
-        )
         let background = try #require(
             textView.selectedTextAttributes[.backgroundColor] as? NSColor
         )
-        #expect(foreground == NSColor.selectedTextColor)
-        #expect(background == NSColor.selectedTextBackgroundColor)
+        #expect(background == EditorTheme.graphite.selectionBackgroundColor)
+        // 前景不被覆写，选区里的代码保留语法高亮色。
+        #expect(textView.selectedTextAttributes[.foregroundColor] == nil)
+    }
+
+    @MainActor
+    @Test("selection background stays close to the theme background in both polarities")
+    func testSelectionBackgroundTracksThemeBackground() throws {
+        for theme in EditorTheme.all {
+            let background = try #require(theme.backgroundColor.usingColorSpace(.sRGB))
+            let selection = try #require(theme.selectionBackgroundColor.usingColorSpace(.sRGB))
+            let backgroundLuminance = luminance(of: background)
+            let selectionLuminance = luminance(of: selection)
+            let delta = selectionLuminance - backgroundLuminance
+
+            if backgroundLuminance < 0.5 {
+                // 深色主题：选区提亮，但远不到白底那种把文字糊掉的程度。
+                #expect(delta > 0.04)
+                #expect(selectionLuminance < 0.45)
+            } else {
+                // 浅色主题：选区压暗，不至于反过来变成深底。
+                #expect(delta < -0.04)
+                #expect(selectionLuminance > 0.55)
+            }
+        }
+    }
+
+    @MainActor
+    @Test("symbol and bracket highlights tint the theme background, stepping past the selection")
+    func testHighlightBackgroundsStepPastSelection() throws {
+        for theme in EditorTheme.all {
+            let background = try #require(theme.backgroundColor.usingColorSpace(.sRGB))
+            let selection = try #require(theme.selectionBackgroundColor.usingColorSpace(.sRGB))
+            let symbol = try #require(theme.symbolHighlightBackgroundColor.usingColorSpace(.sRGB))
+            let bracket = try #require(theme.bracketMatchBackgroundColor.usingColorSpace(.sRGB))
+            let backgroundLuminance = luminance(of: background)
+            let distances = [selection, symbol, bracket].map {
+                abs(luminance(of: $0) - backgroundLuminance)
+            }
+
+            // 三档底色同向偏离主题背景，且越小的高亮越跳：选区 < 符号高亮 < 括号匹配。
+            #expect(distances[0] < distances[1])
+            #expect(distances[1] < distances[2])
+            // 括号匹配最跳的一档也不能翻到反极性，否则又是深底上一块白。
+            let bracketLuminance = luminance(of: bracket)
+            if backgroundLuminance < 0.5 {
+                #expect(bracketLuminance < 0.55)
+            } else {
+                #expect(bracketLuminance > 0.45)
+            }
+        }
+    }
+
+    private func luminance(of color: NSColor) -> CGFloat {
+        0.299 * color.redComponent + 0.587 * color.greenComponent + 0.114 * color.blueComponent
     }
 
     @MainActor

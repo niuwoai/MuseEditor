@@ -897,6 +897,68 @@ extension EditorTheme {
     var diffRemovedColor: NSColor {
         hasDarkBackground ? NSColor(hex: 0xF85149) : NSColor(hex: 0xCF222E)
     }
+
+    /// 各种「盖在正文上的底色」与主题背景的混合比例：深底往白里推，浅底往黑里压。
+    /// 数值越大越跳——选区面积大，挪一档就够；同名符号高亮次之；括号匹配只有一个
+    /// 字符，得再亮一点才一眼看得见。
+    private enum BackgroundTint {
+        static let selectionOnDark: CGFloat = 0.22
+        static let selectionOnLight: CGFloat = 0.14
+        static let symbolHighlightOnDark: CGFloat = 0.30
+        static let symbolHighlightOnLight: CGFloat = 0.20
+        static let bracketMatchOnDark: CGFloat = 0.38
+        static let bracketMatchOnLight: CGFloat = 0.26
+    }
+
+    /// 把主题背景往对比方向推 `onDark` / `onLight` 一档，得到一层能盖在正文上、
+    /// 又不至于糊掉文字的底色。深底提亮、浅底压暗，因此结果始终与该主题的语法
+    /// 高亮同极性——不需要再去覆盖前景色。
+    private func tintedBackground(onDark: CGFloat, onLight: CGFloat) -> NSColor {
+        guard let rgb = backgroundColor.usingColorSpace(.sRGB) else {
+            return NSColor.selectedTextBackgroundColor
+        }
+        let isDark = hasDarkBackground
+        let target: CGFloat = isDark ? 1 : 0
+        let fraction = isDark ? onDark : onLight
+        func blended(_ component: CGFloat) -> CGFloat {
+            component + (target - component) * fraction
+        }
+        return NSColor(
+            srgbRed: blended(rgb.redComponent),
+            green: blended(rgb.greenComponent),
+            blue: blended(rgb.blueComponent),
+            alpha: 1
+        )
+    }
+
+    /// 选中文字的背景色。
+    ///
+    /// 系统的 `selectedTextBackgroundColor` 跟随窗口外观而不是编辑器主题：深色
+    /// 主题配浅色外观时会拿到近乎白色的填充，整段代码被糊成一片白。改从主题背景
+    /// 推导后，选区看得出边界，而语法高亮的前景色仍旧压在为这套主题挑好的底色上。
+    var selectionBackgroundColor: NSColor {
+        tintedBackground(
+            onDark: BackgroundTint.selectionOnDark,
+            onLight: BackgroundTint.selectionOnLight
+        )
+    }
+
+    /// 语言服务「同名符号出现处」高亮里，不区分读写的那一类的底色。
+    /// 读（kind 2）/ 写（kind 3）另有语义色，不走这里。
+    var symbolHighlightBackgroundColor: NSColor {
+        tintedBackground(
+            onDark: BackgroundTint.symbolHighlightOnDark,
+            onLight: BackgroundTint.symbolHighlightOnLight
+        )
+    }
+
+    /// 括号匹配高亮的底色。只盖住一个字符，所以比选区再跳一档。
+    var bracketMatchBackgroundColor: NSColor {
+        tintedBackground(
+            onDark: BackgroundTint.bracketMatchOnDark,
+            onLight: BackgroundTint.bracketMatchOnLight
+        )
+    }
 }
 
 private extension NSColor {
