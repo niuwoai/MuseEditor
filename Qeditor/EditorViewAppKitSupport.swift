@@ -7,6 +7,36 @@
 
 import AppKit
 
+/// NSTextView 会在 `drawBackground` 之后绘制选区；直接在背景阶段画内联提示，提示就会
+/// 被选区矩形盖住。透明子视图作为最后一层合成，既不参与文本布局，也不拦截鼠标事件。
+private final class InlayHintOverlayView: NSView {
+    weak var textView: QeditorTextView?
+
+    init(textView: QeditorTextView) {
+        self.textView = textView
+        super.init(frame: textView.bounds)
+        identifier = QeditorTextView.inlayHintOverlayIdentifier
+        autoresizingMask = [.width, .height]
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override var isFlipped: Bool { true }
+    override var isOpaque: Bool { false }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        nil
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        textView?.drawInlayHints(in: dirtyRect)
+    }
+}
+
 struct BracketPair {
     let opening: unichar
     let closing: unichar
@@ -45,14 +75,16 @@ struct BracketPair {
 }
 
 final class QeditorTextView: NSTextView, NSTextStorageDelegate {
+    static let inlayHintOverlayIdentifier = NSUserInterfaceItemIdentifier("Qeditor.InlayHintOverlay")
+
     private enum ShortcutKeyCode {
         static let leftArrow: UInt16 = 123
         static let rightArrow: UInt16 = 124
     }
 
-    /// 选区只覆写背景色，前景色留给语法高亮。选区底色由主题背景推导
-    /// （`EditorTheme.selectionBackgroundColor`），与正文底色只差一档，
-    /// 原本为这套主题挑的代码配色在选区里依旧读得清。
+    /// 选区只覆写背景色，前景色留给语法高亮。选区底色由每套主题显式指定
+    /// （`EditorTheme.selectionBackgroundColor`），与正文底色只差一档，原本为这套
+    /// 主题挑的代码配色在选区里依旧读得清。
     static func selectionTextAttributes(background: NSColor) -> [NSAttributedString.Key: Any] {
         [.backgroundColor: background]
     }
@@ -69,6 +101,18 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate {
     var currentLineColor: NSColor = EditorTheme.paper.currentLineBackgroundColor
     var foldedPlaceholderColor: NSColor = NSColor.secondaryLabelColor
     var foldedPlaceholderBackgroundColor: NSColor = NSColor.secondaryLabelColor.withAlphaComponent(0.12)
+    var inlayHintForegroundColor: NSColor = EditorTheme.paper.inlayHintForegroundColor {
+        didSet {
+            guard oldValue != inlayHintForegroundColor else { return }
+            invalidateInlayHintOverlay()
+        }
+    }
+    var inlayHintBackgroundColor: NSColor = EditorTheme.paper.inlayHintBackgroundColor {
+        didSet {
+            guard oldValue != inlayHintBackgroundColor else { return }
+            invalidateInlayHintOverlay()
+        }
+    }
     var showsCurrentLineHighlight = true
     var scopeGuideLanguage: Language?
     var inlayHintSpans: [EditorInlayHintSpan] = [] {
@@ -77,13 +121,15 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate {
             // 编辑导致的位移只是把 location 跟着文本挪了一格，kern 是字符属性、
             // 会自动跟着字符走，不需要（也不能）在 textStorage 回调里重排。
             guard !isShiftingInlayHints else {
-                needsDisplay = true
+                invalidateInlayHintOverlay()
                 return
             }
             applyInlayHintSpacing()
-            needsDisplay = true
+            invalidateInlayHintOverlay()
         }
     }
+
+    private lazy var inlayHintOverlayView = InlayHintOverlayView(textView: self)
 
     /// 上一轮是否真的往 textStorage 里写过 kern。没写过就不必清，
     /// 打字路径可以整段跳过。
@@ -167,6 +213,18 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate {
         isGrammarCheckingEnabled = false
         isAutomaticTextCompletionEnabled = false
         selectedTextAttributes = Self.selectionTextAttributes(background: selectionBackgroundColor)
+        installInlayHintOverlayIfNeeded()
+    }
+
+    private func installInlayHintOverlayIfNeeded() {
+        guard inlayHintOverlayView.superview == nil else { return }
+        inlayHintOverlayView.frame = bounds
+        addSubview(inlayHintOverlayView, positioned: .above, relativeTo: nil)
+    }
+
+    private func invalidateInlayHintOverlay() {
+        installInlayHintOverlayIfNeeded()
+        inlayHintOverlayView.needsDisplay = true
     }
 
     override func menu(for event: NSEvent) -> NSMenu? {
@@ -737,10 +795,6 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate {
         }
 
         drawFoldedPlaceholders(in: rect)
-        // 注意：inlay hints 只能画在这里（文本**下层**）。NSTextView 是
-        // layer-backed，`override func draw(_:)` 根本不会被调用 —— 试过，
-        // 结果是提示整个消失。真要画到文本之上得另加一层 overlay subview。
-        drawInlayHints(in: rect)
     }
 
     func invalidateCurrentLineHighlight() {
@@ -1073,7 +1127,7 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate {
         isShiftingInlayHints = false
     }
 
-    private func drawInlayHints(in rect: NSRect) {
+    fileprivate func drawInlayHints(in rect: NSRect) {
         guard let layoutManager,
               let textContainer,
               font != nil,
@@ -1086,9 +1140,9 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate {
         let hintFont = inlayHintFont
         let attributes: [NSAttributedString.Key: Any] = [
             .font: hintFont,
-            .foregroundColor: foldedPlaceholderColor,
+            .foregroundColor: inlayHintForegroundColor,
         ]
-        let capsuleColor = foldedPlaceholderBackgroundColor
+        let capsuleColor = inlayHintBackgroundColor
 
         for hint in inlayHintSpans {
             guard hint.location >= 0, hint.location <= nsText.length else { continue }

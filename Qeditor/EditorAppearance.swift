@@ -790,6 +790,7 @@ struct EditorTheme: Identifiable, Equatable {
     let displayName: String
     let backgroundColor: NSColor
     let foregroundColor: NSColor
+    let selectionBackgroundColor: NSColor
     let gutterBackgroundColor: NSColor
     let gutterTextColor: NSColor
     let currentLineBackgroundColor: NSColor
@@ -806,6 +807,7 @@ struct EditorTheme: Identifiable, Equatable {
         displayName: "Paper",
         backgroundColor: NSColor(hex: 0xFBFAF7),
         foregroundColor: NSColor(hex: 0x242424),
+        selectionBackgroundColor: NSColor(hex: 0xE2E1DE),
         gutterBackgroundColor: NSColor(hex: 0xF0EEE8),
         gutterTextColor: NSColor(hex: 0x8A877F),
         currentLineBackgroundColor: NSColor(hex: 0x2F7D70).withAlphaComponent(0.10),
@@ -823,6 +825,7 @@ struct EditorTheme: Identifiable, Equatable {
         displayName: "Graphite",
         backgroundColor: NSColor(hex: 0x1F2227),
         foregroundColor: NSColor(hex: 0xE7E2D8),
+        selectionBackgroundColor: NSColor(hex: 0x35383D),
         gutterBackgroundColor: NSColor(hex: 0x191C20),
         gutterTextColor: NSColor(hex: 0x767D88),
         currentLineBackgroundColor: NSColor(hex: 0x2B3037),
@@ -840,6 +843,7 @@ struct EditorTheme: Identifiable, Equatable {
         displayName: "Harbor",
         backgroundColor: NSColor(hex: 0xF7FBFC),
         foregroundColor: NSColor(hex: 0x1F2933),
+        selectionBackgroundColor: NSColor(hex: 0xE1E4E5),
         gutterBackgroundColor: NSColor(hex: 0xE8F0F2),
         gutterTextColor: NSColor(hex: 0x6B7B83),
         currentLineBackgroundColor: NSColor(hex: 0xDDECEF),
@@ -857,6 +861,7 @@ struct EditorTheme: Identifiable, Equatable {
         displayName: "Ember",
         backgroundColor: NSColor(hex: 0x241F1D),
         foregroundColor: NSColor(hex: 0xF0E9DF),
+        selectionBackgroundColor: NSColor(hex: 0x3E3A38),
         gutterBackgroundColor: NSColor(hex: 0x1C1816),
         gutterTextColor: NSColor(hex: 0x8A7A70),
         currentLineBackgroundColor: NSColor(hex: 0x332B27),
@@ -898,12 +903,11 @@ extension EditorTheme {
         hasDarkBackground ? NSColor(hex: 0xF85149) : NSColor(hex: 0xCF222E)
     }
 
-    /// 各种「盖在正文上的底色」与主题背景的混合比例：深底往白里推，浅底往黑里压。
-    /// 数值越大越跳——选区面积大，挪一档就够；同名符号高亮次之；括号匹配只有一个
-    /// 字符，得再亮一点才一眼看得见。
+    /// 小面积的「盖在正文上的底色」与主题背景的混合比例：深底往白里推，浅底往黑里压。
+    /// 数值越大越跳——同名符号高亮面积较大；括号匹配只有一个字符，得再亮一点才
+    /// 一眼看得见。选区面积大且直接影响全部语法色的可读性，因此由每套主题显式指定，
+    /// 不再共用一个百分比。
     private enum BackgroundTint {
-        static let selectionOnDark: CGFloat = 0.22
-        static let selectionOnLight: CGFloat = 0.14
         static let symbolHighlightOnDark: CGFloat = 0.30
         static let symbolHighlightOnLight: CGFloat = 0.20
         static let bracketMatchOnDark: CGFloat = 0.38
@@ -931,18 +935,6 @@ extension EditorTheme {
         )
     }
 
-    /// 选中文字的背景色。
-    ///
-    /// 系统的 `selectedTextBackgroundColor` 跟随窗口外观而不是编辑器主题：深色
-    /// 主题配浅色外观时会拿到近乎白色的填充，整段代码被糊成一片白。改从主题背景
-    /// 推导后，选区看得出边界，而语法高亮的前景色仍旧压在为这套主题挑好的底色上。
-    var selectionBackgroundColor: NSColor {
-        tintedBackground(
-            onDark: BackgroundTint.selectionOnDark,
-            onLight: BackgroundTint.selectionOnLight
-        )
-    }
-
     /// 语言服务「同名符号出现处」高亮里，不区分读写的那一类的底色。
     /// 读（kind 2）/ 写（kind 3）另有语义色，不走这里。
     var symbolHighlightBackgroundColor: NSColor {
@@ -958,6 +950,16 @@ extension EditorTheme {
             onDark: BackgroundTint.bracketMatchOnDark,
             onLight: BackgroundTint.bracketMatchOnLight
         )
+    }
+
+    /// 内联提示使用类型语义色，而不是对比度较低的 gutter 灰。提示绘制在选区之上时，
+    /// 这套颜色在四个主题的选区底色上仍能保持清晰。
+    var inlayHintForegroundColor: NSColor {
+        typeNameColor
+    }
+
+    var inlayHintBackgroundColor: NSColor {
+        typeNameColor.withAlphaComponent(hasDarkBackground ? 0.16 : 0.11)
     }
 }
 

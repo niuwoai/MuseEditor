@@ -732,6 +732,8 @@ struct EditorView: NSViewRepresentable {
             textView.currentLineColor = theme.currentLineBackgroundColor
             textView.foldedPlaceholderColor = theme.gutterTextColor
             textView.foldedPlaceholderBackgroundColor = theme.gutterTextColor.withAlphaComponent(0.12)
+            textView.inlayHintForegroundColor = theme.inlayHintForegroundColor
+            textView.inlayHintBackgroundColor = theme.inlayHintBackgroundColor
             textView.showsCurrentLineHighlight = parent.settings.highlightsCurrentLine
             textView.defaultParagraphStyle = paragraphStyle
             textView.typingAttributes = [
