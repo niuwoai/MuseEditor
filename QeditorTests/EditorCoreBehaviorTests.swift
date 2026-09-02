@@ -357,6 +357,11 @@ struct EditorCoreBehaviorTests {
             frame: NSRect(x: 0, y: 0, width: 500, height: 500),
             textContainer: textContainer
         )
+        // Match the production editor geometry. With this font and 12pt inset,
+        // the old hit test resolved the second glyph instead of the line start
+        // and silently ignored a click on the visible disclosure triangle.
+        textView.font = NSFont.monospacedSystemFont(ofSize: 16, weight: .regular)
+        textView.textContainerInset = NSSize(width: 12, height: 8)
         layoutManager.delegate = textView
         textView.scopeGuideLanguage = .toml
 
@@ -406,6 +411,11 @@ struct EditorCoreBehaviorTests {
 
         #expect(textView.isFolded(guide))
         #expect(layoutManager.usedRect(for: textContainer).height < expandedHeight)
+
+        ruler.mouseDown(with: event)
+
+        #expect(textView.isFolded(guide) == false)
+        #expect(abs(layoutManager.usedRect(for: textContainer).height - expandedHeight) < 0.001)
     }
 
     @Test("editor settings normalize invalid persisted values")
