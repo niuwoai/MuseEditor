@@ -74,8 +74,43 @@ struct BracketPair {
     }
 }
 
-final class QeditorTextView: NSTextView, NSTextStorageDelegate {
+final class QeditorTextView: NSTextView, NSTextStorageDelegate, NSLayoutManagerDelegate {
     static let inlayHintOverlayIdentifier = NSUserInterfaceItemIdentifier("Qeditor.InlayHintOverlay")
+
+    /// TextKit's default baseline follows the paragraph line-height multiplier,
+    /// which leaves most of the added leading above the glyphs. Center the
+    /// configured font's typographic box inside the complete line fragment so
+    /// text, the insertion point, and the current-line background share one
+    /// vertical coordinate system.
+    static func centeredBaselineOffset(for font: NSFont, lineFragmentHeight: CGFloat) -> CGFloat {
+        let glyphHeight = font.ascender - font.descender
+        return font.ascender + ((lineFragmentHeight - glyphHeight) / 2)
+    }
+
+    func layoutManager(
+        _ layoutManager: NSLayoutManager,
+        shouldSetLineFragmentRect lineFragmentRect: UnsafeMutablePointer<NSRect>,
+        lineFragmentUsedRect: UnsafeMutablePointer<NSRect>,
+        baselineOffset: UnsafeMutablePointer<CGFloat>,
+        in textContainer: NSTextContainer,
+        forGlyphRange glyphRange: NSRange
+    ) -> Bool {
+        if isFoldedGlyphRange(glyphRange, layoutManager: layoutManager) {
+            lineFragmentRect.pointee.size.height = 0
+            lineFragmentUsedRect.pointee.size.height = 0
+            lineFragmentUsedRect.pointee.size.width = 0
+            baselineOffset.pointee = 0
+            return true
+        }
+
+        if let font {
+            baselineOffset.pointee = Self.centeredBaselineOffset(
+                for: font,
+                lineFragmentHeight: lineFragmentRect.pointee.height
+            )
+        }
+        return true
+    }
 
     private enum ShortcutKeyCode {
         static let leftArrow: UInt16 = 123
@@ -906,7 +941,11 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate {
     }
 
     func applyFoldedScopes() {
-        guard let layoutManager, let textStorage else { return }
+        guard let layoutManager, let textStorage, let textContainer else { return }
+        // AppKit may replace TextKit delegates while mounting the text view into
+        // a scroll view. Folding is a user-triggered layout boundary, so repair
+        // the ownership here before invalidating line fragments.
+        layoutManager.delegate = self
         let fullRange = NSRange(location: 0, length: textStorage.length)
         layoutManager.removeTemporaryAttribute(.foregroundColor, forCharacterRange: fullRange)
 
@@ -916,6 +955,7 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate {
             // the dominant cost behind the ~1 s fold/unfold stall on large files
             // once non-contiguous layout was enabled.
             invalidateFoldLayout(from: lastFoldInvalidationStart, in: layoutManager, fullRange: fullRange)
+            ensureVisibleFoldLayout(in: layoutManager, textContainer: textContainer)
             lastFoldInvalidationStart = 0
             foldLayoutIsClean = true
             return
@@ -938,6 +978,7 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate {
         // the tail (and with non-contiguous layout, only its visible part).
         let invalidateStart = min(earliestHiddenStart, lastFoldInvalidationStart)
         invalidateFoldLayout(from: invalidateStart, in: layoutManager, fullRange: fullRange)
+        ensureVisibleFoldLayout(in: layoutManager, textContainer: textContainer)
         lastFoldInvalidationStart = earliestHiddenStart
         foldLayoutIsClean = true
         needsDisplay = true
@@ -950,6 +991,23 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate {
         guard range.length >= 0 else { return }
         layoutManager.invalidateGlyphs(forCharacterRange: range, changeInLength: 0, actualCharacterRange: nil)
         layoutManager.invalidateLayout(forCharacterRange: range, actualCharacterRange: nil)
+    }
+
+    /// Invalidating glyphs marks the old fragments stale but does not guarantee
+    /// that NSTextView will rebuild them before its next paint. That left the
+    /// disclosure triangle toggled while the old expanded rows stayed onscreen.
+    /// Re-layout only the viewport synchronously so the fold is visible on the
+    /// same click without bringing back full-document fold latency.
+    private func ensureVisibleFoldLayout(
+        in layoutManager: NSLayoutManager,
+        textContainer: NSTextContainer?
+    ) {
+        guard let textContainer else { return }
+        let visibleContainerRect = visibleRect.offsetBy(
+            dx: -textContainerOrigin.x,
+            dy: -textContainerOrigin.y
+        )
+        layoutManager.ensureLayout(forBoundingRect: visibleContainerRect, in: textContainer)
     }
 
     func isFoldedGlyphRange(_ glyphRange: NSRange, layoutManager: NSLayoutManager) -> Bool {
