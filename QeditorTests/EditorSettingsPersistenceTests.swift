@@ -25,15 +25,18 @@ struct EditorSettingsPersistenceTests {
         var legacy = EditorSettings.default
         legacy.showsLineNumbers = false
         legacy.highlightsCurrentLine = false
-        defaults.set(try JSONEncoder().encode(legacy), forKey: EditorSettingsStore.key)
-        // rc14 used this marker. The signed upgrade must not treat it as proof
-        // that the final migration already ran.
+        let encoded = try JSONEncoder().encode(legacy)
+        var legacyObject = try #require(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        legacyObject.removeValue(forKey: "lineFocusDefaultsVersion")
+        defaults.set(try JSONSerialization.data(withJSONObject: legacyObject), forKey: EditorSettingsStore.key)
+        // rc14's separate marker may already exist. An old binary saving after
+        // that point still omits the JSON field, so rc16 must migrate again.
         defaults.set(true, forKey: "com.willdeep.editorSettings.lineFocusDefaults.v1")
 
         let migrated = EditorSettingsStore.load(from: defaults)
         #expect(migrated.showsLineNumbers == true)
         #expect(migrated.highlightsCurrentLine == true)
-        #expect(defaults.bool(forKey: EditorSettingsStore.lineFocusDefaultsMigrationKey))
+        #expect(migrated.lineFocusDefaultsVersion == EditorSettingsStore.currentLineFocusDefaultsVersion)
 
         var customized = migrated
         customized.showsLineNumbers = false
@@ -43,6 +46,7 @@ struct EditorSettingsPersistenceTests {
         let reloaded = EditorSettingsStore.load(from: defaults)
         #expect(reloaded.showsLineNumbers == false)
         #expect(reloaded.highlightsCurrentLine == false)
+        #expect(reloaded.lineFocusDefaultsVersion == EditorSettingsStore.currentLineFocusDefaultsVersion)
     }
 
     @Test("a toggle change is persisted synchronously")
