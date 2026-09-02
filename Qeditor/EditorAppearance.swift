@@ -36,6 +36,7 @@ struct EditorSettings: Codable, Equatable {
     var interfaceSkinID: String
     var trimsTrailingWhitespaceOnSave: Bool
     var ensuresFinalNewlineOnSave: Bool
+    var lineFocusDefaultsVersion: Int
 
     static let `default` = EditorSettings(
         fontID: EditorFontChoice.systemMono.id,
@@ -92,7 +93,8 @@ struct EditorSettings: Codable, Equatable {
         editorSurfaceOpacity: Double,
         interfaceSkinID: String,
         trimsTrailingWhitespaceOnSave: Bool,
-        ensuresFinalNewlineOnSave: Bool
+        ensuresFinalNewlineOnSave: Bool,
+        lineFocusDefaultsVersion: Int = 1
     ) {
         self.fontID = fontID
         self.fontSize = fontSize
@@ -120,6 +122,7 @@ struct EditorSettings: Codable, Equatable {
         self.interfaceSkinID = interfaceSkinID
         self.trimsTrailingWhitespaceOnSave = trimsTrailingWhitespaceOnSave
         self.ensuresFinalNewlineOnSave = ensuresFinalNewlineOnSave
+        self.lineFocusDefaultsVersion = lineFocusDefaultsVersion
     }
 
     init(from decoder: Decoder) throws {
@@ -152,20 +155,20 @@ struct EditorSettings: Codable, Equatable {
         interfaceSkinID = try container.decodeIfPresent(String.self, forKey: .interfaceSkinID) ?? fallback.interfaceSkinID
         trimsTrailingWhitespaceOnSave = try container.decodeIfPresent(Bool.self, forKey: .trimsTrailingWhitespaceOnSave) ?? fallback.trimsTrailingWhitespaceOnSave
         ensuresFinalNewlineOnSave = try container.decodeIfPresent(Bool.self, forKey: .ensuresFinalNewlineOnSave) ?? fallback.ensuresFinalNewlineOnSave
+        // Older binaries cannot preserve this field when they save settings.
+        // Treating an absent field as unmigrated makes a later signed build
+        // self-heal even if an old process wrote its snapshot after a test run.
+        lineFocusDefaultsVersion = try container.decodeIfPresent(Int.self, forKey: .lineFocusDefaultsVersion) ?? 0
     }
 }
 
 enum EditorSettingsStore {
     static let key = "com.willdeep.editorSettings.v1"
-    // v2 intentionally supersedes the rc14 marker. A development build could
-    // consume v1 before the signed upgrade launched, then an older live app
-    // could persist the disabled values again. Giving the shipped migration a
-    // fresh marker makes the upgrade deterministic while still running once.
-    static let lineFocusDefaultsMigrationKey = "com.willdeep.editorSettings.lineFocusDefaults.v2"
+    static let currentLineFocusDefaultsVersion = 1
     static let didChangeNotification = Notification.Name("com.willdeep.editorSettingsDidChange")
 
     static func load(from defaults: UserDefaults = .standard) -> EditorSettings {
-        let settings: EditorSettings
+        var settings: EditorSettings
         if let data = defaults.data(forKey: key),
            let decoded = try? JSONDecoder().decode(EditorSettings.self, from: data) {
             settings = decoded.normalized()
@@ -173,18 +176,17 @@ enum EditorSettingsStore {
             settings = .default
         }
 
-        guard !defaults.bool(forKey: lineFocusDefaultsMigrationKey) else {
+        guard settings.lineFocusDefaultsVersion < currentLineFocusDefaultsVersion else {
             return settings
         }
 
-        var migratedSettings = settings
-        migratedSettings.showsLineNumbers = true
-        migratedSettings.highlightsCurrentLine = true
-        if let data = try? JSONEncoder().encode(migratedSettings) {
+        settings.showsLineNumbers = true
+        settings.highlightsCurrentLine = true
+        settings.lineFocusDefaultsVersion = currentLineFocusDefaultsVersion
+        if let data = try? JSONEncoder().encode(settings) {
             defaults.set(data, forKey: key)
         }
-        defaults.set(true, forKey: lineFocusDefaultsMigrationKey)
-        return migratedSettings
+        return settings
     }
 
     static func save(_ settings: EditorSettings) {
