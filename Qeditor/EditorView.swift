@@ -700,15 +700,24 @@ struct EditorView: NSViewRepresentable {
             in textContainer: NSTextContainer,
             forGlyphRange glyphRange: NSRange
         ) -> Bool {
-            guard let textView = textContainer.textView as? QeditorTextView,
-                  textView.isFoldedGlyphRange(glyphRange, layoutManager: layoutManager) else {
+            guard let textView = textContainer.textView as? QeditorTextView else {
                 return true
             }
 
-            lineFragmentRect.pointee.size.height = 0
-            lineFragmentUsedRect.pointee.size.height = 0
-            lineFragmentUsedRect.pointee.size.width = 0
-            baselineOffset.pointee = 0
+            if textView.isFoldedGlyphRange(glyphRange, layoutManager: layoutManager) {
+                lineFragmentRect.pointee.size.height = 0
+                lineFragmentUsedRect.pointee.size.height = 0
+                lineFragmentUsedRect.pointee.size.width = 0
+                baselineOffset.pointee = 0
+                return true
+            }
+
+            if let font = textView.font {
+                baselineOffset.pointee = QeditorTextView.centeredBaselineOffset(
+                    for: font,
+                    lineFragmentHeight: lineFragmentRect.pointee.height
+                )
+            }
             return true
         }
 

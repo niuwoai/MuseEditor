@@ -185,6 +185,22 @@ struct EditorCoreBehaviorTests {
         #expect(color.blueComponent > color.redComponent)
     }
 
+    @Test("editor glyph box is vertically centered in line fragments")
+    func testEditorGlyphBoxIsVerticallyCentered() {
+        let font = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
+
+        for lineFragmentHeight in [16.0, 18.4, 28.0] {
+            let baseline = QeditorTextView.centeredBaselineOffset(
+                for: font,
+                lineFragmentHeight: lineFragmentHeight
+            )
+            let topMargin = baseline - font.ascender
+            let bottomMargin = lineFragmentHeight - (baseline - font.descender)
+
+            #expect(abs(topMargin - bottomMargin) < 0.001)
+        }
+    }
+
     @Test("line number ruler does not label soft-wrapped continuation fragments")
     func testLineNumberRulerSkipsSoftWrappedContinuationFragments() {
         let text = "short\n" + String(repeating: "wrapped text segment ", count: 8)

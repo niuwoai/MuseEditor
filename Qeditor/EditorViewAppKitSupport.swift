@@ -77,6 +77,16 @@ struct BracketPair {
 final class QeditorTextView: NSTextView, NSTextStorageDelegate {
     static let inlayHintOverlayIdentifier = NSUserInterfaceItemIdentifier("Qeditor.InlayHintOverlay")
 
+    /// TextKit's default baseline follows the paragraph line-height multiplier,
+    /// which leaves most of the added leading above the glyphs. Center the
+    /// configured font's typographic box inside the complete line fragment so
+    /// text, the insertion point, and the current-line background share one
+    /// vertical coordinate system.
+    static func centeredBaselineOffset(for font: NSFont, lineFragmentHeight: CGFloat) -> CGFloat {
+        let glyphHeight = font.ascender - font.descender
+        return font.ascender + ((lineFragmentHeight - glyphHeight) / 2)
+    }
+
     private enum ShortcutKeyCode {
         static let leftArrow: UInt16 = 123
         static let rightArrow: UInt16 = 124
