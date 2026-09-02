@@ -9,6 +9,7 @@ import Testing
 /// pending save. Persistence is now synchronous in the property's didSet
 /// and notification adoption never re-saves.
 @MainActor
+@Suite(.serialized)
 struct EditorSettingsPersistenceTests {
     private func withCleanStore(_ body: () throws -> Void) rethrows {
         let original = EditorSettingsStore.load()
@@ -47,6 +48,11 @@ struct EditorSettingsPersistenceTests {
         #expect(reloaded.showsLineNumbers == false)
         #expect(reloaded.highlightsCurrentLine == false)
         #expect(reloaded.lineFocusDefaultsVersion == EditorSettingsStore.currentLineFocusDefaultsVersion)
+    }
+
+    @Test("tests never use the signed app preference domain")
+    func testStorageIsIsolatedFromApplicationDefaults() {
+        #expect(EditorSettingsStore.storageDefaults !== UserDefaults.standard)
     }
 
     @Test("a toggle change is persisted synchronously")
