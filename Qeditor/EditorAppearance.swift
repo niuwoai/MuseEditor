@@ -43,7 +43,7 @@ struct EditorSettings: Codable, Equatable {
         lineHeightMultiple: 1.15,
         fileTreeFontSize: 12,
         fileTreeLineHeightMultiple: 1.25,
-        themeID: EditorTheme.paper.id,
+        themeID: EditorTheme.ember.id,
         showsLineNumbers: true,
         highlightsCurrentLine: true,
         preferredInspectorMode: .minimap,
@@ -61,7 +61,7 @@ struct EditorSettings: Codable, Equatable {
         editorGlassMaterial: .contentBackground,
         editorGlassOpacity: 0.75,
         editorSurfaceOpacity: 0.82,
-        interfaceSkinID: EditorInterfaceSkin.system.id,
+        interfaceSkinID: EditorInterfaceSkin.emberGraphite.id,
         trimsTrailingWhitespaceOnSave: false,
         ensuresFinalNewlineOnSave: false
     )

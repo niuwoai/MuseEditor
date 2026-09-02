@@ -37,7 +37,46 @@
 				<string>public.plain-text</string>
 				<string>public.source-code</string>
 				<string>public.json</string>
+				<string>im.some.qeditor.extended-text</string>
 			</array>
+		</dict>
+	</array>
+	<key>UTImportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>im.some.qeditor.extended-text</string>
+			<key>UTTypeDescription</key>
+			<string>Qeditor Extended Text Document</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.text</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>md</string>
+					<string>mdx</string>
+					<string>yaml</string>
+					<string>yml</string>
+					<string>toml</string>
+					<string>env</string>
+					<string>conf</string>
+					<string>ini</string>
+					<string>jsonc</string>
+					<string>jsonl</string>
+					<string>graphql</string>
+					<string>proto</string>
+					<string>tf</string>
+					<string>hcl</string>
+					<string>vue</string>
+					<string>svelte</string>
+					<string>astro</string>
+					<string>diff</string>
+					<string>patch</string>
+				</array>
+			</dict>
 		</dict>
 	</array>
 	<key>CFBundleURLTypes</key>

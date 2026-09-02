@@ -169,7 +169,8 @@ struct EditorCoreBehaviorTests {
         #expect(settings.orderedInspectorModes == [.minimap, .structure])
         #expect(settings.trimsTrailingWhitespaceOnSave == false)
         #expect(settings.ensuresFinalNewlineOnSave == false)
-        #expect(settings.interfaceSkinID == EditorInterfaceSkin.system.id)
+        #expect(settings.interfaceSkinID == EditorInterfaceSkin.emberGraphite.id)
+        #expect(settings.themeID == EditorInterfaceSkin.emberGraphite.recommendedThemeID)
         #expect(EditorTheme.byID(settings.themeID) != nil)
         #expect(EditorFontChoice.byID(settings.fontID) != nil)
         #expect(EditorInterfaceSkin.byID(settings.interfaceSkinID) != nil)
@@ -837,6 +838,30 @@ struct EditorCoreBehaviorTests {
 
         #expect(items.map(\.title) == ["Writer", "title", "save"])
         #expect(items.map(\.kind) == [.type, .property, .function])
+    }
+
+    @Test("symbol jump matcher supports immediate case-insensitive and fuzzy typing")
+    func testSymbolJumpMatcherSupportsTypedQueries() {
+        #expect(SymbolJumpMatcher.matches(
+            "marketing",
+            title: "handleAdminMarketingGenerate",
+            kind: "function"
+        ))
+        #expect(SymbolJumpMatcher.matches(
+            "hamg",
+            title: "handleAdminMarketingGenerate",
+            kind: "function"
+        ))
+        #expect(SymbolJumpMatcher.matches(
+            "FUNCTION",
+            title: "handleAdminMarketingGenerate",
+            kind: "function"
+        ))
+        #expect(!SymbolJumpMatcher.matches(
+            "preview",
+            title: "handleAdminMarketingGenerate",
+            kind: "function"
+        ))
     }
 
     @Test("outline extractor finds Markdown headings")
