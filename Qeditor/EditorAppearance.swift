@@ -157,7 +157,11 @@ struct EditorSettings: Codable, Equatable {
 
 enum EditorSettingsStore {
     static let key = "com.willdeep.editorSettings.v1"
-    static let lineFocusDefaultsMigrationKey = "com.willdeep.editorSettings.lineFocusDefaults.v1"
+    // v2 intentionally supersedes the rc14 marker. A development build could
+    // consume v1 before the signed upgrade launched, then an older live app
+    // could persist the disabled values again. Giving the shipped migration a
+    // fresh marker makes the upgrade deterministic while still running once.
+    static let lineFocusDefaultsMigrationKey = "com.willdeep.editorSettings.lineFocusDefaults.v2"
     static let didChangeNotification = Notification.Name("com.willdeep.editorSettingsDidChange")
 
     static func load(from defaults: UserDefaults = .standard) -> EditorSettings {
