@@ -26,6 +26,9 @@ struct EditorSettingsPersistenceTests {
         legacy.showsLineNumbers = false
         legacy.highlightsCurrentLine = false
         defaults.set(try JSONEncoder().encode(legacy), forKey: EditorSettingsStore.key)
+        // rc14 used this marker. The signed upgrade must not treat it as proof
+        // that the final migration already ran.
+        defaults.set(true, forKey: "com.willdeep.editorSettings.lineFocusDefaults.v1")
 
         let migrated = EditorSettingsStore.load(from: defaults)
         #expect(migrated.showsLineNumbers == true)
