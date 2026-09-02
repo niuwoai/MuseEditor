@@ -16,6 +16,32 @@ struct EditorSettingsPersistenceTests {
         try body()
     }
 
+    @Test("legacy settings enable line numbers and current-line highlight once")
+    func legacySettingsMigrateLineFocusDefaultsOnce() throws {
+        let suiteName = "EditorSettingsPersistenceTests.lineFocusDefaults.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        var legacy = EditorSettings.default
+        legacy.showsLineNumbers = false
+        legacy.highlightsCurrentLine = false
+        defaults.set(try JSONEncoder().encode(legacy), forKey: EditorSettingsStore.key)
+
+        let migrated = EditorSettingsStore.load(from: defaults)
+        #expect(migrated.showsLineNumbers == true)
+        #expect(migrated.highlightsCurrentLine == true)
+        #expect(defaults.bool(forKey: EditorSettingsStore.lineFocusDefaultsMigrationKey))
+
+        var customized = migrated
+        customized.showsLineNumbers = false
+        customized.highlightsCurrentLine = false
+        defaults.set(try JSONEncoder().encode(customized), forKey: EditorSettingsStore.key)
+
+        let reloaded = EditorSettingsStore.load(from: defaults)
+        #expect(reloaded.showsLineNumbers == false)
+        #expect(reloaded.highlightsCurrentLine == false)
+    }
+
     @Test("a toggle change is persisted synchronously")
     func toggleChangePersistsImmediately() {
         withCleanStore {
