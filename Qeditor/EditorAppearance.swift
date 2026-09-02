@@ -156,15 +156,31 @@ struct EditorSettings: Codable, Equatable {
 }
 
 enum EditorSettingsStore {
-    private static let key = "com.willdeep.editorSettings.v1"
+    static let key = "com.willdeep.editorSettings.v1"
+    static let lineFocusDefaultsMigrationKey = "com.willdeep.editorSettings.lineFocusDefaults.v1"
     static let didChangeNotification = Notification.Name("com.willdeep.editorSettingsDidChange")
 
-    static func load() -> EditorSettings {
-        guard let data = UserDefaults.standard.data(forKey: key),
-              let settings = try? JSONDecoder().decode(EditorSettings.self, from: data) else {
-            return .default
+    static func load(from defaults: UserDefaults = .standard) -> EditorSettings {
+        let settings: EditorSettings
+        if let data = defaults.data(forKey: key),
+           let decoded = try? JSONDecoder().decode(EditorSettings.self, from: data) {
+            settings = decoded.normalized()
+        } else {
+            settings = .default
         }
-        return settings.normalized()
+
+        guard !defaults.bool(forKey: lineFocusDefaultsMigrationKey) else {
+            return settings
+        }
+
+        var migratedSettings = settings
+        migratedSettings.showsLineNumbers = true
+        migratedSettings.highlightsCurrentLine = true
+        if let data = try? JSONEncoder().encode(migratedSettings) {
+            defaults.set(data, forKey: key)
+        }
+        defaults.set(true, forKey: lineFocusDefaultsMigrationKey)
+        return migratedSettings
     }
 
     static func save(_ settings: EditorSettings) {
