@@ -7,6 +7,36 @@
 
 import AppKit
 
+/// NSTextView 会在 `drawBackground` 之后绘制选区；直接在背景阶段画内联提示，提示就会
+/// 被选区矩形盖住。透明子视图作为最后一层合成，既不参与文本布局，也不拦截鼠标事件。
+private final class InlayHintOverlayView: NSView {
+    weak var textView: QeditorTextView?
+
+    init(textView: QeditorTextView) {
+        self.textView = textView
+        super.init(frame: textView.bounds)
+        identifier = QeditorTextView.inlayHintOverlayIdentifier
+        autoresizingMask = [.width, .height]
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override var isFlipped: Bool { true }
+    override var isOpaque: Bool { false }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        nil
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        textView?.drawInlayHints(in: dirtyRect)
+    }
+}
+
 struct BracketPair {
     let opening: unichar
     let closing: unichar
@@ -44,15 +74,52 @@ struct BracketPair {
     }
 }
 
-final class QeditorTextView: NSTextView, NSTextStorageDelegate {
+final class QeditorTextView: NSTextView, NSTextStorageDelegate, NSLayoutManagerDelegate {
+    static let inlayHintOverlayIdentifier = NSUserInterfaceItemIdentifier("Qeditor.InlayHintOverlay")
+
+    /// TextKit's default baseline follows the paragraph line-height multiplier,
+    /// which leaves most of the added leading above the glyphs. Center the
+    /// configured font's typographic box inside the complete line fragment so
+    /// text, the insertion point, and the current-line background share one
+    /// vertical coordinate system.
+    static func centeredBaselineOffset(for font: NSFont, lineFragmentHeight: CGFloat) -> CGFloat {
+        let glyphHeight = font.ascender - font.descender
+        return font.ascender + ((lineFragmentHeight - glyphHeight) / 2)
+    }
+
+    func layoutManager(
+        _ layoutManager: NSLayoutManager,
+        shouldSetLineFragmentRect lineFragmentRect: UnsafeMutablePointer<NSRect>,
+        lineFragmentUsedRect: UnsafeMutablePointer<NSRect>,
+        baselineOffset: UnsafeMutablePointer<CGFloat>,
+        in textContainer: NSTextContainer,
+        forGlyphRange glyphRange: NSRange
+    ) -> Bool {
+        if isFoldedGlyphRange(glyphRange, layoutManager: layoutManager) {
+            lineFragmentRect.pointee.size.height = 0
+            lineFragmentUsedRect.pointee.size.height = 0
+            lineFragmentUsedRect.pointee.size.width = 0
+            baselineOffset.pointee = 0
+            return true
+        }
+
+        if let font {
+            baselineOffset.pointee = Self.centeredBaselineOffset(
+                for: font,
+                lineFragmentHeight: lineFragmentRect.pointee.height
+            )
+        }
+        return true
+    }
+
     private enum ShortcutKeyCode {
         static let leftArrow: UInt16 = 123
         static let rightArrow: UInt16 = 124
     }
 
-    /// 选区只覆写背景色，前景色留给语法高亮。选区底色由主题背景推导
-    /// （`EditorTheme.selectionBackgroundColor`），与正文底色只差一档，
-    /// 原本为这套主题挑的代码配色在选区里依旧读得清。
+    /// 选区只覆写背景色，前景色留给语法高亮。选区底色由每套主题显式指定
+    /// （`EditorTheme.selectionBackgroundColor`），与正文底色只差一档，原本为这套
+    /// 主题挑的代码配色在选区里依旧读得清。
     static func selectionTextAttributes(background: NSColor) -> [NSAttributedString.Key: Any] {
         [.backgroundColor: background]
     }
@@ -69,6 +136,18 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate {
     var currentLineColor: NSColor = EditorTheme.paper.currentLineBackgroundColor
     var foldedPlaceholderColor: NSColor = NSColor.secondaryLabelColor
     var foldedPlaceholderBackgroundColor: NSColor = NSColor.secondaryLabelColor.withAlphaComponent(0.12)
+    var inlayHintForegroundColor: NSColor = EditorTheme.paper.inlayHintForegroundColor {
+        didSet {
+            guard oldValue != inlayHintForegroundColor else { return }
+            invalidateInlayHintOverlay()
+        }
+    }
+    var inlayHintBackgroundColor: NSColor = EditorTheme.paper.inlayHintBackgroundColor {
+        didSet {
+            guard oldValue != inlayHintBackgroundColor else { return }
+            invalidateInlayHintOverlay()
+        }
+    }
     var showsCurrentLineHighlight = true
     var scopeGuideLanguage: Language?
     var inlayHintSpans: [EditorInlayHintSpan] = [] {
@@ -77,13 +156,15 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate {
             // 编辑导致的位移只是把 location 跟着文本挪了一格，kern 是字符属性、
             // 会自动跟着字符走，不需要（也不能）在 textStorage 回调里重排。
             guard !isShiftingInlayHints else {
-                needsDisplay = true
+                invalidateInlayHintOverlay()
                 return
             }
             applyInlayHintSpacing()
-            needsDisplay = true
+            invalidateInlayHintOverlay()
         }
     }
+
+    private lazy var inlayHintOverlayView = InlayHintOverlayView(textView: self)
 
     /// 上一轮是否真的往 textStorage 里写过 kern。没写过就不必清，
     /// 打字路径可以整段跳过。
@@ -167,6 +248,18 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate {
         isGrammarCheckingEnabled = false
         isAutomaticTextCompletionEnabled = false
         selectedTextAttributes = Self.selectionTextAttributes(background: selectionBackgroundColor)
+        installInlayHintOverlayIfNeeded()
+    }
+
+    private func installInlayHintOverlayIfNeeded() {
+        guard inlayHintOverlayView.superview == nil else { return }
+        inlayHintOverlayView.frame = bounds
+        addSubview(inlayHintOverlayView, positioned: .above, relativeTo: nil)
+    }
+
+    private func invalidateInlayHintOverlay() {
+        installInlayHintOverlayIfNeeded()
+        inlayHintOverlayView.needsDisplay = true
     }
 
     override func menu(for event: NSEvent) -> NSMenu? {
@@ -737,10 +830,6 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate {
         }
 
         drawFoldedPlaceholders(in: rect)
-        // 注意：inlay hints 只能画在这里（文本**下层**）。NSTextView 是
-        // layer-backed，`override func draw(_:)` 根本不会被调用 —— 试过，
-        // 结果是提示整个消失。真要画到文本之上得另加一层 overlay subview。
-        drawInlayHints(in: rect)
     }
 
     func invalidateCurrentLineHighlight() {
@@ -852,7 +941,11 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate {
     }
 
     func applyFoldedScopes() {
-        guard let layoutManager, let textStorage else { return }
+        guard let layoutManager, let textStorage, let textContainer else { return }
+        // AppKit may replace TextKit delegates while mounting the text view into
+        // a scroll view. Folding is a user-triggered layout boundary, so repair
+        // the ownership here before invalidating line fragments.
+        layoutManager.delegate = self
         let fullRange = NSRange(location: 0, length: textStorage.length)
         layoutManager.removeTemporaryAttribute(.foregroundColor, forCharacterRange: fullRange)
 
@@ -862,6 +955,7 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate {
             // the dominant cost behind the ~1 s fold/unfold stall on large files
             // once non-contiguous layout was enabled.
             invalidateFoldLayout(from: lastFoldInvalidationStart, in: layoutManager, fullRange: fullRange)
+            ensureVisibleFoldLayout(in: layoutManager, textContainer: textContainer)
             lastFoldInvalidationStart = 0
             foldLayoutIsClean = true
             return
@@ -884,6 +978,7 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate {
         // the tail (and with non-contiguous layout, only its visible part).
         let invalidateStart = min(earliestHiddenStart, lastFoldInvalidationStart)
         invalidateFoldLayout(from: invalidateStart, in: layoutManager, fullRange: fullRange)
+        ensureVisibleFoldLayout(in: layoutManager, textContainer: textContainer)
         lastFoldInvalidationStart = earliestHiddenStart
         foldLayoutIsClean = true
         needsDisplay = true
@@ -896,6 +991,23 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate {
         guard range.length >= 0 else { return }
         layoutManager.invalidateGlyphs(forCharacterRange: range, changeInLength: 0, actualCharacterRange: nil)
         layoutManager.invalidateLayout(forCharacterRange: range, actualCharacterRange: nil)
+    }
+
+    /// Invalidating glyphs marks the old fragments stale but does not guarantee
+    /// that NSTextView will rebuild them before its next paint. That left the
+    /// disclosure triangle toggled while the old expanded rows stayed onscreen.
+    /// Re-layout only the viewport synchronously so the fold is visible on the
+    /// same click without bringing back full-document fold latency.
+    private func ensureVisibleFoldLayout(
+        in layoutManager: NSLayoutManager,
+        textContainer: NSTextContainer?
+    ) {
+        guard let textContainer else { return }
+        let visibleContainerRect = visibleRect.offsetBy(
+            dx: -textContainerOrigin.x,
+            dy: -textContainerOrigin.y
+        )
+        layoutManager.ensureLayout(forBoundingRect: visibleContainerRect, in: textContainer)
     }
 
     func isFoldedGlyphRange(_ glyphRange: NSRange, layoutManager: NSLayoutManager) -> Bool {
@@ -1073,7 +1185,7 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate {
         isShiftingInlayHints = false
     }
 
-    private func drawInlayHints(in rect: NSRect) {
+    fileprivate func drawInlayHints(in rect: NSRect) {
         guard let layoutManager,
               let textContainer,
               font != nil,
@@ -1086,9 +1198,9 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate {
         let hintFont = inlayHintFont
         let attributes: [NSAttributedString.Key: Any] = [
             .font: hintFont,
-            .foregroundColor: foldedPlaceholderColor,
+            .foregroundColor: inlayHintForegroundColor,
         ]
-        let capsuleColor = foldedPlaceholderBackgroundColor
+        let capsuleColor = inlayHintBackgroundColor
 
         for hint in inlayHintSpans {
             guard hint.location >= 0, hint.location <= nsText.length else { continue }

@@ -136,7 +136,11 @@ struct EditorView: NSViewRepresentable {
 
     func makeNSView(context: Context) -> NSScrollView {
         let scrollView = NSScrollView()
-        let textView = QeditorTextView()
+        // Folding, gutter geometry, inlay spacing, and syntax layout all use
+        // NSLayoutManager APIs. Force TextKit 1 so newer macOS releases do not
+        // silently route the actual layout through NSTextLayoutManager while
+        // our fold delegate invalidates a compatibility layout manager.
+        let textView = QeditorTextView(usingTextLayoutManager: false)
 
         scrollView.hasVerticalScroller = true
         scrollView.hasHorizontalScroller = false
@@ -160,7 +164,6 @@ struct EditorView: NSViewRepresentable {
         textView.delegate = context.coordinator
         // inlay hints 靠这个回调跟随编辑位移（见 QeditorTextView.shiftInlayHints）。
         textView.textStorage?.delegate = textView
-        textView.layoutManager?.delegate = context.coordinator
         // NOTE: non-contiguous layout was tried here to speed up tab switching,
         // but it made window re-activation (clicking the Dock icon) janky and
         // amplified fold invalidation cost. The tab-switch win actually came from
@@ -234,6 +237,10 @@ struct EditorView: NSViewRepresentable {
 
         context.coordinator.applyAppearance(to: textView, in: scrollView)
         scrollView.documentView = textView
+        // Attaching an NSTextView as the scroll view's document view can rebuild
+        // its TextKit wiring. Install our layout delegate afterwards so folding
+        // and baseline alignment survive the real AppKit mounting lifecycle.
+        textView.layoutManager?.delegate = textView
         return scrollView
     }
 
@@ -279,7 +286,7 @@ struct EditorView: NSViewRepresentable {
         context.coordinator.currentDocumentLinkSpans = documentLinkSpans
         context.coordinator.currentLanguageServiceFoldingGuides = languageServiceFoldingGuides
         context.coordinator.currentLanguageServiceFoldingIsAuthoritative = languageServiceFoldingIsAuthoritative
-        textView.layoutManager?.delegate = context.coordinator
+        textView.layoutManager?.delegate = textView
         textView.syntaxHighlightingSelection = syntaxHighlightingSelection
         textView.detectedLanguage = detectedLanguage
         textView.scopeGuideLanguage = language
@@ -432,7 +439,7 @@ struct EditorView: NSViewRepresentable {
 
     // MARK: - Coordinator
 
-    final class Coordinator: NSObject, NSLayoutManagerDelegate, NSTextViewDelegate {
+    final class Coordinator: NSObject, NSTextViewDelegate {
         var parent: EditorView
 
         /// When `true`, `textDidChange` will skip calling `onEdit` —
@@ -692,26 +699,6 @@ struct EditorView: NSViewRepresentable {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1, execute: workItem)
         }
 
-        func layoutManager(
-            _ layoutManager: NSLayoutManager,
-            shouldSetLineFragmentRect lineFragmentRect: UnsafeMutablePointer<NSRect>,
-            lineFragmentUsedRect: UnsafeMutablePointer<NSRect>,
-            baselineOffset: UnsafeMutablePointer<CGFloat>,
-            in textContainer: NSTextContainer,
-            forGlyphRange glyphRange: NSRange
-        ) -> Bool {
-            guard let textView = textContainer.textView as? QeditorTextView,
-                  textView.isFoldedGlyphRange(glyphRange, layoutManager: layoutManager) else {
-                return true
-            }
-
-            lineFragmentRect.pointee.size.height = 0
-            lineFragmentUsedRect.pointee.size.height = 0
-            lineFragmentUsedRect.pointee.size.width = 0
-            baselineOffset.pointee = 0
-            return true
-        }
-
         func applyAppearance(to textView: QeditorTextView, in scrollView: NSScrollView) {
             let theme = parent.settings.theme
             let font = parent.settings.editorFont()
@@ -732,6 +719,8 @@ struct EditorView: NSViewRepresentable {
             textView.currentLineColor = theme.currentLineBackgroundColor
             textView.foldedPlaceholderColor = theme.gutterTextColor
             textView.foldedPlaceholderBackgroundColor = theme.gutterTextColor.withAlphaComponent(0.12)
+            textView.inlayHintForegroundColor = theme.inlayHintForegroundColor
+            textView.inlayHintBackgroundColor = theme.inlayHintBackgroundColor
             textView.showsCurrentLineHighlight = parent.settings.highlightsCurrentLine
             textView.defaultParagraphStyle = paragraphStyle
             textView.typingAttributes = [

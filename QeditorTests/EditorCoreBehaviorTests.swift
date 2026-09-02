@@ -47,6 +47,17 @@ struct EditorCoreBehaviorTests {
         }
     }
 
+    @MainActor
+    private func firstDescendant<T: NSView>(of type: T.Type, in view: NSView) -> T? {
+        if let match = view as? T { return match }
+        for subview in view.subviews {
+            if let match = firstDescendant(of: type, in: subview) {
+                return match
+            }
+        }
+        return nil
+    }
+
     // MARK: - File Size Detection
 
     @Test("fileSize returns correct size for a known file")
@@ -169,7 +180,8 @@ struct EditorCoreBehaviorTests {
         #expect(settings.orderedInspectorModes == [.minimap, .structure])
         #expect(settings.trimsTrailingWhitespaceOnSave == false)
         #expect(settings.ensuresFinalNewlineOnSave == false)
-        #expect(settings.interfaceSkinID == EditorInterfaceSkin.system.id)
+        #expect(settings.interfaceSkinID == EditorInterfaceSkin.emberGraphite.id)
+        #expect(settings.themeID == EditorInterfaceSkin.emberGraphite.recommendedThemeID)
         #expect(EditorTheme.byID(settings.themeID) != nil)
         #expect(EditorFontChoice.byID(settings.fontID) != nil)
         #expect(EditorInterfaceSkin.byID(settings.interfaceSkinID) != nil)
@@ -182,6 +194,22 @@ struct EditorCoreBehaviorTests {
         #expect(color.alphaComponent <= 0.12)
         #expect(color.greenComponent > color.redComponent)
         #expect(color.blueComponent > color.redComponent)
+    }
+
+    @Test("editor glyph box is vertically centered in line fragments")
+    func testEditorGlyphBoxIsVerticallyCentered() {
+        let font = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
+
+        for lineFragmentHeight in [16.0, 18.4, 28.0] {
+            let baseline = QeditorTextView.centeredBaselineOffset(
+                for: font,
+                lineFragmentHeight: lineFragmentHeight
+            )
+            let topMargin = baseline - font.ascender
+            let bottomMargin = lineFragmentHeight - (baseline - font.descender)
+
+            #expect(abs(topMargin - bottomMargin) < 0.001)
+        }
     }
 
     @Test("line number ruler does not label soft-wrapped continuation fragments")
@@ -209,6 +237,175 @@ struct EditorCoreBehaviorTests {
         #expect(logicalLineStarts.count > 2)
         #expect(logicalLineStarts.filter { $0 }.count == 2)
         #expect(logicalLineStarts.contains(false))
+    }
+
+    @MainActor
+    @Test("folding a section collapses and restores its line fragments")
+    func testFoldingSectionCollapsesAndRestoresLineFragments() throws {
+        let source = """
+        [section]
+        first = true
+        second = true
+        third = true
+
+        [next]
+        value = true
+        """
+        let storage = NSTextStorage(string: source)
+        let layoutManager = NSLayoutManager()
+        let textContainer = NSTextContainer(size: NSSize(width: 500, height: 500))
+        storage.addLayoutManager(layoutManager)
+        layoutManager.addTextContainer(textContainer)
+        let textView = QeditorTextView(
+            frame: NSRect(x: 0, y: 0, width: 500, height: 500),
+            textContainer: textContainer
+        )
+        layoutManager.delegate = textView
+        textView.scopeGuideLanguage = .toml
+        layoutManager.ensureLayout(for: textContainer)
+        let expandedHeight = layoutManager.usedRect(for: textContainer).height
+        let guide = try #require(textView.foldableGuides().first)
+
+        textView.toggleFold(at: guide.startLine)
+        let foldedHeight = layoutManager.usedRect(for: textContainer).height
+
+        #expect(textView.isFolded(guide))
+        #expect(foldedHeight < expandedHeight)
+
+        textView.toggleFold(at: guide.startLine)
+        #expect(textView.isFolded(guide) == false)
+        #expect(abs(layoutManager.usedRect(for: textContainer).height - expandedHeight) < 0.001)
+    }
+
+    @MainActor
+    @Test("folding survives the real SwiftUI editor mounting lifecycle")
+    func testFoldingInMountedEditorView() async throws {
+        final class TextBox {
+            var value: String
+
+            init(_ value: String) {
+                self.value = value
+            }
+        }
+
+        let box = TextBox("""
+        [section]
+        first = true
+        second = true
+        third = true
+
+        [next]
+        value = true
+        """)
+        let editor = EditorView(
+            text: Binding(
+                get: { box.value },
+                set: { box.value = $0 }
+            ),
+            language: .toml,
+            detectedLanguage: .toml,
+            settings: .default,
+            activeTabID: UUID()
+        )
+        let hostingView = NSHostingView(rootView: editor)
+        hostingView.frame = NSRect(x: 0, y: 0, width: 700, height: 500)
+        let window = NSWindow(
+            contentRect: hostingView.frame,
+            styleMask: [.titled],
+            backing: .buffered,
+            defer: false
+        )
+        window.contentView = hostingView
+        window.contentView?.layoutSubtreeIfNeeded()
+
+        var mountedTextView: QeditorTextView?
+        await drainMainQueue {
+            mountedTextView = firstDescendant(of: QeditorTextView.self, in: hostingView)
+            return mountedTextView?.string == box.value
+        }
+        let textView = try #require(mountedTextView)
+        let layoutManager = try #require(textView.layoutManager)
+        let textContainer = try #require(textView.textContainer)
+        layoutManager.ensureLayout(for: textContainer)
+        let expandedHeight = layoutManager.usedRect(for: textContainer).height
+        let guide = try #require(textView.foldableGuides().first)
+
+        textView.toggleFold(at: guide.startLine)
+
+        #expect(textView.isFolded(guide))
+        #expect(layoutManager.usedRect(for: textContainer).height < expandedHeight)
+    }
+
+    @MainActor
+    @Test("clicking a gutter disclosure triangle toggles its section")
+    func testClickingGutterDisclosureTriangleTogglesSection() throws {
+        let source = """
+        [section]
+        first = true
+        second = true
+        third = true
+
+        [next]
+        value = true
+        """
+        let storage = NSTextStorage(string: source)
+        let layoutManager = NSLayoutManager()
+        let textContainer = NSTextContainer(size: NSSize(width: 500, height: 500))
+        storage.addLayoutManager(layoutManager)
+        layoutManager.addTextContainer(textContainer)
+        let textView = QeditorTextView(
+            frame: NSRect(x: 0, y: 0, width: 500, height: 500),
+            textContainer: textContainer
+        )
+        layoutManager.delegate = textView
+        textView.scopeGuideLanguage = .toml
+
+        let scrollView = NSScrollView(frame: NSRect(x: 0, y: 0, width: 600, height: 400))
+        scrollView.documentView = textView
+        let ruler = LineNumberRulerView(scrollView: scrollView, textView: textView)
+        scrollView.verticalRulerView = ruler
+        scrollView.hasVerticalRuler = true
+        scrollView.rulersVisible = true
+        ruler.ruleThickness = ruler.requiredThickness
+
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 600, height: 400),
+            styleMask: [.titled],
+            backing: .buffered,
+            defer: false
+        )
+        window.contentView = scrollView
+        scrollView.tile()
+        window.contentView?.layoutSubtreeIfNeeded()
+        layoutManager.ensureLayout(for: textContainer)
+        let expandedHeight = layoutManager.usedRect(for: textContainer).height
+
+        let guide = try #require(textView.foldableGuides().first)
+        let glyphIndex = layoutManager.glyphIndexForCharacter(at: 0)
+        let lineRect = layoutManager.lineFragmentRect(forGlyphAt: glyphIndex, effectiveRange: nil)
+        let headerCenterInTextView = NSPoint(
+            x: textView.textContainerOrigin.x,
+            y: textView.textContainerOrigin.y + lineRect.midY
+        )
+        var triangleCenterInRuler = ruler.convert(headerCenterInTextView, from: textView)
+        triangleCenterInRuler.x = 10
+        let locationInWindow = ruler.convert(triangleCenterInRuler, to: nil)
+        let event = try #require(NSEvent.mouseEvent(
+            with: .leftMouseDown,
+            location: locationInWindow,
+            modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime,
+            windowNumber: window.windowNumber,
+            context: nil,
+            eventNumber: 1,
+            clickCount: 1,
+            pressure: 1
+        ))
+
+        ruler.mouseDown(with: event)
+
+        #expect(textView.isFolded(guide))
+        #expect(layoutManager.usedRect(for: textContainer).height < expandedHeight)
     }
 
     @Test("editor settings normalize invalid persisted values")
@@ -837,6 +1034,30 @@ struct EditorCoreBehaviorTests {
 
         #expect(items.map(\.title) == ["Writer", "title", "save"])
         #expect(items.map(\.kind) == [.type, .property, .function])
+    }
+
+    @Test("symbol jump matcher supports immediate case-insensitive and fuzzy typing")
+    func testSymbolJumpMatcherSupportsTypedQueries() {
+        #expect(SymbolJumpMatcher.matches(
+            "marketing",
+            title: "handleAdminMarketingGenerate",
+            kind: "function"
+        ))
+        #expect(SymbolJumpMatcher.matches(
+            "hamg",
+            title: "handleAdminMarketingGenerate",
+            kind: "function"
+        ))
+        #expect(SymbolJumpMatcher.matches(
+            "FUNCTION",
+            title: "handleAdminMarketingGenerate",
+            kind: "function"
+        ))
+        #expect(!SymbolJumpMatcher.matches(
+            "preview",
+            title: "handleAdminMarketingGenerate",
+            kind: "function"
+        ))
     }
 
     @Test("outline extractor finds Markdown headings")

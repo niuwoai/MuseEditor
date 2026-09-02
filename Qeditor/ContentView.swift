@@ -832,6 +832,13 @@ struct PaletteCommandMatcher {
     }
 }
 
+struct SymbolJumpMatcher {
+    static func matches(_ query: String, title: String, kind: String) -> Bool {
+        PaletteCommandMatcher.fuzzyMatches(query, in: title)
+            || PaletteCommandMatcher.fuzzyMatches(query, in: kind)
+    }
+}
+
 private struct SymbolJumpPanel: View {
     @EnvironmentObject var appState: AppState
     @FocusState private var queryFocused: Bool
@@ -909,15 +916,45 @@ private struct SymbolJumpPanel: View {
     private var symbols: [SymbolJumpResult] {
         let query = appState.symbolJumpQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return allSymbols.map(SymbolJumpResult.outline) }
-        let workspaceMatches = appState.editorWorkspaceSymbolItems.map(SymbolJumpResult.workspace)
-        if appState.isEditorWorkspaceSymbolSearchLoading
-            || appState.editorWorkspaceSymbolSearchIsAuthoritative(query: query) {
-            return workspaceMatches
+
+        // Filtering the active document must never wait for the debounced LSP
+        // workspace request. Show those matches immediately, then append fresh
+        // workspace results once the server has completed this exact query.
+        let outlineMatches = allSymbols.filter { item in
+            SymbolJumpMatcher.matches(
+                query,
+                title: item.title,
+                kind: item.kind.rawValue
+            )
         }
-        return allSymbols.filter { item in
-            item.title.localizedCaseInsensitiveContains(query)
-                || item.kind.rawValue.localizedCaseInsensitiveContains(query)
-        }.map(SymbolJumpResult.outline)
+        let localResults = outlineMatches.map(SymbolJumpResult.outline)
+
+        guard appState.editorWorkspaceSymbolSearchIsAuthoritative(query: query) else {
+            return localResults
+        }
+
+        let currentFilePath = appState.openedFileURL?.standardizedFileURL.path
+        let localLines = Set(outlineMatches.map(\.line))
+        let workspaceResults = appState.editorWorkspaceSymbolItems.filter { item in
+            guard SymbolJumpMatcher.matches(
+                query,
+                title: item.name,
+                kind: item.kind.rawValue
+            ) else {
+                return false
+            }
+
+            let isCurrentFile = currentFilePath.map {
+                item.fileURL.standardizedFileURL.path == $0
+            } ?? false
+            // Servers do not always spell method receivers like the document
+            // outline does (`Server.method` vs `(*Server).method`). For the
+            // active file, matching source lines are the stable identity.
+            let isDuplicate = localLines.contains(item.line)
+            return !isCurrentFile || !isDuplicate
+        }.map(SymbolJumpResult.workspace)
+
+        return localResults + workspaceResults
     }
 
     private var selectedSymbol: SymbolJumpResult? {
@@ -1023,7 +1060,15 @@ private struct SymbolJumpPanel: View {
             )
         }
         .onAppear {
-            queryFocused = true
+            // The panel is inserted by the same key event that invoked it. If
+            // focus is requested synchronously, AppKit can restore the editor as
+            // first responder after this callback, making typed characters keep
+            // editing the document. Wait one main-loop turn until the TextField
+            // is attached to the window, then claim focus.
+            DispatchQueue.main.async {
+                guard appState.isSymbolJumpVisible else { return }
+                queryFocused = true
+            }
             appState.refreshEditorLanguageServiceOutline()
             appState.refreshEditorWorkspaceSymbols(query: appState.symbolJumpQuery)
             allSymbols = extractOutline()

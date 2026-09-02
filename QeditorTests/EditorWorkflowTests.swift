@@ -652,7 +652,7 @@ extension QeditorCoreTests {
     }
 
     @MainActor
-    @Test("editor selection tints the theme background and leaves syntax colors alone")
+    @Test("editor selection uses the theme color and leaves syntax colors alone")
     func testEditorSelectionUsesThemeDerivedBackground() throws {
         let textView = QeditorTextView(frame: .zero)
 
@@ -668,7 +668,7 @@ extension QeditorCoreTests {
     }
 
     @MainActor
-    @Test("selection background stays close to the theme background in both polarities")
+    @Test("selection background stays close to each theme background in both polarities")
     func testSelectionBackgroundTracksThemeBackground() throws {
         for theme in EditorTheme.all {
             let background = try #require(theme.backgroundColor.usingColorSpace(.sRGB))
@@ -687,6 +687,55 @@ extension QeditorCoreTests {
                 #expect(selectionLuminance > 0.55)
             }
         }
+    }
+
+    @MainActor
+    @Test("each theme keeps code and inlay hints legible inside the selection")
+    func testSelectionContrastAcrossThemes() throws {
+        for theme in EditorTheme.all {
+            let background = try #require(theme.backgroundColor.usingColorSpace(.sRGB))
+            let selection = try #require(theme.selectionBackgroundColor.usingColorSpace(.sRGB))
+            let foreground = try #require(theme.foregroundColor.usingColorSpace(.sRGB))
+            let inlayHint = try #require(theme.inlayHintForegroundColor.usingColorSpace(.sRGB))
+            let syntaxColors = try [
+                theme.keywordColor,
+                theme.stringColor,
+                theme.commentColor,
+                theme.numberColor,
+                theme.typeNameColor,
+                theme.headerColor,
+            ].map { try #require($0.usingColorSpace(.sRGB)) }
+
+            // 选区要明显区别于正文底色，同时主文字和类型提示不能因选中而发虚。
+            #expect(contrastRatio(between: background, and: selection) >= 1.20)
+            #expect(contrastRatio(between: foreground, and: selection) >= 7.0)
+            #expect(contrastRatio(between: inlayHint, and: selection) >= 4.4)
+
+            // 最弱的一档通常是注释色；仍应达到小号非正文图形/文字的可辨识下限。
+            let weakestSyntaxContrast = syntaxColors.map {
+                contrastRatio(between: $0, and: selection)
+            }.min() ?? 0
+            #expect(weakestSyntaxContrast >= 3.6)
+        }
+    }
+
+    @MainActor
+    @Test("inlay hints use a click-through overlay above selected text")
+    func testInlayHintsRenderAboveSelection() throws {
+        let textView = QeditorTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 240))
+        textView.configureCodeEditingBehavior()
+        textView.string = "let value = 1"
+        textView.inlayHintSpans = [
+            EditorInlayHintSpan(location: 9, label: ": Int", kind: 1),
+        ]
+        textView.setSelectedRange(NSRange(location: 0, length: textView.string.utf16.count))
+
+        let overlay = try #require(textView.subviews.first {
+            $0.identifier == QeditorTextView.inlayHintOverlayIdentifier
+        })
+        #expect(textView.subviews.last === overlay)
+        #expect(overlay.isFlipped)
+        #expect(overlay.hitTest(NSPoint(x: 10, y: 10)) == nil)
     }
 
     @MainActor
@@ -717,6 +766,25 @@ extension QeditorCoreTests {
 
     private func luminance(of color: NSColor) -> CGFloat {
         0.299 * color.redComponent + 0.587 * color.greenComponent + 0.114 * color.blueComponent
+    }
+
+    private func contrastRatio(between first: NSColor, and second: NSColor) -> CGFloat {
+        let firstLuminance = relativeLuminance(of: first)
+        let secondLuminance = relativeLuminance(of: second)
+        let lighter = max(firstLuminance, secondLuminance)
+        let darker = min(firstLuminance, secondLuminance)
+        return (lighter + 0.05) / (darker + 0.05)
+    }
+
+    private func relativeLuminance(of color: NSColor) -> CGFloat {
+        func linearized(_ component: CGFloat) -> CGFloat {
+            component <= 0.04045
+                ? component / 12.92
+                : pow((component + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * linearized(color.redComponent)
+            + 0.7152 * linearized(color.greenComponent)
+            + 0.0722 * linearized(color.blueComponent)
     }
 
     @MainActor
