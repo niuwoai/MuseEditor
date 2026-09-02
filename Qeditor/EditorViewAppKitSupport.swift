@@ -1724,11 +1724,25 @@ final class LineNumberRulerView: NSRulerView {
 
         let relativePoint = convert(NSPoint.zero, from: textView)
         let textPoint = NSPoint(
-            x: textView.textContainerOrigin.x,
+            // Only Y is relevant for a gutter hit. Keeping X on the leading
+            // edge avoids selecting the second glyph with larger editor fonts.
+            x: 0,
             y: y - relativePoint.y - textView.textContainerOrigin.y
         )
         let glyphIndex = layoutManager.glyphIndex(for: textPoint, in: textContainer)
-        let characterIndex = layoutManager.characterIndexForGlyph(at: glyphIndex)
+        var lineGlyphRange = NSRange(location: 0, length: 0)
+        _ = layoutManager.lineFragmentRect(
+            forGlyphAt: glyphIndex,
+            effectiveRange: &lineGlyphRange,
+            withoutAdditionalLayout: true
+        )
+        guard lineGlyphRange.length > 0 else { return nil }
+        // `glyphIndex(for:in:)` chooses the glyph nearest the supplied X. The
+        // previous implementation then required that exact glyph to be the
+        // logical line start. At normal production font sizes the leading inset
+        // lands on glyph 2, so a click directly on the visible triangle was
+        // discarded. Resolve the fragment first and use its first character.
+        let characterIndex = layoutManager.characterIndexForGlyph(at: lineGlyphRange.location)
         guard Self.startsLogicalLine(characterIndex: characterIndex, in: textView.string as NSString) else {
             return nil
         }
