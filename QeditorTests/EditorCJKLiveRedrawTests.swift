@@ -290,6 +290,116 @@ extension QeditorCoreTests {
         #expect(spy.editCount == 1)
     }
 
+    @Test("pending HTML highlighting preserves a live Wubi composition")
+    @MainActor
+    func testPendingHTMLHighlightPreservesWubiComposition() async throws {
+        let source = "<title>r</title>"
+        let spy = EditorIMEBindingSpy(text: source)
+        let editor = EditorView(
+            text: Binding(get: { spy.text }, set: { spy.text = $0 }),
+            language: .html,
+            detectedLanguage: .html,
+            settings: .default,
+            activeTabID: nil,
+            onEdit: { spy.editCount += 1 }
+        )
+        let coordinator = editor.makeCoordinator()
+        let (textView, _) = Self.makeLiveEditorTextSystem(
+            text: source, font: EditorSettings.default.editorFont()
+        )
+        textView.delegate = coordinator
+        // Start the real asynchronous highlight, then mark the same source
+        // before its main-queue completion. Source equality does not imply
+        // that the text is committed and safe to replace.
+        coordinator.applyText(source, to: textView)
+        textView.setMarkedText(
+            NSAttributedString(string: "r", attributes: [.underlineStyle: NSUnderlineStyle.single.rawValue]),
+            selectedRange: NSRange(location: 1, length: 0),
+            replacementRange: NSRange(location: 7, length: 1)
+        )
+        try #require(textView.hasMarkedText())
+        try await Task.sleep(for: .milliseconds(650))
+        #expect(textView.hasMarkedText())
+        #expect(textView.markedRange() == NSRange(location: 7, length: 1))
+        #expect(textView.string == source)
+
+        textView.insertText("的", replacementRange: NSRange(location: NSNotFound, length: 0))
+        #expect(!textView.hasMarkedText())
+        #expect(textView.string == "<title>的</title>")
+        #expect(spy.text == "<title>的</title>")
+    }
+
+    @Test("native Wubi callbacks keep raw input out of the document binding")
+    @MainActor
+    func testNativeWubiCompositionPreservesDocumentBinding() async throws {
+        let source = "<title></title>"
+        let spy = EditorIMEBindingSpy(text: source)
+        let editor = EditorView(
+            text: Binding(get: { spy.text }, set: { spy.text = $0 }),
+            language: .html,
+            detectedLanguage: .html,
+            settings: .default,
+            activeTabID: nil,
+            onEdit: { spy.editCount += 1 }
+        )
+        let coordinator = editor.makeCoordinator()
+        let (textView, _) = Self.makeLiveEditorTextSystem(
+            text: source, font: EditorSettings.default.editorFont()
+        )
+        textView.delegate = coordinator
+        textView.setSelectedRange(NSRange(location: 7, length: 0))
+        textView.setMarkedText(
+            NSAttributedString(string: "r", attributes: [.underlineStyle: NSUnderlineStyle.single.rawValue]),
+            selectedRange: NSRange(location: 1, length: 0),
+            replacementRange: NSRange(location: NSNotFound, length: 0)
+        )
+        try await Task.sleep(for: .milliseconds(650))
+        #expect(textView.hasMarkedText())
+        #expect(spy.text == source)
+        #expect(spy.editCount == 0)
+        textView.insertText("的", replacementRange: NSRange(location: NSNotFound, length: 0))
+        #expect(textView.string == "<title>的</title>")
+        #expect(spy.text == "<title>的</title>")
+    }
+
+    @Test("Wubi composition survives delayed work from the preceding committed keystroke")
+    @MainActor
+    func testWubiCompositionAfterCommittedKeystroke() async throws {
+        let spy = EditorIMEBindingSpy(text: "<title")
+        let editor = EditorView(
+            text: Binding(get: { spy.text }, set: { spy.text = $0 }),
+            language: .html,
+            detectedLanguage: .html,
+            settings: .default,
+            activeTabID: nil,
+            onEdit: { spy.editCount += 1 }
+        )
+        let coordinator = editor.makeCoordinator()
+        let (textView, _) = Self.makeLiveEditorTextSystem(
+            text: spy.text, font: EditorSettings.default.editorFont()
+        )
+        textView.delegate = coordinator
+        textView.setSelectedRange(NSRange(location: 6, length: 0))
+        textView.insertText(">", replacementRange: NSRange(location: NSNotFound, length: 0))
+        #expect(spy.text == "<title>")
+        textView.setMarkedText(
+            NSAttributedString(string: "r", attributes: [.underlineStyle: NSUnderlineStyle.single.rawValue]),
+            selectedRange: NSRange(location: 1, length: 0),
+            replacementRange: NSRange(location: NSNotFound, length: 0)
+        )
+        try await Task.sleep(for: .milliseconds(650))
+        #expect(textView.hasMarkedText())
+        #expect(spy.text == "<title>")
+        textView.insertText("的", replacementRange: NSRange(location: NSNotFound, length: 0))
+        #expect(textView.string == "<title>的")
+        #expect(spy.text == "<title>的")
+        let deadline = Date().addingTimeInterval(10)
+        while spy.editCount == 0 && Date() < deadline {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(spy.editCount > 0)
+    }
+
     @Test("editor coalesces auxiliary work across a typing burst")
     @MainActor
     func testEditorCoalescesPostInputWork() async throws {
