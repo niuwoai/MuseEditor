@@ -647,6 +647,10 @@ struct EditorView: NSViewRepresentable {
                 pendingInputMarksDocumentDirty = false
                 return
             }
+            // setMarkedText does not necessarily emit textDidChange. A task
+            // queued by the preceding committed key can therefore outlive the
+            // start of composition. Keep its pending work until the commit.
+            guard !textView.hasMarkedText() else { return }
             let textChanged = pendingInputChangedText
             let marksDocumentDirty = pendingInputMarksDocumentDirty
             pendingInputTextView = nil
@@ -756,6 +760,7 @@ struct EditorView: NSViewRepresentable {
         }
 
         func applyText(_ newText: String, to textView: QeditorTextView) {
+            guard !textView.hasMarkedText() else { return }
             highlightGeneration += 1
             let generation = highlightGeneration
             textView.invalidateFoldableGuidesCache()
@@ -836,6 +841,7 @@ struct EditorView: NSViewRepresentable {
             language: Language,
             settings: EditorSettings
         ) {
+            guard !textView.hasMarkedText() else { return }
             guard let target = visibleHighlightRange(in: textView) else { return }
 
             // Only the not-yet-highlighted portion needs work; bail if covered.
@@ -862,6 +868,7 @@ struct EditorView: NSViewRepresentable {
                 DispatchQueue.main.async {
                     guard let self = self, let textView = textView else { return }
                     guard self.highlightGeneration == generation,
+                          !textView.hasMarkedText(),
                           let textStorage = textView.textStorage,
                           textView.string == source else { return }
                     SyntaxHighlighter.applySpans(spans, to: textStorage, clearing: target, theme: theme)
@@ -910,6 +917,10 @@ struct EditorView: NSViewRepresentable {
             with attributed: NSAttributedString,
             preserveViewport: Bool = true
         ) {
+            // Check at the mutation boundary too: async highlighting can
+            // finish after an IME starts composing without a change notice.
+            // Replacing even identical text clears the native marked range.
+            guard !textView.hasMarkedText() else { return }
             let selected = preserveViewport ? textView.selectedRanges : nil
             let topAnchor = preserveViewport ? topVisibleAnchor(in: textView) : nil
 
@@ -1587,6 +1598,7 @@ struct EditorView: NSViewRepresentable {
                 ) { [weak self, weak textView] highlighted in
                     guard let self = self, let textView = textView else { return }
                     guard self.highlightGeneration == generation else { return }
+                    guard textView.string == latestText else { return }
                     self.replaceTextStorage(in: textView, with: highlighted)
                 }
             }
