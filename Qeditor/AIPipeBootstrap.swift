@@ -16,6 +16,7 @@ final class QeditorAppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard !Self.isRunningUnderXCTest else { return }
         Self.refreshExistingCommandLineToolIfNeeded()
+        QeWaitCoordinator.shared.start()
         AIPipeBootstrap.initialize()
     }
 
@@ -34,6 +35,8 @@ final class QeditorAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        // 放行所有 `qe -w` 等待方：Qeditor 退出等同于文档全部关闭。
+        QeWaitCoordinator.shared.releaseAllForTermination()
         AIPipe.flush()
     }
 
