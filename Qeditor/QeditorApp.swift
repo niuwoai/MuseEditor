@@ -342,6 +342,7 @@ private struct WindowRootView: View {
                 // 设为 current，后面 NSWindow becomeKey 通知再做精确
                 // 切换。
                 EditorAppStateRegistry.shared.register(appState)
+                QeWaitCoordinator.shared.track(appState)
                 if !didHandleInitialExternalURL, let initialExternalURL {
                     didHandleInitialExternalURL = true
                     handleExternalURL(initialExternalURL)
@@ -355,6 +356,7 @@ private struct WindowRootView: View {
             }
             .onDisappear {
                 EditorAppStateRegistry.shared.unregister(appState)
+                QeWaitCoordinator.shared.untrack(appState)
                 windowFocus.detach()
             }
     }

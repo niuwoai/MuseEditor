@@ -1,0 +1,272 @@
+//
+//  QeWaitTests.swift
+//  QeditorTests
+//
+//  `qe -w` 的路径规范化、票据格式、放行判定与编辑器侧协调器。
+//
+
+import Testing
+import Foundation
+@testable import Qeditor
+
+@Suite(.serialized)
+struct QeWaitTests {
+    private static let me: pid_t = 1_000
+    private static let otherEditor: pid_t = 2_000
+    private static let client: pid_t = 3_000
+
+    private func makeTempDirectory(_ label: String) throws -> URL {
+        // 刻意经由 /tmp（→ /private/tmp 的符号链接）构造，覆盖最常见的不一致。
+        let url = URL(fileURLWithPath: "/tmp", isDirectory: true)
+            .appendingPathComponent("qeditor-qe-wait-\(label)-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }
+
+    private func alive(_ pids: Set<pid_t>) -> (pid_t) -> Bool {
+        { pids.contains($0) }
+    }
+
+    // MARK: - Path canonicalization
+
+    @Test("canonical path resolves /tmp and /var to /private")
+    func canonicalPathResolvesPrivateSymlinks() {
+        #expect(QeWaitPath.canonicalPath("/tmp") == "/private/tmp")
+        #expect(QeWaitPath.canonicalPath("/var") == "/private/var")
+        #expect(QeWaitPath.canonicalPath("/private/tmp") == "/private/tmp")
+    }
+
+    @Test("canonical path keeps missing trailing components")
+    func canonicalPathForMissingFile() {
+        let missing = "/tmp/qeditor-missing-\(UUID().uuidString)/sub/new.md"
+        let canonical = QeWaitPath.canonicalPath(missing)
+        #expect(canonical.hasPrefix("/private/tmp/qeditor-missing-"))
+        #expect(canonical.hasSuffix("/sub/new.md"))
+    }
+
+    @Test("canonical path resolves user symlinks, dot segments and case")
+    func canonicalPathResolvesSymlinksAndCase() throws {
+        let directory = try makeTempDirectory("canonical")
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        let realDirectory = directory.appendingPathComponent("Real", isDirectory: true)
+        try FileManager.default.createDirectory(at: realDirectory, withIntermediateDirectories: true)
+        let file = realDirectory.appendingPathComponent("Commit.md")
+        try Data("x".utf8).write(to: file)
+        let link = directory.appendingPathComponent("link")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: realDirectory)
+
+        let expected = QeWaitPath.canonicalPath(file.path)
+        #expect(expected.hasPrefix("/private/tmp/"))
+        #expect(QeWaitPath.canonicalPath(link.appendingPathComponent("Commit.md").path) == expected)
+        #expect(QeWaitPath.canonicalPath(directory.path + "/Real/../Real/./Commit.md") == expected)
+        // APFS 默认大小写不敏感：realpath(3) 会修正成磁盘上的写法。
+        #expect(QeWaitPath.canonicalPath(directory.path + "/real/commit.md") == expected)
+    }
+
+    // MARK: - Ticket format
+
+    @Test("ticket round-trips and tolerates '=' in paths")
+    func ticketRoundTrip() {
+        let ticket = QeWaitTicket(path: "/private/tmp/a=b.md", clientPID: 42, editorPID: 7, isOpened: true)
+        #expect(QeWaitTicket.parse(ticket.serialized()) == ticket)
+
+        let fromShell = QeWaitTicket.parse("path=/private/tmp/x.md\nclient=99\n")
+        #expect(fromShell == QeWaitTicket(path: "/private/tmp/x.md", clientPID: 99))
+        #expect(QeWaitTicket.parse("client=1\n") == nil)
+        #expect(QeWaitTicket.parse("") == nil)
+    }
+
+    // MARK: - Matcher
+
+    @Test("unclaimed ticket is acknowledged, then armed once the file is open")
+    func matcherAcknowledgesAndArms() {
+        let ticket = QeWaitTicket(path: "/private/tmp/x.md", clientPID: Self.client)
+        let liveness = alive([Self.client, Self.me])
+
+        let acknowledged = QeWaitMatcher.action(for: ticket, openPaths: [], currentPID: Self.me, isProcessAlive: liveness)
+        #expect(acknowledged == .update(QeWaitTicket(path: "/private/tmp/x.md", clientPID: Self.client, editorPID: Self.me)))
+
+        let armed = QeWaitMatcher.action(for: ticket, openPaths: ["/private/tmp/x.md"], currentPID: Self.me, isProcessAlive: liveness)
+        #expect(armed == .update(QeWaitTicket(path: "/private/tmp/x.md", clientPID: Self.client, editorPID: Self.me, isOpened: true)))
+    }
+
+    @Test("acknowledged but not yet opened ticket is kept, not released")
+    func matcherKeepsUnopenedTicket() {
+        let ticket = QeWaitTicket(path: "/private/tmp/x.md", clientPID: Self.client, editorPID: Self.me)
+        let action = QeWaitMatcher.action(for: ticket, openPaths: [], currentPID: Self.me, isProcessAlive: alive([Self.client, Self.me]))
+        #expect(action == .keep)
+    }
+
+    @Test("armed ticket is released when its document closes")
+    func matcherReleasesClosedDocument() {
+        let ticket = QeWaitTicket(path: "/private/tmp/x.md", clientPID: Self.client, editorPID: Self.me, isOpened: true)
+        let liveness = alive([Self.client, Self.me])
+
+        #expect(QeWaitMatcher.action(for: ticket, openPaths: ["/private/tmp/x.md"], currentPID: Self.me, isProcessAlive: liveness) == .keep)
+        #expect(QeWaitMatcher.action(for: ticket, openPaths: ["/private/tmp/other.md"], currentPID: Self.me, isProcessAlive: liveness) == .release)
+    }
+
+    @Test("ticket path written via /tmp matches the canonical open path")
+    func matcherCanonicalizesTicketPath() {
+        let ticket = QeWaitTicket(path: "/tmp/x.md", clientPID: Self.client, editorPID: Self.me)
+        let action = QeWaitMatcher.action(for: ticket, openPaths: ["/private/tmp/x.md"], currentPID: Self.me, isProcessAlive: alive([Self.client, Self.me]))
+        #expect(action == .update(QeWaitTicket(path: "/tmp/x.md", clientPID: Self.client, editorPID: Self.me, isOpened: true)))
+    }
+
+    @Test("dead client tickets are garbage-collected")
+    func matcherCollectsDeadClient() {
+        let ticket = QeWaitTicket(path: "/private/tmp/x.md", clientPID: Self.client, editorPID: Self.me, isOpened: true)
+        let action = QeWaitMatcher.action(for: ticket, openPaths: ["/private/tmp/x.md"], currentPID: Self.me, isProcessAlive: alive([Self.me]))
+        #expect(action == .release)
+    }
+
+    @Test("tickets owned by another live Qeditor are left alone; dead owners are taken over")
+    func matcherRespectsOtherEditors() {
+        let ticket = QeWaitTicket(path: "/private/tmp/x.md", clientPID: Self.client, editorPID: Self.otherEditor, isOpened: true)
+
+        let otherAlive = QeWaitMatcher.action(for: ticket, openPaths: [], currentPID: Self.me, isProcessAlive: alive([Self.client, Self.me, Self.otherEditor]))
+        #expect(otherAlive == .keep)
+
+        let otherDead = QeWaitMatcher.action(for: ticket, openPaths: ["/private/tmp/x.md"], currentPID: Self.me, isProcessAlive: alive([Self.client, Self.me]))
+        #expect(otherDead == .update(QeWaitTicket(path: "/private/tmp/x.md", clientPID: Self.client, editorPID: Self.me, isOpened: true)))
+
+        // 接管时文件没开着：回到未上膛状态，不能直接放行。
+        let otherDeadClosed = QeWaitMatcher.action(for: ticket, openPaths: [], currentPID: Self.me, isProcessAlive: alive([Self.client, Self.me]))
+        #expect(otherDeadClosed == .update(QeWaitTicket(path: "/private/tmp/x.md", clientPID: Self.client, editorPID: Self.me)))
+    }
+
+    @Test("termination releases own and unclaimed tickets only")
+    func terminationRelease() {
+        let liveness = alive([Self.client, Self.me, Self.otherEditor])
+        let unclaimed = QeWaitTicket(path: "/a", clientPID: Self.client)
+        let mine = QeWaitTicket(path: "/a", clientPID: Self.client, editorPID: Self.me, isOpened: true)
+        let other = QeWaitTicket(path: "/a", clientPID: Self.client, editorPID: Self.otherEditor)
+        let deadOther = QeWaitTicket(path: "/a", clientPID: Self.client, editorPID: 9_999)
+
+        #expect(QeWaitMatcher.shouldReleaseOnTermination(unclaimed, currentPID: Self.me, isProcessAlive: liveness))
+        #expect(QeWaitMatcher.shouldReleaseOnTermination(mine, currentPID: Self.me, isProcessAlive: liveness))
+        #expect(!QeWaitMatcher.shouldReleaseOnTermination(other, currentPID: Self.me, isProcessAlive: liveness))
+        #expect(QeWaitMatcher.shouldReleaseOnTermination(deadOther, currentPID: Self.me, isProcessAlive: liveness))
+    }
+
+    @Test("open paths include tab files and the window root directory")
+    func openPathsIncludeRoot() {
+        let paths = QeWaitMatcher.openPaths(
+            tabURLs: [URL(fileURLWithPath: "/tmp/a.md")],
+            rootDirectory: URL(fileURLWithPath: "/tmp", isDirectory: true)
+        )
+        #expect(paths == ["/private/tmp/a.md", "/private/tmp"])
+    }
+
+    @Test("process liveness probe")
+    func processLiveness() {
+        #expect(QeWaitMatcher.isProcessAlive(getpid()))
+        #expect(!QeWaitMatcher.isProcessAlive(0))
+        #expect(!QeWaitMatcher.isProcessAlive(-1))
+    }
+
+    // MARK: - Coordinator against real ticket files
+
+    @MainActor
+    private func writeTicket(_ ticket: QeWaitTicket, in directory: URL) throws -> URL {
+        let url = directory.appendingPathComponent("\(UUID().uuidString).\(QeWaitTicket.fileExtension)")
+        try Data(ticket.serialized().utf8).write(to: url)
+        return url
+    }
+
+    private func readTicket(_ url: URL) -> QeWaitTicket? {
+        (try? String(contentsOf: url, encoding: .utf8)).flatMap(QeWaitTicket.parse)
+    }
+
+    @Test("coordinator arms on open and releases every waiter when the tab closes")
+    @MainActor
+    func coordinatorLifecycle() throws {
+        let workspace = try makeTempDirectory("workspace")
+        let ticketDirectory = try makeTempDirectory("tickets")
+        defer {
+            try? FileManager.default.removeItem(at: workspace)
+            try? FileManager.default.removeItem(at: ticketDirectory)
+        }
+        let file = workspace.appendingPathComponent("COMMIT_EDITMSG")
+        let other = workspace.appendingPathComponent("other.md")
+        try Data("msg".utf8).write(to: file)
+        try Data("other".utf8).write(to: other)
+
+        let pid = getpid()
+        let coordinator = QeWaitCoordinator(directory: ticketDirectory, currentPID: pid)
+        coordinator.start()
+
+        // 两个 qe 等同一个文件（一个经 /tmp 写、一个经 /private/tmp 写），另一个等别的文件。
+        let first = try writeTicket(QeWaitTicket(path: file.path, clientPID: pid), in: ticketDirectory)
+        let second = try writeTicket(QeWaitTicket(path: QeWaitPath.canonicalPath(file.path), clientPID: pid), in: ticketDirectory)
+        let unrelated = try writeTicket(QeWaitTicket(path: other.path, clientPID: pid), in: ticketDirectory)
+        coordinator.reconcile()
+        #expect(readTicket(first)?.editorPID == pid)
+        #expect(readTicket(first)?.isOpened == false)
+
+        let state = AppState()
+        coordinator.track(state)
+        state.openExternalURL(file)
+        state.openExternalURL(other)
+        #expect(readTicket(first)?.isOpened == true)
+        #expect(readTicket(second)?.isOpened == true)
+        #expect(readTicket(unrelated)?.isOpened == true)
+
+        let fileTab = try #require(state.tabs.first { QeWaitPath.canonicalPath($0.url.path) == QeWaitPath.canonicalPath(file.path) })
+        state.closeTab(id: fileTab.id)
+        #expect(!FileManager.default.fileExists(atPath: first.path))
+        #expect(!FileManager.default.fileExists(atPath: second.path))
+        #expect(FileManager.default.fileExists(atPath: unrelated.path))
+
+        // 关窗（untrack）等同于关闭它里面的全部文档。
+        coordinator.untrack(state)
+        #expect(!FileManager.default.fileExists(atPath: unrelated.path))
+    }
+
+    @Test("coordinator releases pending waiters on termination")
+    @MainActor
+    func coordinatorTermination() throws {
+        let ticketDirectory = try makeTempDirectory("terminate")
+        defer { try? FileManager.default.removeItem(at: ticketDirectory) }
+
+        let pid = getpid()
+        let coordinator = QeWaitCoordinator(directory: ticketDirectory, currentPID: pid)
+        coordinator.start()
+        let pending = try writeTicket(QeWaitTicket(path: "/private/tmp/never-opened.md", clientPID: pid), in: ticketDirectory)
+        coordinator.reconcile()
+        #expect(FileManager.default.fileExists(atPath: pending.path))
+
+        coordinator.releaseAllForTermination()
+        #expect(!FileManager.default.fileExists(atPath: pending.path))
+    }
+
+    // MARK: - Shell script
+
+    @Test("qe script parses -w/--wait and is valid zsh")
+    func scriptSupportsWait() throws {
+        let waitDirectory = URL(fileURLWithPath: "/tmp/Qeditor Wait's Dir", isDirectory: true)
+        let script = CommandLineToolInstaller.scriptContent(
+            appBundleURL: URL(fileURLWithPath: "/Applications/Qeditor.app"),
+            waitDirectory: waitDirectory
+        )
+        #expect(script.contains("-w|--wait) wait_mode=1"))
+        #expect(script.contains("*_wait"))
+        #expect(script.contains("wait_dir='/tmp/Qeditor Wait'\\''s Dir'"))
+        #expect(script.contains("resolved=\"${target:A}\""))
+        #expect(script.contains("$'\\n'"))
+        #expect(script.contains(".\(QeWaitTicket.fileExtension)\""))
+
+        let scriptURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("qe-syntax-\(UUID().uuidString)")
+        try script.write(to: scriptURL, atomically: true, encoding: .utf8)
+        defer { try? FileManager.default.removeItem(at: scriptURL) }
+
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/zsh")
+        process.arguments = ["-n", scriptURL.path]
+        try process.run()
+        process.waitUntilExit()
+        #expect(process.terminationStatus == 0)
+    }
+}

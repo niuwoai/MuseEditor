@@ -92,24 +92,102 @@ enum CommandLineToolInstaller {
         return .installed
     }
 
-    nonisolated static func scriptContent(appBundleURL: URL = Bundle.main.bundleURL) -> String {
+    /// `qe -w` 等待时的轮询间隔、等待 Qeditor 确认收到的上限、以及文件迟迟
+    /// 没打开时提示用户的时机。协议细节见 `QeWaitCoordinator.swift`。
+    nonisolated static let waitPollInterval = "0.2"
+    nonisolated static let waitAcknowledgeTimeoutSeconds = 30
+    nonisolated static let waitOpenHintSeconds = 15
+
+    nonisolated static func scriptContent(
+        appBundleURL: URL = Bundle.main.bundleURL,
+        waitDirectory: URL = QeWaitCoordinator.defaultDirectory
+    ) -> String {
         let preferredAppPath = "/Applications/Qeditor.app"
         let fallbackAppPath = appBundleURL.path
 
-        return """
+        // 原始字符串：脚本里的 `$'\n'` 等反斜杠要原样落进 zsh。
+        return #"""
         #!/bin/zsh
         set -e
 
-        app_path=\(singleQuotedShellString(preferredAppPath))
+        app_path=\#(singleQuotedShellString(preferredAppPath))
         if [[ ! -d "$app_path" ]]; then
-          app_path=\(singleQuotedShellString(fallbackAppPath))
+          app_path=\#(singleQuotedShellString(fallbackAppPath))
         fi
 
-        if [[ $# -eq 0 ]]; then
+        # qe -w / qe --wait：打开后阻塞，直到 Qeditor 里对应的标签或窗口关闭。
+        # 命令名以 _wait 结尾（例如软链 qe_wait）时默认等待，便于写进 $EDITOR。
+        wait_mode=0
+        if [[ "${0:t}" == *_wait ]]; then
+          wait_mode=1
+        fi
+
+        targets=()
+        parse_options=1
+        for arg in "$@"; do
+          if (( parse_options )); then
+            case "$arg" in
+              -w|--wait) wait_mode=1; continue ;;
+              --) parse_options=0; continue ;;
+            esac
+          fi
+          targets+=("$arg")
+        done
+
+        if [[ ${#targets} -eq 0 ]]; then
+          if [[ $wait_mode -eq 1 ]]; then
+            print -u2 -- "usage: qe -w <file>..."
+            exit 2
+          fi
           exec /usr/bin/open -a "$app_path"
         fi
 
-        for target in "$@"; do
+        if [[ $wait_mode -eq 0 ]]; then
+          for target in "${targets[@]}"; do
+            if [[ "$target" == *"://"* ]]; then
+              /usr/bin/open -a "$app_path" "$target"
+              continue
+            fi
+
+            if [[ "$target" != /* ]]; then
+              target="$PWD/$target"
+            fi
+
+            # 用 macOS 原生的 document-open 事件传路径：AppDelegate 收得到，
+            # 且不依赖当前有没有已经打开的编辑器窗口。
+            /usr/bin/open -a "$app_path" "$target"
+          done
+          exit 0
+        fi
+
+        # ---- wait mode ------------------------------------------------------
+        # 每个文件一张票据：path=<realpath> + client=<本进程 PID>。Qeditor 收到后
+        # 写回 editor=<PID>，打开后写 opened=1，关闭后删除票据。
+        wait_dir=\#(singleQuotedShellString(waitDirectory.path))
+        poll_interval=\#(waitPollInterval)
+        acknowledge_timeout=\#(waitAcknowledgeTimeoutSeconds)
+        open_hint_after=\#(waitOpenHintSeconds)
+        tickets=()
+
+        cleanup() {
+          local ticket
+          for ticket in "${tickets[@]}"; do
+            /bin/rm -f -- "$ticket"
+          done
+        }
+        trap 'cleanup; exit 130' INT
+        trap 'cleanup; exit 143' TERM
+        trap 'cleanup; exit 129' HUP
+
+        fail() {
+          print -u2 -- "qe: $1"
+          cleanup
+          exit 1
+        }
+
+        /bin/mkdir -p -- "$wait_dir"
+        started_at=$SECONDS
+        for target in "${targets[@]}"; do
           if [[ "$target" == *"://"* ]]; then
             /usr/bin/open -a "$app_path" "$target"
             continue
@@ -118,12 +196,60 @@ enum CommandLineToolInstaller {
           if [[ "$target" != /* ]]; then
             target="$PWD/$target"
           fi
+          # :A = realpath(3)：/tmp → /private/tmp，$TMPDIR 的 /var → /private/var。
+          resolved="${target:A}"
+          if [[ "$resolved" == *$'\n'* ]]; then
+            fail "cannot wait for a path that contains a newline"
+          fi
 
-          # 用 macOS 原生的 document-open 事件传路径：AppDelegate 收得到，
-          # 且不依赖当前有没有已经打开的编辑器窗口。
-          /usr/bin/open -a "$app_path" "$target"
+          token="$(/usr/bin/uuidgen)"
+          ticket="$wait_dir/$token.qewait"
+          print -r -- "path=$resolved"$'\n'"client=$$" > "$wait_dir/.$token.tmp"
+          /bin/mv -f -- "$wait_dir/.$token.tmp" "$ticket"
+          tickets+=("$ticket")
+
+          if ! /usr/bin/open -a "$app_path" "$target"; then
+            fail "could not open $target in Qeditor"
+          fi
         done
-        """
+
+        hinted=0
+        while [[ ${#tickets} -gt 0 ]]; do
+          pending=()
+          for ticket in "${tickets[@]}"; do
+            # 票据被 Qeditor 删除 = 文档已关闭。
+            [[ -e "$ticket" ]] || continue
+            content=""
+            { content="$(<"$ticket")" } 2>/dev/null || continue
+
+            ticket_path="" editor="" opened=""
+            for line in "${(@f)content}"; do
+              case "$line" in
+                path=*) ticket_path="${line#path=}" ;;
+                editor=*) editor="${line#editor=}" ;;
+                opened=*) opened="${line#opened=}" ;;
+              esac
+            done
+
+            if [[ -z "$editor" ]]; then
+              if (( SECONDS - started_at > acknowledge_timeout )); then
+                fail "Qeditor did not respond; make sure it is up to date and running"
+              fi
+            elif ! kill -0 "$editor" 2>/dev/null; then
+              fail "Qeditor quit before $ticket_path was closed"
+            elif [[ "$opened" != 1 && $hinted -eq 0 ]] && (( SECONDS - started_at > open_hint_after )); then
+              print -u2 -- "qe: still waiting for Qeditor to open $ticket_path (Ctrl-C to cancel)"
+              hinted=1
+            fi
+            pending+=("$ticket")
+          done
+          tickets=("${pending[@]}")
+          if [[ ${#tickets} -gt 0 ]]; then
+            /bin/sleep "$poll_interval"
+          fi
+        done
+        exit 0
+        """#
     }
 
     nonisolated static func singleQuotedShellString(_ value: String) -> String {

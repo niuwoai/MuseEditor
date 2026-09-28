@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.4.0-rc1] - 2026-09-28
+
+### Added
+
+- `qe -w` / `qe --wait`：打开文件后阻塞，直到 Qeditor 里对应的标签或窗口关闭才以 0 退出，
+  可作为 git、crontab、WillDeep CLI 等工具的 `$EDITOR`（例如 `export EDITOR="qe -w"`）。
+  多个文件时等全部关闭；命令名以 `_wait` 结尾（如软链 `qe_wait`）时默认等待。
+  不会自动保存，关闭前是否保存由用户决定。
+- 等待机制为票据文件：qe 在 `~/Library/Application Support/Qeditor/qe-wait/` 写入
+  `<uuid>.qewait`（realpath 规范化后的路径 + qe 的 PID），Qeditor 监视该目录并在确认、
+  打开、关闭时更新或删除票据。同一文件可被多个 qe 同时等待；`/tmp`、`$TMPDIR` 等经
+  符号链接的路径两端都按 realpath(3) 比较。
+- Qeditor 正常退出时放行全部等待方；Qeditor 崩溃时 qe 发现编辑器进程消失以 1 退出，
+  30 秒内无人确认（未运行新版 Qeditor）也以 1 退出；Ctrl-C 清理票据后以 130 退出。
+- 已安装的 `qe` 会在新版 Qeditor 启动时自动刷新为支持 `-w` 的脚本；不带 `-w` 时行为不变。
+
 ## [2.3.0-rc18] - 2026-09-06
 
 ### Fixed

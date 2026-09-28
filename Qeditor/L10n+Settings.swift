@@ -404,7 +404,7 @@ extension L10n {
             static let removeButton = String(localized: "settings.tools.remove", defaultValue: "Remove")
             static let clearAllButton = String(localized: "settings.tools.clear-all", defaultValue: "Clear All")
             static let cliSection = String(localized: "settings.tools.cli-section", defaultValue: "Command Line Tool")
-            static let cliDescription = String(localized: "settings.tools.cli-description", defaultValue: "Installs `qe` into ~/.local/bin. Then `qe file.txt` opens the file here, and `qe .` opens the folder.")
+            static let cliDescription = String(localized: "settings.tools.cli-description", defaultValue: "Installs `qe` into ~/.local/bin. Then `qe file.txt` opens the file here, and `qe .` opens the folder. `qe -w file.txt` waits until you close it, so it works as $EDITOR for git.")
             static func installedAt(_ a1: String) -> String {
                 let template = String(localized: "settings.tools.cli-installed-at", defaultValue: "Installed at %@")
                 return String(format: template, a1)

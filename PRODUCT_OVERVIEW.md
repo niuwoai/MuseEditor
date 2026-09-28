@@ -1,6 +1,6 @@
 # Product Overview
 
-> 最后更新：2026-09-06 | 当前版本：v2.3.0-rc18
+> 最后更新：2026-09-28 | 当前版本：v2.4.0-rc1
 
 ## 项目简介
 
@@ -38,6 +38,10 @@ Qeditor 是一个原生、纯本地的 macOS 代码/文本编辑器，面向需�
 - Markdown 实时预览
 - 内置终端与终端捷径（录制、参数化、凭据走 Keychain）
 - 文件树、Git 状态标记与分支显示
+- 命令行 `qe`：`qe file` / `qe .` 打开文件或目录；`qe -w file`（`--wait`）阻塞到对应标签或
+  窗口关闭，可作为 git / crontab 的 `$EDITOR`。等待靠
+  `~/Library/Application Support/Qeditor/qe-wait/*.qewait` 票据文件协调（实现见
+  `QeWaitCoordinator.swift`），Qeditor 退出会放行全部等待方，崩溃时 qe 自行检测并退出
 - Finder 文档类型关联：除系统通用文本、源码与 JSON 类型外，明确注册 Markdown、YAML、
   TOML、环境/配置文件、扩展 JSON、GraphQL、Protocol Buffers、Terraform/HCL、Vue、
   Svelte、Astro、Diff/Patch 等文本格式；保持 `Alternate` 排位，不主动覆盖默认应用
