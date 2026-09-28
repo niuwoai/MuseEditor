@@ -53930,31 +53930,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installs `qe` into ~/.local/bin. Then `qe file.txt` opens the file here, and `qe .` opens the folder."
+            "value": "Installs `qe` into ~/.local/bin. Then `qe file.txt` opens the file here, and `qe .` opens the folder. `qe -w file.txt` waits until you close it, so it works as $EDITOR for git."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instala `qe` en ~/.local/bin. Después, `qe file.txt` abre el archivo aquí y `qe .` abre la carpeta."
+            "value": "Instala `qe` en ~/.local/bin. Después, `qe file.txt` abre el archivo aquí y `qe .` abre la carpeta. `qe -w file.txt` espera hasta que lo cierres, así sirve como $EDITOR para git."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installe `qe` dans ~/.local/bin. Ensuite `qe file.txt` ouvre le fichier ici et `qe .` ouvre le dossier."
+            "value": "Installe `qe` dans ~/.local/bin. Ensuite `qe file.txt` ouvre le fichier ici et `qe .` ouvre le dossier. `qe -w file.txt` attend que vous le fermiez : utilisable comme $EDITOR pour git."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "`qe` を ~/.local/bin にインストールします。以降は `qe file.txt` でファイルを、`qe .` でフォルダを開けます。"
+            "value": "`qe` を ~/.local/bin にインストールします。以降は `qe file.txt` でファイルを、`qe .` でフォルダを開けます。`qe -w file.txt` は閉じるまで待機するので、git の $EDITOR として使えます。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "把 qe 装到 ~/.local/bin。之后 qe file.txt 用 Qeditor 打开文件，qe . 打开当前目录。"
+            "value": "把 qe 装到 ~/.local/bin。之后 qe file.txt 用 Qeditor 打开文件，qe . 打开当前目录；qe -w file.txt 会等你关掉该文件才返回，可作为 git 的 $EDITOR。"
           }
         }
       }
