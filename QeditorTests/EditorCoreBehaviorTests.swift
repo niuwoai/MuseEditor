@@ -21,7 +21,7 @@ struct EditorCoreBehaviorTests {
             "com.willdeep.session.v1"
         ]
         for key in keys {
-            UserDefaults.standard.removeObject(forKey: key)
+            QeditorPreferences.defaults.removeObject(forKey: key)
         }
     }
 

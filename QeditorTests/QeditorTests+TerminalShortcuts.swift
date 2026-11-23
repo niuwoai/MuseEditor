@@ -28,7 +28,7 @@ extension QeditorCoreTests {
             EditorCredentialStore._setTestKeychainServiceOverride(nil)
             TerminalShortcutStore._setTestDirectoryOverride(nil)
             try? FileManager.default.removeItem(at: shortcutsDirectory)
-            UserDefaults.standard.removeObject(forKey: "com.willdeep.terminalShortcuts.v1")
+            QeditorPreferences.defaults.removeObject(forKey: "com.willdeep.terminalShortcuts.v1")
         }
         #expect(service.hasPrefix("terminal-shortcuts-"))
 
@@ -73,7 +73,7 @@ extension QeditorCoreTests {
             EditorCredentialStore._setTestKeychainServiceOverride(nil)
             TerminalShortcutStore._setTestDirectoryOverride(nil)
             try? FileManager.default.removeItem(at: shortcutsDirectory)
-            UserDefaults.standard.removeObject(forKey: "com.willdeep.terminalShortcuts.v1")
+            QeditorPreferences.defaults.removeObject(forKey: "com.willdeep.terminalShortcuts.v1")
         }
         #expect(service.hasPrefix("terminal-shortcuts-"))
 

@@ -99,7 +99,7 @@ enum EditorTerminalSettingsStore {
     private static let key = "com.willdeep.editorTerminalSettings.v1"
 
     static func load() -> EditorTerminalSettings {
-        guard let data = UserDefaults.standard.data(forKey: key),
+        guard let data = QeditorPreferences.defaults.data(forKey: key),
               let settings = try? JSONDecoder().decode(EditorTerminalSettings.self, from: data) else {
             return .default
         }
@@ -108,7 +108,7 @@ enum EditorTerminalSettingsStore {
 
     static func save(_ settings: EditorTerminalSettings) {
         guard let data = try? JSONEncoder().encode(settings.normalized()) else { return }
-        UserDefaults.standard.set(data, forKey: key)
+        QeditorPreferences.defaults.set(data, forKey: key)
     }
 }
 

@@ -91,12 +91,14 @@ enum ScopeGuideCalculator {
         "case", "class", "def", "defmodule", "defp", "do", "for", "function", "if", "unless", "while"
     ]
 
+    private nonisolated static let wordTokenRegex = try? NSRegularExpression(pattern: #"[A-Za-z_][A-Za-z0-9_?]*"#)
+    private nonisolated static let markupRegex = try? NSRegularExpression(pattern: #"</?([A-Za-z_][A-Za-z0-9_.:-]*)(?:\s+[^>]*)?>"#)
+    private nonisolated static let doKeywordRegex = try? NSRegularExpression(pattern: #"\bdo\b"#)
+
     private struct Line {
         let number: Int
-        let text: String
         let trimmed: String
         let indent: Int
-        let startOffset: Int
     }
 
     private struct StackItem {
@@ -108,17 +110,12 @@ enum ScopeGuideCalculator {
     }
 
     private nonisolated static func makeLines(_ source: String) -> [Line] {
-        var startOffset = 0
-        return source.components(separatedBy: "\n").enumerated().map { index, text in
-            let line = Line(
+        source.components(separatedBy: "\n").enumerated().map { index, text in
+            Line(
                 number: index + 1,
-                text: text,
                 trimmed: text.trimmingCharacters(in: .whitespaces),
-                indent: leadingColumnCount(in: text),
-                startOffset: startOffset
+                indent: leadingColumnCount(in: text)
             )
-            startOffset += (text as NSString).length + 1
-            return line
         }
     }
 
@@ -169,21 +166,22 @@ enum ScopeGuideCalculator {
         var stack: [StackItem] = []
         var guides: [ScopeGuide] = []
 
-        for line in makeLines(source) {
-            let sanitized = sanitizeLine(line.text, lineCommentPrefixes: lineCommentPrefixes)
+        for (index, text) in source.components(separatedBy: "\n").enumerated() {
+            let lineNumber = index + 1
+            let sanitized = sanitizeLine(text, lineCommentPrefixes: lineCommentPrefixes)
             let tokens = wordTokens(in: sanitized)
             guard tokens.isEmpty == false else { continue }
 
             for token in tokens {
                 let value = token.value.lowercased()
                 if closers.contains(value), let current = stack.popLast() {
-                    appendGuide(start: current.line, end: line.number, column: current.column, depth: current.depth, to: &guides)
+                    appendGuide(start: current.line, end: lineNumber, column: current.column, depth: current.depth, to: &guides)
                     continue
                 }
 
                 if openers.contains(value), shouldOpenExplicitBlock(token: value, in: sanitized) {
-                    let column = token.column >= 0 ? token.column : line.indent
-                    stack.append(StackItem(token: value, line: line.number, column: column, depth: stack.count, indent: line.indent))
+                    // Regex token columns are always nonnegative UTF-16 offsets.
+                    stack.append(StackItem(token: value, line: lineNumber, column: token.column, depth: stack.count, indent: 0))
                 }
             }
         }
@@ -198,37 +196,172 @@ enum ScopeGuideCalculator {
     }
 
     private nonisolated static func braceGuides(in source: String, language: Language) -> [ScopeGuide] {
-        let lines = makeLines(source)
         var stack: [StackItem] = []
         var guides: [ScopeGuide] = []
         var inBlockComment = false
-
-        for line in lines {
-            let text = removeStringsAndComments(from: line.text, language: language, inBlockComment: &inBlockComment)
-            for (column, character) in text.enumerated() {
-                if character == "{" {
-                    stack.append(StackItem(token: "{", line: line.number, column: column, depth: stack.count, indent: line.indent))
-                } else if character == "}", let current = stack.popLast() {
-                    appendGuide(start: current.line, end: line.number, column: current.column, depth: current.depth, to: &guides)
-                }
+        let bytes = Array(source.utf8)
+        var lineStart = 0
+        var lineNumber = 1
+        var index = 0
+        while index < bytes.count {
+            if bytes[index] == 10 {
+                consumeBraceLine(
+                    bytes: bytes,
+                    lineStart: lineStart,
+                    lineEnd: index,
+                    language: language,
+                    lineNumber: lineNumber,
+                    inBlockComment: &inBlockComment,
+                    stack: &stack,
+                    guides: &guides
+                )
+                lineNumber += 1
+                index += 1
+                lineStart = index
+            } else {
+                index += 1
             }
         }
-
+        if lineStart < bytes.count {
+            consumeBraceLine(
+                bytes: bytes,
+                lineStart: lineStart,
+                lineEnd: bytes.count,
+                language: language,
+                lineNumber: lineNumber,
+                inBlockComment: &inBlockComment,
+                stack: &stack,
+                guides: &guides
+            )
+        }
         return guides.sorted(by: sortGuides)
+    }
+
+    /// ASCII lines are scanned in place. A non-ASCII line keeps the Character
+    /// sanitizer so brace columns stay Swift Character indexes. Block-comment
+    /// state changes only after the chosen path finishes that line.
+    private nonisolated static func consumeBraceLine(
+        bytes: [UInt8],
+        lineStart: Int,
+        lineEnd: Int,
+        language: Language,
+        lineNumber: Int,
+        inBlockComment: inout Bool,
+        stack: inout [StackItem],
+        guides: inout [ScopeGuide]
+    ) {
+        var ascii = true
+        var index = lineStart
+        while index < lineEnd {
+            if bytes[index] >= 128 {
+                ascii = false
+                break
+            }
+            index += 1
+        }
+        if ascii {
+            consumeASCIIBraceLine(
+                bytes: bytes,
+                lineStart: lineStart,
+                lineEnd: lineEnd,
+                language: language,
+                lineNumber: lineNumber,
+                inBlockComment: &inBlockComment,
+                stack: &stack,
+                guides: &guides
+            )
+            return
+        }
+
+        let lineText = String(decoding: bytes[lineStart..<lineEnd], as: UTF8.self)
+        let text = removeStringsAndComments(from: lineText, language: language, inBlockComment: &inBlockComment)
+        for (column, character) in text.enumerated() {
+            if character == "{" {
+                stack.append(StackItem(token: "{", line: lineNumber, column: column, depth: stack.count, indent: 0))
+            } else if character == "}", let current = stack.popLast() {
+                appendGuide(start: current.line, end: lineNumber, column: current.column, depth: current.depth, to: &guides)
+            }
+        }
+    }
+
+    private nonisolated static func consumeASCIIBraceLine(
+        bytes: [UInt8],
+        lineStart: Int,
+        lineEnd: Int,
+        language: Language,
+        lineNumber: Int,
+        inBlockComment: inout Bool,
+        stack: inout [StackItem],
+        guides: inout [ScopeGuide]
+    ) {
+        let supportsLineComment = language != .css && language != .json
+        var quote: UInt8 = 0
+        var escaped = false
+        var index = lineStart
+        var column = 0
+        while index < lineEnd {
+            let byte = bytes[index]
+            if inBlockComment {
+                if byte == 42, index + 1 < lineEnd, bytes[index + 1] == 47 {
+                    inBlockComment = false
+                    index += 2
+                    column += 2
+                } else {
+                    index += 1
+                    column += 1
+                }
+                continue
+            }
+            if quote != 0 {
+                if escaped {
+                    escaped = false
+                } else if byte == 92 {
+                    escaped = true
+                } else if byte == quote {
+                    quote = 0
+                }
+                index += 1
+                column += 1
+                continue
+            }
+            if byte == 47, index + 1 < lineEnd, bytes[index + 1] == 42 {
+                inBlockComment = true
+                index += 2
+                column += 2
+                continue
+            }
+            if supportsLineComment, byte == 47, index + 1 < lineEnd, bytes[index + 1] == 47 {
+                break
+            }
+            if byte == 34 || byte == 39 || byte == 96 {
+                quote = byte
+                index += 1
+                column += 1
+                continue
+            }
+            if byte == 123 {
+                stack.append(StackItem(token: "{", line: lineNumber, column: column, depth: stack.count, indent: 0))
+            } else if byte == 125, let current = stack.popLast() {
+                appendGuide(start: current.line, end: lineNumber, column: current.column, depth: current.depth, to: &guides)
+            }
+            index += 1
+            column += 1
+        }
     }
 
     private nonisolated static func markupGuides(in source: String) -> [ScopeGuide] {
         let voidTags: Set<String> = ["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]
-        let pattern = #"</?([A-Za-z_][A-Za-z0-9_.:-]*)(?:\s+[^>]*)?>"#
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+        guard let regex = markupRegex else { return [] }
 
         var stack: [StackItem] = []
         var guides: [ScopeGuide] = []
         let nsSource = source as NSString
-        let lines = makeLines(source)
+        var startOffset = 0
 
-        for line in lines {
-            let range = NSRange(location: line.startOffset, length: (line.text as NSString).length)
+        for (index, text) in source.components(separatedBy: "\n").enumerated() {
+            let lineNumber = index + 1
+            let range = NSRange(location: startOffset, length: (text as NSString).length)
+            startOffset += range.length + 1
             for match in regex.matches(in: source, range: range) {
                 let full = nsSource.substring(with: match.range)
                 let tag = nsSource.substring(with: match.range(at: 1)).lowercased()
@@ -237,11 +370,11 @@ enum ScopeGuideCalculator {
                 if full.hasPrefix("</") {
                     if let index = stack.lastIndex(where: { $0.token == tag }) {
                         let current = stack.remove(at: index)
-                        appendGuide(start: current.line, end: line.number, column: current.column, depth: current.depth, to: &guides)
+                        appendGuide(start: current.line, end: lineNumber, column: current.column, depth: current.depth, to: &guides)
                     }
                 } else if full.hasSuffix("/>") == false {
                     let localColumn = max(0, match.range.location - range.location)
-                    stack.append(StackItem(token: tag, line: line.number, column: localColumn, depth: stack.count, indent: line.indent))
+                    stack.append(StackItem(token: tag, line: lineNumber, column: localColumn, depth: stack.count, indent: 0))
                 }
             }
         }
@@ -327,7 +460,8 @@ enum ScopeGuideCalculator {
 
     private nonisolated static func shouldOpenExplicitBlock(token: String, in line: String) -> Bool {
         if token == "do" {
-            return line.range(of: #"\bdo\b"#, options: .regularExpression) != nil
+            let range = NSRange(location: 0, length: (line as NSString).length)
+            return doKeywordRegex?.firstMatch(in: line, range: range) != nil
         }
         return true
     }
@@ -373,7 +507,7 @@ enum ScopeGuideCalculator {
 
     private nonisolated static func wordTokens(in text: String) -> [(value: String, column: Int)] {
         let nsText = text as NSString
-        guard let regex = try? NSRegularExpression(pattern: #"[A-Za-z_][A-Za-z0-9_?]*"#) else { return [] }
+        guard let regex = wordTokenRegex else { return [] }
         return regex.matches(in: text, range: NSRange(location: 0, length: nsText.length)).map { match in
             (nsText.substring(with: match.range), match.range.location)
         }

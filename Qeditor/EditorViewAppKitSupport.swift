@@ -222,6 +222,7 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate, NSLayoutManagerD
     /// asks for it on every redraw, so we memoize until the text, language, or
     /// language-server folding ranges change.
     private var cachedFoldableGuides: [ScopeGuide]?
+    private var cachedFoldableGuidesByStartLine: [Int: ScopeGuide] = [:]
     private var cachedFoldableGuidesLanguage: Language?
     private var cachedFoldableGuidesUsedAuthoritativeLSP = false
 
@@ -880,7 +881,7 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate, NSLayoutManagerD
     }
 
     func toggleFold(at line: Int) {
-        guard let guide = foldableGuides().first(where: { $0.startLine == line }) else { return }
+        guard let guide = foldableGuide(startingAt: line) else { return }
         if foldedGuides.contains(guide) {
             foldedGuides.remove(guide)
         } else {
@@ -925,16 +926,30 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate, NSLayoutManagerD
             : ScopeGuideCalculator.guides(in: string, language: scopeGuideLanguage)
         let guides = sourceGuides
             .filter { $0.endLine - $0.startLine >= 2 }
+        var guidesByStartLine: [Int: ScopeGuide] = [:]
+        guidesByStartLine.reserveCapacity(guides.count)
+        for guide in guides where guidesByStartLine[guide.startLine] == nil {
+            // Preserve the array's first match when LSP ranges share a header.
+            guidesByStartLine[guide.startLine] = guide
+        }
+        cachedFoldableGuidesByStartLine = guidesByStartLine
         cachedFoldableGuides = guides
         cachedFoldableGuidesLanguage = scopeGuideLanguage
         cachedFoldableGuidesUsedAuthoritativeLSP = languageServiceFoldingIsAuthoritative
         return guides
     }
 
-    /// Drops the memoized fold guides so the next request re-parses the document.
-    /// Called whenever the text content changes.
+    /// Shared by gutter drawing, hit testing, and fold toggling. Refresh through
+    /// the array cache so language changes also rebuild the start-line index.
+    func foldableGuide(startingAt line: Int) -> ScopeGuide? {
+        _ = foldableGuides()
+        return cachedFoldableGuidesByStartLine[line]
+    }
+
+    /// Drops both guide caches when text or language-server folding changes.
     func invalidateFoldableGuidesCache() {
         cachedFoldableGuides = nil
+        cachedFoldableGuidesByStartLine.removeAll(keepingCapacity: true)
         cachedFoldableGuidesUsedAuthoritativeLSP = false
         // Folded ranges are keyed by line offsets, which shift when text changes.
         invalidateFoldedRangesCache()
@@ -1483,7 +1498,7 @@ final class LineNumberRulerView: NSRulerView {
             return
         }
 
-        let foldableGuides = (textView as? QeditorTextView)?.foldableGuides() ?? []
+        let foldingTextView = textView as? QeditorTextView
         let glyphRange = layoutManager.glyphRange(forBoundingRect: visibleRect, in: textContainer)
         var glyphIndex = glyphRange.location
         let selectedLineGlyphRange = currentLineGlyphRange(
@@ -1517,7 +1532,7 @@ final class LineNumberRulerView: NSRulerView {
             }
             previousCharacterIndex = characterIndex
             let y = relativePoint.y + textView.textContainerOrigin.y + lineRect.minY
-            let foldGuide = startsLogicalLine ? foldableGuides.first(where: { $0.startLine == lineNumber }) : nil
+            let foldGuide = startsLogicalLine ? foldingTextView?.foldableGuide(startingAt: lineNumber) : nil
             let isCurrentFragment = selectedLineGlyphRange.map { NSEqualRanges($0, lineGlyphRange) } ?? false
 
             drawLineNumber(
@@ -1543,7 +1558,7 @@ final class LineNumberRulerView: NSRulerView {
         guard point.x <= 18,
               let textView = textView as? QeditorTextView,
               let line = lineNumber(atRulerY: point.y),
-              textView.foldableGuides().contains(where: { $0.startLine == line }) else {
+              textView.foldableGuide(startingAt: line) != nil else {
             super.mouseDown(with: event)
             return
         }
@@ -1628,6 +1643,10 @@ final class LineNumberRulerView: NSRulerView {
     private var cachedLineCountForLength: Int = -1
     private var cachedLineStartOffsets: [Int] = [0]
     private var cachedLineStartOffsetsForLength: Int = -1
+    /// Fixed UTF-16 window for `NSString.getCharacters`. One call per window
+    /// avoids both per-unit ObjC messages and a second full-document buffer.
+    private static let lineScanChunkSize = 16_384
+    private var lineScanBuffer = [unichar](repeating: 0, count: LineNumberRulerView.lineScanChunkSize)
 
     private func clearLineCaches() {
         cachedLineCount = 1
@@ -1638,12 +1657,10 @@ final class LineNumberRulerView: NSRulerView {
 
     private func lineCount() -> Int {
         guard let string = textView?.string, !string.isEmpty else { return 1 }
-        // Cache the result keyed by string length. `lineCount()` is read on
-        // every `requiredThickness` getter call and that getter ran twice per
-        // EditorView.updateNSView (re-fired on every window re-activation),
-        // contributing ~80/350 main-thread samples in profiling on a 348 KB
-        // file. Length is a cheap O(1) proxy that changes on any edit, so the
-        // cache stays correct without needing a separate invalidation token.
+        // Reuse the count between text-change notifications; the length key
+        // also catches programmatic replacements with a different UTF-16 length.
+        // Length alone cannot detect equal-length edits that move or remove LF:
+        // the didChangeNotification observer clears both line caches for those.
         let length = (string as NSString).length
         if length == cachedLineCountForLength {
             return cachedLineCount
@@ -1654,7 +1671,7 @@ final class LineNumberRulerView: NSRulerView {
         return count
     }
 
-    private func lineNumber(at location: Int) -> Int {
+    func lineNumber(at location: Int) -> Int {
         guard let string = textView?.string, !string.isEmpty else { return 1 }
         let nsString = string as NSString
         let boundedLocation = min(max(0, location), nsString.length)
@@ -1685,11 +1702,22 @@ final class LineNumberRulerView: NSRulerView {
             cachedLineStartOffsetsForLength = length
             return starts
         }
-        for index in 0..<length where nsString.character(at: index) == 10 {
-            let next = index + 1
-            if next < length {
-                starts.append(next)
+        // LF only (code unit 10). A trailing LF does not add a start, and CR
+        // or a surrogate half never splits a line by itself.
+        let chunkSize = lineScanBuffer.count
+        var location = 0
+        while location < length {
+            let count = min(chunkSize, length - location)
+            lineScanBuffer.withUnsafeMutableBufferPointer { pointer in
+                nsString.getCharacters(pointer.baseAddress!, range: NSRange(location: location, length: count))
             }
+            for index in 0..<count where lineScanBuffer[index] == 10 {
+                let next = location + index + 1
+                if next < length {
+                    starts.append(next)
+                }
+            }
+            location += count
         }
         cachedLineStartOffsets = starts
         cachedLineStartOffsetsForLength = length
