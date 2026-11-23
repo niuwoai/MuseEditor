@@ -165,19 +165,7 @@ struct EditorSettings: Codable, Equatable {
 enum EditorSettingsStore {
     static let key = "com.willdeep.editorSettings.v1"
     static let currentLineFocusDefaultsVersion = 2
-    static let storageDefaults: UserDefaults = {
-#if DEBUG
-        // Unit tests run inside the application process. Never let a test that
-        // exercises persistence mutate the signed app's real preferences.
-        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil,
-           let isolatedDefaults = UserDefaults(
-               suiteName: "im.some.qeditor.tests.\(ProcessInfo.processInfo.processIdentifier)"
-           ) {
-            return isolatedDefaults
-        }
-#endif
-        return .standard
-    }()
+    static let storageDefaults = QeditorPreferences.defaults
     static let didChangeNotification = Notification.Name("com.willdeep.editorSettingsDidChange")
 
     static func load(from defaults: UserDefaults = storageDefaults) -> EditorSettings {

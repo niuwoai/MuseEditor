@@ -20,6 +20,7 @@ final class AppState: ObservableObject {
     @Published var openedFileURL: URL?
     @Published var fileContent: String {
         didSet {
+            findMatchCache = nil
             updateActiveTab { tab in
                 if tab.content != fileContent {
                     tab.contentRevision += 1
@@ -388,31 +389,23 @@ final class AppState: ObservableObject {
         openedFileURL.map { Self.sameFileURL($0, url) } ?? false
     }
 
-    /// Memoization slot for `findMatchRanges`. Pre-rc38 the computed
-    /// property scanned the whole file on every SwiftUI body read, and
-    /// the find bar + editor + status bar all read it once per render,
-    /// burning O(file size) per render on large files. The find bar is
-    /// the bottleneck — a 1 MB file plus a multi-char query was visibly
-    /// laggy. Cache key is (content identity hash, query, fileContent
-    /// count); set to nil any time we know either input may have shifted
-    /// (we DON'T proactively invalidate — the key-based lookup handles
-    /// stale entries naturally on the next access).
+    /// Text assignments invalidate this slot, including assignments without an
+    /// active tab. Repeated UI reads need only compare the query, never hash or
+    /// scan the document to decide whether the cached UTF-16 ranges are current.
     private struct FindMatchCache {
-        let contentHash: Int
         let query: String
         let ranges: [NSRange]
     }
     private var findMatchCache: FindMatchCache?
 
     var findMatchRanges: [NSRange] {
-        let hash = fileContent.hashValue
+        guard !findQuery.isEmpty else { return [] }
         if let cached = findMatchCache,
-           cached.contentHash == hash,
            cached.query == findQuery {
             return cached.ranges
         }
         let ranges = Self.findRanges(in: fileContent, query: findQuery)
-        findMatchCache = FindMatchCache(contentHash: hash, query: findQuery, ranges: ranges)
+        findMatchCache = FindMatchCache(query: findQuery, ranges: ranges)
         return ranges
     }
 

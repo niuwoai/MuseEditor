@@ -1326,11 +1326,10 @@ enum SyntaxHighlighter {
             for match in matches {
                 // Only apply if no higher-priority rule already claimed this range.
                 let matchRange = match.range.location..<(match.range.location + match.range.length)
-                let matchIdxSet = IndexSet(integersIn: matchRange)
 
                 // Check if any part of this range is already claimed.
                 // If so, skip (higher-priority rule already won).
-                if match.range.length > 0 && !claimed.intersection(matchIdxSet).isEmpty {
+                if match.range.length > 0 && claimed.intersects(integersIn: matchRange) {
                     continue
                 }
 
@@ -1390,8 +1389,7 @@ enum SyntaxHighlighter {
 
             for match in matches {
                 let matchRange = match.range.location..<(match.range.location + match.range.length)
-                let matchIdxSet = IndexSet(integersIn: matchRange)
-                if match.range.length > 0 && !claimed.intersection(matchIdxSet).isEmpty {
+                if match.range.length > 0 && claimed.intersects(integersIn: matchRange) {
                     continue
                 }
                 spans.append(HighlightSpan(range: match.range, attributes: rule.attributes))

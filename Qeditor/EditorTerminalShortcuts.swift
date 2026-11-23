@@ -452,6 +452,9 @@ enum TerminalShortcutStore {
 
     static var directory: URL {
         if let directoryOverride { return directoryOverride }
+        if let testDirectory = QeditorPreferences.testDataDirectory {
+            return testDirectory.appendingPathComponent("terminal-shortcuts", isDirectory: true)
+        }
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
         return base.appendingPathComponent("Qeditor", isDirectory: true)
@@ -640,7 +643,7 @@ enum TerminalShortcutStore {
     }
 
     private static func loadFromUserDefaults() -> [TerminalShortcut] {
-        guard let data = UserDefaults.standard.data(forKey: key),
+        guard let data = QeditorPreferences.defaults.data(forKey: key),
               let shortcuts = try? decoder.decode([TerminalShortcut].self, from: data) else {
             return []
         }

@@ -55,11 +55,11 @@ enum RecentItemsStore {
     }
 
     private static func load(key: String) -> [URL] {
-        (UserDefaults.standard.stringArray(forKey: key) ?? []).map { URL(fileURLWithPath: $0) }
+        (QeditorPreferences.defaults.stringArray(forKey: key) ?? []).map { URL(fileURLWithPath: $0) }
     }
 
     private static func save(_ urls: [URL], key: String) {
-        UserDefaults.standard.set(urls.filter(Self.isEligible).map(\.path), forKey: key)
+        QeditorPreferences.defaults.set(urls.filter(Self.isEligible).map(\.path), forKey: key)
     }
 
     nonisolated static func isEligible(_ url: URL) -> Bool {
@@ -100,12 +100,12 @@ enum SessionStore {
     private static let key = "com.willdeep.session.v1"
 
     static func load() -> EditorSessionSnapshot? {
-        guard let data = UserDefaults.standard.data(forKey: key) else { return nil }
+        guard let data = QeditorPreferences.defaults.data(forKey: key) else { return nil }
         return try? JSONDecoder().decode(EditorSessionSnapshot.self, from: data)
     }
 
     static func save(_ snapshot: EditorSessionSnapshot) {
         guard let data = try? JSONEncoder().encode(snapshot) else { return }
-        UserDefaults.standard.set(data, forKey: key)
+        QeditorPreferences.defaults.set(data, forKey: key)
     }
 }

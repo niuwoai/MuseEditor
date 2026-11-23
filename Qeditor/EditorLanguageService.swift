@@ -662,6 +662,7 @@ nonisolated enum EditorSemanticTokenDecoder {
     ) -> [EditorSemanticTokenSpan] {
         guard tokens.data.count >= 5 else { return [] }
         let nsText = text as NSString
+        var lineOffsets = LineOffsets(text: nsText)
         var result: [EditorSemanticTokenSpan] = []
         var line = 0
         var character = 0
@@ -679,7 +680,7 @@ nonisolated enum EditorSemanticTokenDecoder {
             line += deltaLine
             character = deltaLine == 0 ? character + deltaStart : deltaStart
             guard tokenTypeIndex >= 0, tokenTypeIndex < legend.tokenTypes.count,
-                  let location = LSPPosition(line: line, character: character).utf16Offset(in: text) else {
+                  let location = lineOffsets.offset(line: line, character: character) else {
                 continue
             }
 
@@ -693,6 +694,50 @@ nonisolated enum EditorSemanticTokenDecoder {
         }
 
         return result
+    }
+
+    /// Lazily mirrors LSPPosition.utf16Offset without rescanning preceding lines.
+    private struct LineOffsets {
+        let text: NSString
+        private var bounds: [(start: Int, contentsEnd: Int)] = []
+        private var nextStart: Int? = 0
+        private var repeatsLastLine = false
+
+        init(text: NSString) {
+            self.text = text
+        }
+
+        mutating func offset(line: Int, character: Int) -> Int? {
+            guard line >= 0 else { return nil }
+            while bounds.count <= line, let location = nextStart {
+                var start = location
+                var end = 0
+                var contentsEnd = 0
+                text.getLineStart(
+                    &start,
+                    end: &end,
+                    contentsEnd: &contentsEnd,
+                    for: NSRange(location: location, length: 0)
+                )
+                bounds.append((start, contentsEnd))
+                // At EOF without a terminator, NSString returns this same
+                // final line again. The old mapper accepts every later line
+                // number as an alias of it; retain that without scanning again.
+                repeatsLastLine = end > start && end == text.length && contentsEnd == end
+                nextStart = end > start && !repeatsLastLine ? end : nil
+            }
+
+            let bound: (start: Int, contentsEnd: Int)
+            if line < bounds.count {
+                bound = bounds[line]
+            } else if repeatsLastLine, let last = bounds.last {
+                bound = last
+            } else {
+                return nil
+            }
+            let lineLimit = max(bound.start, bound.contentsEnd)
+            return min(max(bound.start, bound.start + max(0, character)), lineLimit)
+        }
     }
 
     private static func modifiers(from bitset: Int, legend: LSPSemanticTokensLegend) -> Set<String> {
