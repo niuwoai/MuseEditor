@@ -49,6 +49,19 @@ extension EditorSettingsView {
                     Label(L10n.AppUpdate.checkForUpdates, systemImage: "arrow.triangle.2.circlepath")
                 }
             }
+
+            Section(L10n.Settings.performanceReportsSection) {
+                Toggle(L10n.Settings.sharePerformanceReports, isOn: Binding(
+                    get: { sharesPerformanceReports },
+                    set: {
+                        PerformanceWatchdog.shared.setEnabled($0)
+                        sharesPerformanceReports = $0
+                    }
+                ))
+                Text(L10n.Settings.performanceReportsHelp)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
         .formStyle(.grouped)
     }

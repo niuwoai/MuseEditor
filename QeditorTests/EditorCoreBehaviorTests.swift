@@ -591,29 +591,31 @@ struct EditorCoreBehaviorTests {
 
     // MARK: - App Opening
 
-    @Test("command line installer script forwards paths to Qeditor")
+    @Test("command line installer script forwards paths to MuseEditor")
     func testCommandLineInstallerScript() {
-        let appURL = URL(fileURLWithPath: "/Applications/Qeditor.app")
+        let appURL = URL(fileURLWithPath: "/Applications/Qeditor.app") // Sparkle can retain the old bundle path.
         let script = CommandLineToolInstaller.scriptContent(appBundleURL: appURL)
 
         #expect(script.hasPrefix("#!/bin/zsh"))
         #expect(!script.contains("encode_path()"))
         #expect(!script.contains("willdeep://open?path=$encoded_path"))
-        #expect(script.contains("/usr/bin/open -a \"$app_path\" \"$target\""))
-        #expect(script.contains("app_path='/Applications/Qeditor.app'"))
+        #expect(script.contains(#"/usr/bin/open "${app_args[@]}" "$target""#))
+        #expect(script.contains("app_path='/Applications/MuseEditor.app'"))
+        #expect(script.contains("  app_path='/Applications/Qeditor.app'"))
+        #expect(script.contains("app_args=(-b 'im.some.qeditor')"))
     }
 
     @Test("command line installer uses a user-local path")
     func testCommandLineInstallerUsesUserLocalPath() {
         let path = CommandLineToolInstaller.installURL.standardizedFileURL.path
 
-        #expect(path.hasSuffix("/.local/bin/qe"))
-        #expect(CommandLineToolInstaller.toolName == "qe")
+        #expect(path.hasSuffix("/.local/bin/muse-editor"))
+        #expect(CommandLineToolInstaller.toolName == "muse-editor")
     }
 
     @Test("command line installer shell quoting handles apostrophes")
     func testCommandLineInstallerShellQuoting() {
-        let quoted = CommandLineToolInstaller.singleQuotedShellString("/tmp/Qeditor's App.app")
+        let quoted = CommandLineToolInstaller.singleQuotedShellString("/tmp/MuseEditor's App.app")
 
         #expect(quoted.hasPrefix("'"))
         #expect(quoted.hasSuffix("'"))

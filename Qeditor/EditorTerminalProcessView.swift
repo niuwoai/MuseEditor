@@ -1919,7 +1919,7 @@ final class EditorTerminalController: ObservableObject {
             throw TerminalOperationError.invalidArgument(
                 "The previously active SSH terminal \"\(closedRemoteRoute.title)\" "
                     + "(\(closedRemoteRoute.target)) was closed. Nothing was executed, and "
-                    + "Qeditor did not fall back to a local shell. Open or explicitly select "
+                    + "MuseEditor did not fall back to a local shell. Open or explicitly select "
                     + "the intended terminal tab, call terminal_snapshot to verify its host, "
                     + "then retry."
             )

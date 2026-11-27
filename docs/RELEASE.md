@@ -1,6 +1,6 @@
-# Qeditor 发布
+# MuseEditor 发布
 
-Qeditor 使用独立 Sparkle feed：
+MuseEditor 的应用产物为 `MuseEditor.app`，沿用原 Sparkle 更新通道：
 
 `https://some.im/api/v1/public/app-updates/appcast.xml?app_id=qeditor&platform=macos&channel=stable`
 
