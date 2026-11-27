@@ -13,7 +13,7 @@ extension L10n {
         )
         static let message = String(
             localized: "app-termination.active-task.message",
-            defaultValue: "Quitting now may interrupt active work and stop progress updates. Do you still want to quit Qeditor?"
+            defaultValue: "Quitting now may interrupt active work and stop progress updates. Do you still want to quit MuseEditor?"
         )
         static let keepWorking = String(
             localized: "app-termination.active-task.keep-working",

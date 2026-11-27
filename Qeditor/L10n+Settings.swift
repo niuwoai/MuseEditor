@@ -1,6 +1,6 @@
 //
 //  L10n+Settings.swift
-//  Qeditor
+//  MuseEditor
 //
 //  Split out of L10n.swift to keep files under the repository size limit.
 //  The Settings window carries roughly a third of the app's user-visible
@@ -13,6 +13,9 @@ extension L10n {
     enum Settings {
         static let windowTitle = String(localized: "settings.window.title", defaultValue: "Settings")
         static let tabUpdates = String(localized: "settings.tab.updates", defaultValue: "Updates")
+        static let performanceReportsSection = String(localized: "settings.performance-reports.section", defaultValue: "Performance Diagnostics")
+        static let sharePerformanceReports = String(localized: "settings.performance-reports.share", defaultValue: "Share Performance Reports")
+        static let performanceReportsHelp = String(localized: "settings.performance-reports.help", defaultValue: "When MuseEditor uses high CPU for several seconds, send CPU measurements and a redacted call stack to some.im with a random installation ID. Reports exclude documents and terminal activity. Turn off sharing to stop new reports.")
         static let tabTypography = String(localized: "settings.tab.typography", defaultValue: "Font")
         static let tabEditing = String(localized: "settings.tab.editing", defaultValue: "Editing")
         static let tabAppearance = String(localized: "settings.tab.appearance", defaultValue: "Format")
@@ -57,8 +60,8 @@ extension L10n {
         static let sectionAgentWallpaper = String(localized: "settings.section.agent-wallpaper", defaultValue: "Agent Global Wallpaper")
         static let builtInWallpapers = String(localized: "settings.workspace-wallpaper.built-in", defaultValue: "Built-in Wallpapers")
         static let backgroundChoices = String(localized: "settings.workspace-wallpaper.choices", defaultValue: "Background Choices")
-        static let workspaceWallpaperHelp = String(localized: "settings.workspace-wallpaper.help", defaultValue: "Choose the shared wallpaper and image layout here. Agent workspace effects are controlled separately below. Qeditor keeps a private managed copy of custom images.")
-        static let workspaceWallpaperInstallFailed = String(localized: "settings.workspace-wallpaper.install-failed", defaultValue: "Qeditor couldn't use that image. Choose a valid image smaller than 64 MB and 80 megapixels.")
+        static let workspaceWallpaperHelp = String(localized: "settings.workspace-wallpaper.help", defaultValue: "Choose the shared wallpaper and image layout here. Agent workspace effects are controlled separately below. MuseEditor keeps a private managed copy of custom images.")
+        static let workspaceWallpaperInstallFailed = String(localized: "settings.workspace-wallpaper.install-failed", defaultValue: "MuseEditor couldn't use that image. Choose a valid image smaller than 64 MB and 80 megapixels.")
         static let sectionEditor = String(localized: "settings.section.editor", defaultValue: "Editor")
         static let sectionSidebar = String(localized: "settings.section.sidebar", defaultValue: "Sidebar")
         static let sectionInspector = String(localized: "settings.section.inspector", defaultValue: "Inspector")
@@ -125,9 +128,9 @@ extension L10n {
         static let agentWallpaperHelp = String(localized: "settings.agent-wallpaper.help", defaultValue: "Uses the workspace wallpaper selected above throughout the Agent workspace. Adjust the interface surface opacity and optional frosted glass for readability.")
         static let savedStatus = String(localized: "settings.saved-status", defaultValue: "Saved.")
         static let allChangesSaved = String(localized: "settings.all-changes-saved", defaultValue: "All changes saved")
-        static let softwareUpdateHelp = String(localized: "settings.software-update.help", defaultValue: "Qeditor checks for signed updates automatically. You can also check now; Sparkle verifies the download before installing it.")
+        static let softwareUpdateHelp = String(localized: "settings.software-update.help", defaultValue: "MuseEditor checks for signed updates automatically. You can also check now; Sparkle verifies the download before installing it.")
         static let automaticUpdates = String(localized: "settings.software-update.automatic", defaultValue: "Download and install updates automatically")
-        static let automaticUpdatesHelp = String(localized: "settings.software-update.automatic-help", defaultValue: "Signed updates install in the background and apply the next time Qeditor launches. Turn this off to be asked every time.")
+        static let automaticUpdatesHelp = String(localized: "settings.software-update.automatic-help", defaultValue: "Signed updates install in the background and apply the next time MuseEditor launches. Turn this off to be asked every time.")
         static let automaticUpdatesUnavailable = String(localized: "settings.software-update.automatic-unavailable", defaultValue: "Automatic updates are unavailable for this build.")
         static func versionAndBuild(_ version: String, _ build: String) -> String {
             let template = String(localized: "settings.software-update.version-and-build", defaultValue: "%@ (Build %@)")
@@ -279,9 +282,9 @@ extension L10n {
             static let codeSent = String(localized: "settings.some-im.code-sent", defaultValue: "Verification code sent.")
             static let connected = String(localized: "settings.some-im.connected", defaultValue: "some.im connected.")
             static let browserLoginSection = String(localized: "settings.some-im.browser-login-section", defaultValue: "Browser Login")
-            static let browserLoginDescription = String(localized: "settings.some-im.browser-login-description", defaultValue: "Qeditor prepares a secure some.im sign-in request automatically. Open it in your browser, sign in, then return to Qeditor when some.im says you can continue.")
+            static let browserLoginDescription = String(localized: "settings.some-im.browser-login-description", defaultValue: "MuseEditor prepares a secure some.im sign-in request automatically. Open it in your browser, sign in, then return to MuseEditor when some.im says you can continue.")
             static let browserLoginPlaceholderTitle = String(localized: "settings.some-im.browser-login-placeholder-title", defaultValue: "Ready for browser sign-in")
-            static let browserLoginPlaceholderDescription = String(localized: "settings.some-im.browser-login-placeholder-description", defaultValue: "Open some.im in your browser to finish signing in. Qeditor will keep waiting here for the account connection.")
+            static let browserLoginPlaceholderDescription = String(localized: "settings.some-im.browser-login-placeholder-description", defaultValue: "Open some.im in your browser to finish signing in. MuseEditor will keep waiting here for the account connection.")
             static let browserLoginQRCodeAccessibilityLabel = String(localized: "settings.some-im.browser-login-qr.accessibility-label", defaultValue: "some.im browser login QR code")
             static let browserLoginQRCodeUnavailable = String(localized: "settings.some-im.browser-login-qr.unavailable", defaultValue: "QR code unavailable")
             static let browserLoginCodeLabel = String(localized: "settings.some-im.browser-login-code", defaultValue: "Random Code")
@@ -293,13 +296,13 @@ extension L10n {
             static let browserLoginWaiting = String(localized: "settings.some-im.browser-login-waiting", defaultValue: "Waiting for browser sign-in...")
             static let browserLoginConnected = String(localized: "settings.some-im.browser-login-connected", defaultValue: "some.im account connected.")
             static let browserLoginExpired = String(localized: "settings.some-im.browser-login-expired", defaultValue: "Browser sign-in expired. Open some.im again to restart.")
-            static let browserLoginMissingCredentials = String(localized: "settings.some-im.browser-login-missing-credentials", defaultValue: "Browser sign-in completed, but some.im did not return Qeditor credentials. Open some.im again and try signing in.")
-            static let browserLoginCredentialSaveFailed = String(localized: "settings.some-im.browser-login-credential-save-failed", defaultValue: "some.im returned credentials, but Qeditor could not save them locally. Check Keychain access and try signing in again.")
+            static let browserLoginMissingCredentials = String(localized: "settings.some-im.browser-login-missing-credentials", defaultValue: "Browser sign-in completed, but some.im did not return MuseEditor credentials. Open some.im again and try signing in.")
+            static let browserLoginCredentialSaveFailed = String(localized: "settings.some-im.browser-login-credential-save-failed", defaultValue: "some.im returned credentials, but MuseEditor could not save them locally. Check Keychain access and try signing in again.")
             static let browserLoginConnectedTitle = String(localized: "settings.some-im.browser-login-connected-title", defaultValue: "Browser sign-in complete")
             static func browserLoginConnectedDescription(_ a1: String) -> String {
-                String(localized: "settings.some-im.browser-login-connected-description", defaultValue: "Connected as \(a1). You can close the browser tab and continue in Qeditor.")
+                String(localized: "settings.some-im.browser-login-connected-description", defaultValue: "Connected as \(a1). You can close the browser tab and continue in MuseEditor.")
             }
-            static let browserLoginOpened = String(localized: "settings.some-im.browser-login-opened", defaultValue: "some.im opened in your browser. Finish signing in there, then return to Qeditor.")
+            static let browserLoginOpened = String(localized: "settings.some-im.browser-login-opened", defaultValue: "some.im opened in your browser. Finish signing in there, then return to MuseEditor.")
             static let browserLoginCopied = String(localized: "settings.some-im.browser-login-copied", defaultValue: "Browser login link copied.")
             static let browserLoginCodeCopied = String(localized: "settings.some-im.browser-login-code-copied", defaultValue: "Browser login code copied.")
             static let connectionSection = String(localized: "settings.some-im.connection-section", defaultValue: "some.im Integration")
@@ -309,7 +312,7 @@ extension L10n {
             static let apiKeyLabel = String(localized: "settings.some-im.api-key", defaultValue: "API Key")
             static let fetchModels = String(localized: "settings.some-im.fetch-models", defaultValue: "Fetch Models")
             static let fetchingModels = String(localized: "settings.some-im.fetching-models", defaultValue: "Fetching...")
-            static let description = String(localized: "settings.some-im.description", defaultValue: "Stores your some.im key in Keychain and lets Qeditor route image/video generation to the relay instead of guessing whether the active chat model supports generation.")
+            static let description = String(localized: "settings.some-im.description", defaultValue: "Stores your some.im key in Keychain and lets MuseEditor route image/video generation to the relay instead of guessing whether the active chat model supports generation.")
             static let imageSection = String(localized: "settings.some-im.image-section", defaultValue: "Image generation")
             static let videoSection = String(localized: "settings.some-im.video-section", defaultValue: "Video generation")
             static let imageModelLabel = String(localized: "settings.some-im.image-model", defaultValue: "Image Model")
@@ -404,7 +407,7 @@ extension L10n {
             static let removeButton = String(localized: "settings.tools.remove", defaultValue: "Remove")
             static let clearAllButton = String(localized: "settings.tools.clear-all", defaultValue: "Clear All")
             static let cliSection = String(localized: "settings.tools.cli-section", defaultValue: "Command Line Tool")
-            static let cliDescription = String(localized: "settings.tools.cli-description", defaultValue: "Installs `qe` into ~/.local/bin. Then `qe file.txt` opens the file here, and `qe .` opens the folder. `qe -w file.txt` waits until you close it, so it works as $EDITOR for git.")
+            static let cliDescription = String(localized: "settings.tools.cli-description", defaultValue: "Installs `muse-editor` into ~/.local/bin. Then `muse-editor file.txt` opens the file here, and `muse-editor .` opens the folder. `muse-editor -w file.txt` waits until you close it, so it works as $EDITOR for git.")
             static func installedAt(_ a1: String) -> String {
                 let template = String(localized: "settings.tools.cli-installed-at", defaultValue: "Installed at %@")
                 return String(format: template, a1)
@@ -413,13 +416,17 @@ extension L10n {
                 let template = String(localized: "settings.tools.cli-needs-update", defaultValue: "A command exists at %@ and can be updated.")
                 return String(format: template, a1)
             }
-            static let notInstalled = String(localized: "settings.tools.cli-not-installed", defaultValue: "Install the qe command for Terminal.")
+            static func occupiedAt(_ path: String) -> String {
+                let template = String(localized: "settings.tools.cli-occupied", defaultValue: "Another file already exists at %@. Move it to install the command.")
+                return String(format: template, path)
+            }
+            static let notInstalled = String(localized: "settings.tools.cli-not-installed", defaultValue: "Install the muse-editor command for Terminal.")
             static let installingButton = String(localized: "settings.tools.cli-installing", defaultValue: "Installing...")
             static let reinstallButton = String(localized: "settings.tools.cli-reinstall", defaultValue: "Reinstall")
             static let updateButton = String(localized: "settings.tools.cli-update", defaultValue: "Update")
             static let installButton = String(localized: "settings.tools.cli-install", defaultValue: "Install")
             static let installingMessage = String(localized: "settings.tools.cli-installing-message", defaultValue: "Installing without administrator privileges.")
-            static let installedMessage = String(localized: "settings.tools.cli-installed-message", defaultValue: "Installed. Try: qe file.txt — add ~/.local/bin to PATH if needed.")
+            static let installedMessage = String(localized: "settings.tools.cli-installed-message", defaultValue: "Installed. Try: muse-editor file.txt — add ~/.local/bin to PATH if needed.")
         }
 
         enum LocalAgents {
@@ -427,7 +434,7 @@ extension L10n {
             static let description = String(localized: "settings.local-agents.description", defaultValue: "Scans common install paths and PATH without launching the tools.")
             static let refreshButton = String(localized: "settings.local-agents.refresh", defaultValue: "Refresh")
             static let notFound = String(localized: "settings.local-agents.not-found", defaultValue: "Not found on this Mac")
-            static let integrationSection = String(localized: "settings.local-agents.integration-section", defaultValue: "Qeditor Integration")
+            static let integrationSection = String(localized: "settings.local-agents.integration-section", defaultValue: "MuseEditor Integration")
             static let integrationDescription = String(localized: "settings.local-agents.integration-description", defaultValue: "Discovery means the CLI exists locally. Direct delegation means the current Agent tool surface can invoke it after user approval.")
             static let discoveryOnly = String(localized: "settings.local-agents.discovery-only", defaultValue: "Discovered only — not yet exposed as a callable Agent tool.")
             static func summary(_ a1: String, _ a2: String) -> String {
@@ -480,7 +487,7 @@ extension L10n {
             static let transportModeRelayCaption = String(localized: "settings.mobile-gateway.transport-mode-relay-caption", defaultValue: "Default. Connects through the public relay, so your phone works from anywhere with no local gateway to run. Session content is routed through the relay server (transport-encrypted, not yet end-to-end).")
             static let transportModeLanGatewayCaption = String(localized: "settings.mobile-gateway.transport-mode-lan-caption", defaultValue: "Fallback. Runs a local gateway process for same-network pairing with per-device tokens — useful offline or on isolated networks.")
             static let rotateRelayButton = String(localized: "settings.mobile-gateway.rotate-relay", defaultValue: "Rotate relay room")
-            static let scanHintRelay = String(localized: "settings.mobile-gateway.scan-hint-relay", defaultValue: "Scan this QR code with the Qeditor Android app to pair over the internet relay. Works off your local network.")
+            static let scanHintRelay = String(localized: "settings.mobile-gateway.scan-hint-relay", defaultValue: "Scan this QR code with the MuseEditor Android app to pair over the internet relay. Works off your local network.")
             static let devicesRelayNote = String(localized: "settings.mobile-gateway.devices-relay-note", defaultValue: "Relay mode shares one room token instead of per-device tokens. To de-authorize a phone, rotate the relay room — every paired device must re-scan.")
             static let noPairingPayload = String(localized: "settings.mobile-gateway.no-pairing-payload", defaultValue: "Pairing is unavailable. Refresh pairing after enabling new device pairing.")
             static let startToPair = String(localized: "settings.mobile-gateway.start-to-pair", defaultValue: "Start the gateway to show a QR pairing code.")
@@ -491,7 +498,7 @@ extension L10n {
             static let listenDescription = String(localized: "settings.mobile-gateway.listen-description", defaultValue: "The gateway listens only after you enable it. Android connects over the local network; Agent execution, tools, patches, and file access still run through the Mac app.")
             static let advancedToggle = String(localized: "settings.mobile-gateway.advanced-toggle", defaultValue: "Show advanced info (IP / port / executable)")
             static let logSection = String(localized: "settings.mobile-gateway.log-section", defaultValue: "Gateway log")
-            static let scanHint = String(localized: "settings.mobile-gateway.scan-hint", defaultValue: "Scan this QR code with the Qeditor Android app to pair over your local network.")
+            static let scanHint = String(localized: "settings.mobile-gateway.scan-hint", defaultValue: "Scan this QR code with the MuseEditor Android app to pair over your local network.")
             static func resolvedExecutable(_ a1: String) -> String {
                 let template = String(localized: "settings.mobile-gateway.resolved-executable", defaultValue: "Using %@")
                 return String(format: template, a1)
@@ -541,7 +548,7 @@ extension L10n {
             static let daemonTokenPrompt = String(localized: "settings.remote-runtimes.daemon-token.prompt", defaultValue: "Paste daemon token")
             static let workspacePathLabel = String(localized: "settings.remote-runtimes.workspace-path", defaultValue: "Remote workspace path")
             static let workspacePathPrompt = String(localized: "settings.remote-runtimes.workspace-path.prompt", defaultValue: "/path/to/workspace")
-            static let sshDescription = String(localized: "settings.remote-runtimes.ssh-description", defaultValue: "Uses the system ssh client with BatchMode authentication. Configure hosts in your normal SSH config or provide an optional identity-file path; Qeditor stores only the path, never private key contents.")
+            static let sshDescription = String(localized: "settings.remote-runtimes.ssh-description", defaultValue: "Uses the system ssh client with BatchMode authentication. Configure hosts in your normal SSH config or provide an optional identity-file path; MuseEditor stores only the path, never private key contents.")
             static let terminalSection = String(localized: "settings.remote-runtimes.terminal-section", defaultValue: "Interactive Terminal")
             static let terminalAutoRunLabel = String(localized: "settings.remote-runtimes.terminal-auto-run", defaultValue: "Run terminal startup queue after connect")
             static let terminalStartupDirectoryLabel = String(localized: "settings.remote-runtimes.terminal-startup-directory", defaultValue: "Startup directory")
@@ -586,7 +593,7 @@ extension L10n {
                 return String(format: template, a1)
             }
             static let daemonSection = String(localized: "settings.remote-runtimes.daemon-section", defaultValue: "Daemon Runtime")
-            static let daemonDescription = String(localized: "settings.remote-runtimes.daemon-description", defaultValue: "Connects to qeditor-agent over HTTP/WebSocket. Keep the daemon bound to 127.0.0.1 and reach it through an SSH tunnel; Qeditor stores the token in Keychain.")
+            static let daemonDescription = String(localized: "settings.remote-runtimes.daemon-description", defaultValue: "Connects to qeditor-agent over HTTP/WebSocket. Keep the daemon bound to 127.0.0.1 and reach it through an SSH tunnel; MuseEditor stores the token in Keychain.")
         }
 
         enum Provider {
@@ -783,7 +790,7 @@ extension L10n {
         }
 
         enum Connectors {
-            static let description = String(localized: "settings.connectors.description", defaultValue: "Manage team collaboration platforms that Qeditor can use for notifications, commands, and document publishing.")
+            static let description = String(localized: "settings.connectors.description", defaultValue: "Manage team collaboration platforms that MuseEditor can use for notifications, commands, and document publishing.")
             static let replicateSummary = String(localized: "settings.connectors.replicate-summary", defaultValue: "Image upscale, erase, inpaint, and prediction tasks. Token stays in Keychain.")
             static let statusConfigured = String(localized: "settings.connectors.status-configured", defaultValue: "Configured")
             static let statusNotConfigured = String(localized: "settings.connectors.status-not-configured", defaultValue: "Not configured")
@@ -809,10 +816,10 @@ extension L10n {
             static let defaultChatLabel = String(localized: "settings.connectors.default-chat", defaultValue: "Default chat")
             static let defaultChatPrompt = String(localized: "settings.connectors.default-chat-prompt", defaultValue: "Group, robot, or conversation ID")
             static let writePolicyLabel = String(localized: "settings.connectors.write-policy", defaultValue: "Write policy")
-            static let cloudRelayToggle = String(localized: "settings.connectors.cloud-relay", defaultValue: "Use Qeditor Cloud Relay for incoming events")
+            static let cloudRelayToggle = String(localized: "settings.connectors.cloud-relay", defaultValue: "Use MuseEditor Cloud Relay for incoming events")
             static let cloudRelayDescription = String(localized: "settings.connectors.cloud-relay-description", defaultValue: "Incoming @mentions need a public callback. Cloud Relay can receive platform events and forward them to this Mac when it is online.")
             static let secretStorageNote = String(localized: "settings.connectors.secret-storage-note", defaultValue: "Secrets and OAuth tokens should live in macOS Keychain. This panel stores only non-sensitive routing metadata.")
-            static let authorizationURLHelp = String(localized: "settings.connectors.authorization-url-help", defaultValue: "Leave empty to only prepare the callback and Keychain reference. When filled, Qeditor appends standard OAuth query parameters unless placeholders are present.")
+            static let authorizationURLHelp = String(localized: "settings.connectors.authorization-url-help", defaultValue: "Leave empty to only prepare the callback and Keychain reference. When filled, MuseEditor appends standard OAuth query parameters unless placeholders are present.")
             static let prepareAuthorization = String(localized: "settings.connectors.prepare-authorization", defaultValue: "Prepare authorization")
             static let generateQRCode = String(localized: "settings.connectors.generate-qr-code", defaultValue: "Generate QR code")
             static let openAuthorization = String(localized: "settings.connectors.open-authorization", defaultValue: "Open authorization")
@@ -825,7 +832,7 @@ extension L10n {
             static let larkCLILogin = String(localized: "settings.connectors.lark-cli.login", defaultValue: "Login")
             static let larkCLIInstall = String(localized: "settings.connectors.lark-cli.install", defaultValue: "Install lark-cli")
             static let larkCLIVerify = String(localized: "settings.connectors.lark-cli.verify", defaultValue: "Verify status")
-            static let larkCLIHelp = String(localized: "settings.connectors.lark-cli.help", defaultValue: "Official lark-cli is the recommended local bridge for active Feishu operations. It stores credentials in the OS keychain and lets Qeditor call Feishu with structured commands instead of raw shell.")
+            static let larkCLIHelp = String(localized: "settings.connectors.lark-cli.help", defaultValue: "Official lark-cli is the recommended local bridge for active Feishu operations. It stores credentials in the OS keychain and lets MuseEditor call Feishu with structured commands instead of raw shell.")
             static let larkCLINotInstalled = String(localized: "settings.connectors.lark-cli.not-installed", defaultValue: "lark-cli not found")
             static let larkCLIInstalling = String(localized: "settings.connectors.lark-cli.installing", defaultValue: "Installing official lark-cli...")
             static let larkCLIInstallSucceeded = String(localized: "settings.connectors.lark-cli.install-succeeded", defaultValue: "Official lark-cli installed.")
@@ -842,13 +849,13 @@ extension L10n {
             static let dingtalkMCPInstallHint = String(localized: "settings.connectors.dingtalk-mcp.install-hint", defaultValue: "Uses stdio: npx -y dingtalk-mcp@latest. Fill DINGTALK_Client_ID and DINGTALK_Client_Secret from the DingTalk developer console; keep secrets out of git.")
             static let dingtalkMCPReason = String(localized: "settings.connectors.dingtalk-mcp.reason", defaultValue: "DingTalk's practical official integration path is MCP for active tool calls, plus Stream SDK or relay callbacks for incoming events.")
             static let dingtalkMCPDraftOpened = String(localized: "settings.connectors.dingtalk-mcp.draft-opened", defaultValue: "Opened DingTalk MCP setup draft.")
-            static let feishuDocsNote = String(localized: "settings.connectors.feishu-docs-note", defaultValue: "Feishu document writing is feasible through OpenAPI after OAuth scopes are granted. Qeditor should preview generated docs before publishing.")
-            static let feishuQRCodeHelp = String(localized: "settings.connectors.feishu-qr-help", defaultValue: "Scan this QR code with Feishu to configure Qeditor. Custom App ID setup is available under Advanced configuration.")
+            static let feishuDocsNote = String(localized: "settings.connectors.feishu-docs-note", defaultValue: "Feishu document writing is feasible through OpenAPI after OAuth scopes are granted. MuseEditor should preview generated docs before publishing.")
+            static let feishuQRCodeHelp = String(localized: "settings.connectors.feishu-qr-help", defaultValue: "Scan this QR code with Feishu to configure MuseEditor. Custom App ID setup is available under Advanced configuration.")
             static let feishuQRCodeReady = String(localized: "settings.connectors.feishu-qr-ready", defaultValue: "Ready to scan with Feishu")
             static let feishuQRCodeAccessibilityLabel = String(localized: "settings.connectors.feishu-qr-accessibility-label", defaultValue: "Feishu authorization QR code")
             static let feishuQRCodeUnavailable = String(localized: "settings.connectors.feishu-qr-unavailable", defaultValue: "Authorization QR code unavailable")
             static let feishuQRCodePlaceholderTitle = String(localized: "settings.connectors.feishu-qr-placeholder-title", defaultValue: "No authorization QR yet")
-            static let feishuQRCodePlaceholderDescription = String(localized: "settings.connectors.feishu-qr-placeholder-description", defaultValue: "Qeditor prepares a short-lived setup link when this panel opens.")
+            static let feishuQRCodePlaceholderDescription = String(localized: "settings.connectors.feishu-qr-placeholder-description", defaultValue: "MuseEditor prepares a short-lived setup link when this panel opens.")
 
             static let platformFeishu = String(localized: "settings.connectors.platform.feishu", defaultValue: "Feishu")
             static let platformDingTalk = String(localized: "settings.connectors.platform.dingtalk", defaultValue: "DingTalk")
@@ -869,7 +876,7 @@ extension L10n {
             static let authOfficialLarkCLIHelp = String(localized: "settings.connectors.auth.official-lark-cli-help", defaultValue: "Use Feishu/Lark's official CLI for local app setup, OAuth login, and active docs/messages/calendar operations.")
             static let authOfficialMCPHelp = String(localized: "settings.connectors.auth.official-mcp-help", defaultValue: "Use the platform's official MCP server as the active tool bridge. Credentials still need explicit user configuration.")
             static let authOAuthHelp = String(localized: "settings.connectors.auth.oauth-help", defaultValue: "User-authorized access for docs, drive, chat, and future write actions. Tokens belong in Keychain.")
-            static let authCloudRelayHelp = String(localized: "settings.connectors.auth.cloud-relay-help", defaultValue: "Public event callbacks land in Qeditor Cloud Relay, then forward to the Mac app.")
+            static let authCloudRelayHelp = String(localized: "settings.connectors.auth.cloud-relay-help", defaultValue: "Public event callbacks land in MuseEditor Cloud Relay, then forward to the Mac app.")
             static let authDesktopAutomationHelp = String(localized: "settings.connectors.auth.desktop-automation-help", defaultValue: "Local GUI automation for personal workflows. Useful as a fallback, fragile for teams.")
 
             static let stateNotConfigured = String(localized: "settings.connectors.state.not-configured", defaultValue: "Not configured")
@@ -944,7 +951,7 @@ extension L10n {
         enum Skill {
             static let autoExtractSection = String(localized: "settings.skill.auto-extract-section", defaultValue: "Automatic Skill Extraction")
             static let autoExtractTitle = String(localized: "settings.skill.auto-extract-title", defaultValue: "Auto-extract reusable skills from conversations")
-            static let autoExtractDescription = String(localized: "settings.skill.auto-extract-description", defaultValue: "When enabled, Qeditor can surface reusable workflows as skill candidates.")
+            static let autoExtractDescription = String(localized: "settings.skill.auto-extract-description", defaultValue: "When enabled, MuseEditor can surface reusable workflows as skill candidates.")
             static let minimumToolCallsLabel = String(localized: "settings.skill.minimum-tool-calls", defaultValue: "Minimum tool calls")
             static let minimumToolCallsHint = String(localized: "settings.skill.minimum-tool-calls-hint", defaultValue: "Conversations with fewer tool calls are skipped.")
             static let marketplaceSection = String(localized: "settings.skill.marketplace-section", defaultValue: "Skill Marketplace")
@@ -973,7 +980,7 @@ extension L10n {
                 return String(format: template, a1)
             }
             static func marketplaceMinimumVersion(_ a1: String) -> String {
-                let template = String(localized: "settings.skill.marketplace-minimum-version", defaultValue: "Requires Qeditor %@+")
+                let template = String(localized: "settings.skill.marketplace-minimum-version", defaultValue: "Requires MuseEditor %@+")
                 return String(format: template, a1)
             }
             static func marketplaceInstalledStatus(_ a1: String) -> String {
@@ -1199,7 +1206,7 @@ extension L10n {
             static let enableToggle = String(localized: "settings.global-rules.enable", defaultValue: "Enable global rules")
             static let filePathLabel = String(localized: "settings.global-rules.file-path", defaultValue: "File")
             static let reloadButton = String(localized: "settings.global-rules.reload", defaultValue: "Reload")
-            static let description = String(localized: "settings.global-rules.description", defaultValue: "Qeditor reads this Markdown file before every Agent turn. The default is ~/.qeditor/CLAUDE.md, but you can point it at any personal rules file.")
+            static let description = String(localized: "settings.global-rules.description", defaultValue: "MuseEditor reads this Markdown file before every Agent turn. The default is ~/.qeditor/CLAUDE.md, but you can point it at any personal rules file.")
             static let editorSection = String(localized: "settings.global-rules.editor-section", defaultValue: "Rules Content")
             static let precedenceNote = String(localized: "settings.global-rules.precedence-note", defaultValue: "Global rules apply across workspaces. Repository AGENTS.md or CLAUDE.md files are still included as project-specific instructions.")
             static let choosePanelTitle = String(localized: "settings.global-rules.choose-title", defaultValue: "Choose Global Rules File")
@@ -1230,12 +1237,12 @@ extension L10n {
             static let japanese = String(localized: "settings.language.japanese", defaultValue: "日本語")
             static let spanish = String(localized: "settings.language.spanish", defaultValue: "Español")
             static let french = String(localized: "settings.language.french", defaultValue: "Français")
-            static let restartNote = String(localized: "settings.language.restart-note", defaultValue: "Quit and reopen Qeditor to apply the language change.")
+            static let restartNote = String(localized: "settings.language.restart-note", defaultValue: "Quit and reopen MuseEditor to apply the language change.")
             static let changedBannerTitle = String(localized: "settings.language.changed-banner-title", defaultValue: "Language changed — restart required")
             static func changedBannerDetail(_ a1: String) -> String {
                 let template = String(
                     localized: "settings.language.changed-banner-detail",
-                    defaultValue: "The app language is now %@. Quit and reopen Qeditor to apply it."
+                    defaultValue: "The app language is now %@. Quit and reopen MuseEditor to apply it."
                 )
                 return String(format: template, a1)
             }
@@ -1245,7 +1252,7 @@ extension L10n {
             static func changedAlertMessage(_ a1: String) -> String {
                 let template = String(
                     localized: "settings.language.changed-alert-message",
-                    defaultValue: "The app language is now %@. Qeditor must restart before the new language takes effect."
+                    defaultValue: "The app language is now %@. MuseEditor must restart before the new language takes effect."
                 )
                 return String(format: template, a1)
             }

@@ -1,10 +1,10 @@
 # Product Overview
 
-> 最后更新：2026-11-24 | 当前版本：v2.4.0-rc4
+> 最后更新：2026-11-27 | 当前版本：v2.6.0-rc1
 
 ## 项目简介
 
-Qeditor 是一个原生、纯本地的 macOS 代码/文本编辑器，面向需要一个趁手、开箱即用、
+MuseEditor（原 Qeditor）是一个原生、纯本地的 macOS 代码/文本编辑器，面向需要一个趁手、开箱即用、
 不联网不打扰的本地编辑器的开发者与写作者。
 
 2.0 起，编辑器代码层整体移植自 Xedit（WillDeep）的编辑器部分，Agent 模式被完整移除。
@@ -38,10 +38,10 @@ Qeditor 是一个原生、纯本地的 macOS 代码/文本编辑器，面向需�
 - Markdown 实时预览
 - 内置终端与终端捷径（录制、参数化、凭据走 Keychain）
 - 文件树、Git 状态标记与分支显示
-- 命令行 `qe`：`qe file` / `qe .` 打开文件或目录；`qe -w file`（`--wait`）阻塞到对应标签或
-  窗口关闭，可作为 git / crontab 的 `$EDITOR`。等待靠
-  `~/Library/Application Support/Qeditor/qe-wait/*.qewait` 票据文件协调（实现见
-  `QeWaitCoordinator.swift`），Qeditor 退出会放行全部等待方，崩溃时 qe 自行检测并退出
+- 命令行 `muse-editor`：`muse-editor file` / `muse-editor .` 打开文件或目录。`muse-editor -w file`
+  （`--wait`）阻塞到对应标签或窗口关闭，可作为 git / crontab 的 `$EDITOR`。此前由应用安装的 `qe` 仍可使用。
+  等待通过既有的 `~/Library/Application Support/Qeditor/qe-wait/*.qewait` 票据文件协调（见
+  `QeWaitCoordinator.swift`）。应用正常退出时放行等待方，崩溃时命令行工具自行检测并退出。
 - Finder 文档类型关联：除系统通用文本、源码与 JSON 类型外，明确注册 Markdown、YAML、
   TOML、环境/配置文件、扩展 JSON、GraphQL、Protocol Buffers、Terraform/HCL、Vue、
   Svelte、Astro、Diff/Patch 等文本格式；保持 `Alternate` 排位，不主动覆盖默认应用
@@ -56,7 +56,7 @@ Qeditor 是一个原生、纯本地的 macOS 代码/文本编辑器，面向需�
   - LSP 内联提示由文本视图顶部的透明、鼠标穿透 overlay 绘制，因此拖选一段代码时
     选区底色不会再盖掉类型提示；提示文字使用当前编辑器主题的类型语义色
 - 独立 Sparkle 自动更新
-- 独立的轻量科幻风 Qeditor App Icon：暖白底上的黑色编辑括号包围橙红创作焦点，
+- 独立的轻量科幻风应用图标：暖白底上的黑色编辑括号包围橙红创作焦点，
   在 Dock 小尺寸下仍保持清晰轮廓
 
 ## 明确不做
@@ -66,7 +66,7 @@ Qeditor 是一个原生、纯本地的 macOS 代码/文本编辑器，面向需�
 - 登录、账号或订阅（some.im 账号体系已移除）
 - 云同步与旧设置迁移
 - 手机网关、浏览器自动化
-- 遥测和常驻后台服务
+- 通用使用行为遥测和常驻后台服务
 
 ## 技术栈
 
@@ -98,9 +98,10 @@ Qeditor 是一个原生、纯本地的 macOS 代码/文本编辑器，面向需�
 ## 数据与网络
 
 - Bundle ID：`im.some.qeditor`
-- 设置：Qeditor 自己的 UserDefaults/沙盒容器
+- 设置：沿用原 Qeditor 的 UserDefaults 和应用支持目录
 - 凭据：终端捷径密码存 Keychain（`EditorCredentialStore`）
 - 文件权限：仅用户主动选择的文件与文件夹
-- 网络：只用于访问 Qeditor 独立 Sparkle feed（`app_id=qeditor`）
+- Sparkle 更新继续使用原 `app_id=qeditor` 通道
+- 「设置 → 更新」可开启默认关闭的[性能报告](docs/PERFORMANCE_REPORTS.md)，接收端标识为 `museeditor`。
 - 发布：通过本机 new83d 统一发布引擎完成 Developer ID 签名、公证、DMG、OSS 上传与
   some.im Sparkle appcast 更新

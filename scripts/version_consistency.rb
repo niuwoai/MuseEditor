@@ -15,6 +15,7 @@ checks = {
   "PRODUCT_OVERVIEW" => overview.include?("v#{version}"),
   "Sparkle feed" => info.include?("app_id=qeditor&amp;platform=macos&amp;channel=stable"),
   "Bundle identity" => project.include?("PRODUCT_BUNDLE_IDENTIFIER = im.some.qeditor;"),
+  "Application product name" => project.scan(/^\s*PRODUCT_NAME = MuseEditor;$/).length == 2,
 }
 
 failures = checks.reject { |_name, passed| passed }.keys

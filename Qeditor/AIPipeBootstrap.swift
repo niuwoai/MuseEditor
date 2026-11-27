@@ -18,6 +18,15 @@ final class QeditorAppDelegate: NSObject, NSApplicationDelegate {
         Self.refreshExistingCommandLineToolIfNeeded()
         QeWaitCoordinator.shared.start()
         AIPipeBootstrap.initialize()
+        PerformanceWatchdog.shared.start(isActive: NSApp.isActive)
+    }
+
+    func applicationDidBecomeActive(_ notification: Notification) {
+        PerformanceWatchdog.shared.setActive(true)
+    }
+
+    func applicationDidResignActive(_ notification: Notification) {
+        PerformanceWatchdog.shared.setActive(false)
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
@@ -35,6 +44,7 @@ final class QeditorAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        PerformanceWatchdog.shared.stop()
         // 放行所有 `qe -w` 等待方：Qeditor 退出等同于文档全部关闭。
         QeWaitCoordinator.shared.releaseAllForTermination()
         AIPipe.flush()
@@ -57,14 +67,10 @@ final class QeditorAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private static func refreshExistingCommandLineToolIfNeeded() {
-        guard CommandLineToolInstaller.installState() == .needsUpdate else {
-            return
-        }
-
         do {
-            try CommandLineToolInstaller.install()
+            try CommandLineToolInstaller.refreshExistingInstallation()
         } catch {
-            NSLog("Qeditor command-line tool refresh failed: %@", error.localizedDescription)
+            NSLog("MuseEditor command-line tool refresh failed: %@", error.localizedDescription)
         }
     }
 }

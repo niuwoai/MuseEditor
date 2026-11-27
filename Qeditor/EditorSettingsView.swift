@@ -9,6 +9,7 @@ import SwiftUI
 import AppKit
 
 struct EditorSettingsView: View {
+    @State var sharesPerformanceReports = PerformanceWatchdog.shared.isEnabled
     @EnvironmentObject var appState: AppState
     @ObservedObject private var settingsNavigation = EditorSettingsNavigation.shared
     @State var cliInstallState: CommandLineToolInstallState = .notInstalled
@@ -253,6 +254,8 @@ struct EditorSettingsView: View {
             return L10n.Settings.Tools.installedAt(CommandLineToolInstaller.installURL.path)
         case .needsUpdate:
             return L10n.Settings.Tools.needsUpdateAt(CommandLineToolInstaller.installURL.path)
+        case .occupied:
+            return L10n.Settings.Tools.occupiedAt(CommandLineToolInstaller.installURL.path)
         case .notInstalled:
             return L10n.Settings.Tools.notInstalled
         }
@@ -268,10 +271,12 @@ struct EditorSettingsView: View {
             return L10n.Settings.Tools.reinstallButton
         case .needsUpdate:
             return L10n.Settings.Tools.updateButton
-        case .notInstalled:
+        case .notInstalled, .occupied:
             return L10n.Settings.Tools.installButton
         }
     }
+
+    var canInstallCLI: Bool { !isInstallingCLI && cliInstallState != .occupied }
 
     func refreshCLIState() {
         cliInstallState = CommandLineToolInstaller.installState()

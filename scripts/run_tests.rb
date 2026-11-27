@@ -34,7 +34,7 @@ summary = {
 File.write(File.join(report_dir, "test-report.json"), JSON.pretty_generate(summary) + "\n")
 File.write(
   File.join(report_dir, "test-report.md"),
-  "# Qeditor Test Report\n\n- Status: **#{summary[:status]}**\n- Exit code: `#{summary[:exit_code]}`\n- Duration: `#{summary[:duration_seconds]}s`\n"
+  "# MuseEditor Test Report\n\n- Status: **#{summary[:status]}**\n- Exit code: `#{summary[:exit_code]}`\n- Duration: `#{summary[:duration_seconds]}s`\n"
 )
 
 exit status.exitstatus

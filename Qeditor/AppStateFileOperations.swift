@@ -79,7 +79,7 @@ extension AppState {
     func openFile() {
         let panel = NSOpenPanel()
         panel.title = "Choose a File"
-        panel.message = "Select a text file to open in Qeditor."
+        panel.message = String(localized: "file.open-panel.message", defaultValue: "Select a text file to open in MuseEditor.")
         panel.prompt = "Open"
         panel.canChooseFiles = true
         panel.canChooseDirectories = false

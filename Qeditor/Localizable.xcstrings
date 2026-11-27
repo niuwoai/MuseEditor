@@ -1,6 +1,30 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "settings.performance-reports.section": {
+      "localizations": {
+        "es": { "stringUnit": { "state": "translated", "value": "Diagnóstico de rendimiento" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Diagnostic des performances" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "パフォーマンス診断" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "性能诊断" } }
+      }
+    },
+    "settings.performance-reports.share": {
+      "localizations": {
+        "es": { "stringUnit": { "state": "translated", "value": "Compartir informes de rendimiento" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Partager les rapports de performances" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "パフォーマンスレポートを共有" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "分享性能报告" } }
+      }
+    },
+    "settings.performance-reports.help": {
+      "localizations": {
+        "es": { "stringUnit": { "state": "translated", "value": "Si MuseEditor mantiene un uso elevado de CPU durante varios segundos, envía a some.im mediciones de CPU y una pila de llamadas depurada con un identificador de instalación aleatorio. Los informes excluyen documentos y actividad del terminal. Desactiva esta opción para detener el envío de nuevos informes." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Si MuseEditor utilise fortement le processeur pendant plusieurs secondes, il envoie à some.im des mesures de CPU et une pile d’appels expurgée, avec un identifiant d’installation aléatoire. Les rapports excluent les documents et l’activité du terminal. Désactivez le partage pour arrêter les nouveaux envois." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "MuseEditor の CPU 使用率が数秒間高い状態が続くと、CPU 測定値と個人情報を除去したコールスタックが、ランダムなインストール ID とともに some.im に送信されます。文書やターミナルの操作は含まれません。共有をオフにすると、新しいレポートの送信が停止します。" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "MuseEditor 的 CPU 占用持续偏高数秒时，会向 some.im 发送 CPU 测量值、脱敏调用栈和随机安装标识。报告不包含文档或终端活动。关闭分享后停止发送新报告。" } }
+      }
+    },
     "": {},
     " ": {},
     "%@ · %@": {
@@ -1405,31 +1429,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor"
+            "value": "MuseEditor"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor"
+            "value": "MuseEditor"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor"
+            "value": "MuseEditor"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor"
+            "value": "MuseEditor"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor"
+            "value": "MuseEditor"
           }
         }
       }
@@ -2280,31 +2304,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "About Qeditor"
+            "value": "About MuseEditor"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acerca de Qeditor"
+            "value": "Acerca de MuseEditor"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "À propos de Qeditor"
+            "value": "À propos de MuseEditor"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor について"
+            "value": "MuseEditor について"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "关于 Qeditor"
+            "value": "关于 MuseEditor"
           }
         }
       }
@@ -2596,31 +2620,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "About Qeditor"
+            "value": "About MuseEditor"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acerca de Qeditor"
+            "value": "Acerca de MuseEditor"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "À propos de Qeditor"
+            "value": "À propos de MuseEditor"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor について"
+            "value": "MuseEditor について"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "关于 Qeditor"
+            "value": "关于 MuseEditor"
           }
         }
       }
@@ -7086,31 +7110,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quitting now may interrupt active work and stop progress updates. Do you still want to quit Qeditor?"
+            "value": "Quitting now may interrupt active work and stop progress updates. Do you still want to quit MuseEditor?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Salir ahora puede interrumpir el trabajo activo y detener las actualizaciones de progreso. ¿Aún quieres salir de Qeditor?"
+            "value": "Salir ahora puede interrumpir el trabajo activo y detener las actualizaciones de progreso. ¿Aún quieres salir de MuseEditor?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quitter maintenant risque d'interrompre le travail en cours et d'arrêter les mises à jour de progression. Voulez-vous tout de même quitter Qeditor ?"
+            "value": "Quitter maintenant risque d'interrompre le travail en cours et d'arrêter les mises à jour de progression. Voulez-vous tout de même quitter MuseEditor ?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "今終了すると、進行中の作業が中断され、進捗の更新が停止する可能性があります。それでも Qeditor を終了しますか？"
+            "value": "今終了すると、進行中の作業が中断され、進捗の更新が停止する可能性があります。それでも MuseEditor を終了しますか？"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "现在退出可能会中断正在进行的工作，并停止更新任务进度。仍要退出 Qeditor 吗？"
+            "value": "现在退出可能会中断正在进行的工作，并停止更新任务进度。仍要退出 MuseEditor 吗？"
           }
         }
       }
@@ -7296,31 +7320,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ has been downloaded. Quit Qeditor and open the installer now?"
+            "value": "%@ has been downloaded. Quit MuseEditor and open the installer now?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ se ha descargado. ¿Salir de Qeditor y abrir el instalador ahora?"
+            "value": "%@ se ha descargado. ¿Salir de MuseEditor y abrir el instalador ahora?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ a été téléchargé. Quitter Qeditor et ouvrir le programme d'installation maintenant ?"
+            "value": "%@ a été téléchargé. Quitter MuseEditor et ouvrir le programme d'installation maintenant ?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ のダウンロードが完了しました。Qeditor を終了してインストーラーを開きますか？"
+            "value": "%@ のダウンロードが完了しました。MuseEditor を終了してインストーラーを開きますか？"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 已下载完成。现在退出 Qeditor 并打开安装包吗？"
+            "value": "%@ 已下载完成。现在退出 MuseEditor 并打开安装包吗？"
           }
         }
       }
@@ -7331,31 +7355,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor %@ is ready"
+            "value": "MuseEditor %@ is ready"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor %@ está listo"
+            "value": "MuseEditor %@ está listo"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor %@ est prêt"
+            "value": "MuseEditor %@ est prêt"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor %@ の準備ができました"
+            "value": "MuseEditor %@ の準備ができました"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor %@ 已准备好"
+            "value": "MuseEditor %@ 已准备好"
           }
         }
       }
@@ -7466,7 +7490,7 @@
       }
     },
     "app-update.quit-and-install": {
-      "comment": "Button to quit Qeditor and open the downloaded installer",
+      "comment": "Button to quit MuseEditor and open the downloaded installer",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -7576,31 +7600,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Download the latest Qeditor release."
+            "value": "Download the latest MuseEditor release."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descarga la última versión de Qeditor."
+            "value": "Descarga la última versión de MuseEditor."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Télécharger la dernière version de Qeditor."
+            "value": "Télécharger la dernière version de MuseEditor."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "最新の Qeditor をダウンロードします。"
+            "value": "最新の MuseEditor をダウンロードします。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "下载最新 Qeditor 版本。"
+            "value": "下载最新 MuseEditor 版本。"
           }
         }
       }
@@ -7681,31 +7705,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor %@ is available"
+            "value": "MuseEditor %@ is available"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor %@ está disponible"
+            "value": "MuseEditor %@ está disponible"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor %@ est disponible"
+            "value": "MuseEditor %@ est disponible"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor %@ が利用可能です"
+            "value": "MuseEditor %@ が利用可能です"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor %@ 可用"
+            "value": "MuseEditor %@ 可用"
           }
         }
       }
@@ -12772,31 +12796,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ has an unknown file type but is only %@. If you continue, Qeditor will decode and send it as plain text."
+            "value": "%@ has an unknown file type but is only %@. If you continue, MuseEditor will decode and send it as plain text."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ tiene un tipo de archivo desconocido, pero solo pesa %@. Si continúas, Qeditor lo decodificará y enviará como texto sin formato."
+            "value": "%@ tiene un tipo de archivo desconocido, pero solo pesa %@. Si continúas, MuseEditor lo decodificará y enviará como texto sin formato."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ est d'un type de fichier inconnu, mais ne fait que %@. Si vous continuez, Qeditor le décodera et l'enverra en texte brut."
+            "value": "%@ est d'un type de fichier inconnu, mais ne fait que %@. Si vous continuez, MuseEditor le décodera et l'enverra en texte brut."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ のファイル形式は不明ですが、サイズは %@ です。続行すると、Qeditorがこれをデコードしてプレーンテキストとして送信します。"
+            "value": "%@ のファイル形式は不明ですが、サイズは %@ です。続行すると、MuseEditorがこれをデコードしてプレーンテキストとして送信します。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法识别 %@ 的文件类型，但它只有 %@。如果继续，Qeditor 会把它解码为纯文本并发送。"
+            "value": "无法识别 %@ 的文件类型，但它只有 %@。如果继续，MuseEditor 会把它解码为纯文本并发送。"
           }
         }
       }
@@ -14140,31 +14164,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add up to three secrets. Each secret is saved locally in Keychain; the model only sees placeholders, and Qeditor resolves them when a local tool runs."
+            "value": "Add up to three secrets. Each secret is saved locally in Keychain; the model only sees placeholders, and MuseEditor resolves them when a local tool runs."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añade hasta tres secretos. Cada secreto se guarda localmente en Keychain; el modelo solo ve marcadores de posición, y Qeditor los resuelve cuando se ejecuta una herramienta local."
+            "value": "Añade hasta tres secretos. Cada secreto se guarda localmente en Keychain; el modelo solo ve marcadores de posición, y MuseEditor los resuelve cuando se ejecuta una herramienta local."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajoutez jusqu'à trois secrets. Chaque secret est enregistré localement dans le Trousseau ; le modèle ne voit que des espaces réservés, que Qeditor résout lors de l'exécution d'un outil local."
+            "value": "Ajoutez jusqu'à trois secrets. Chaque secret est enregistré localement dans le Trousseau ; le modèle ne voit que des espaces réservés, que MuseEditor résout lors de l'exécution d'un outil local."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "機密情報は最大3件まで追加できます。各機密情報はローカルのキーチェーンに保存され、モデルにはプレースホルダーのみが渡されます。ローカルツールの実行時にQeditorが実際の値に解決します。"
+            "value": "機密情報は最大3件まで追加できます。各機密情報はローカルのキーチェーンに保存され、モデルにはプレースホルダーのみが渡されます。ローカルツールの実行時にMuseEditorが実際の値に解決します。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "一次最多添加三个机密。每个机密只保存在本机钥匙串里；模型只会看到占位符，Qeditor 会在本地工具实际执行时再解析。"
+            "value": "一次最多添加三个机密。每个机密只保存在本机钥匙串里；模型只会看到占位符，MuseEditor 会在本地工具实际执行时再解析。"
           }
         }
       }
@@ -22054,31 +22078,31 @@
         "en": {
           "stringUnit": {
             "state": "new",
-            "value": "Delegated CLI calls are tracked separately because their real token usage and provider cache hits are not reported to Qeditor."
+            "value": "Delegated CLI calls are tracked separately because their real token usage and provider cache hits are not reported to MuseEditor."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las llamadas CLI delegadas se registran por separado porque su uso real de tokens y los aciertos de caché del proveedor no se reportan a Qeditor."
+            "value": "Las llamadas CLI delegadas se registran por separado porque su uso real de tokens y los aciertos de caché del proveedor no se reportan a MuseEditor."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les appels CLI délégués sont suivis séparément, car leur consommation réelle de tokens et les hits de cache du fournisseur ne sont pas remontés à Qeditor."
+            "value": "Les appels CLI délégués sont suivis séparément, car leur consommation réelle de tokens et les hits de cache du fournisseur ne sont pas remontés à MuseEditor."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "委任されたCLI呼び出しは、実際のトークン使用量とプロバイダのキャッシュヒットがQeditorに報告されないため、別途集計されます。"
+            "value": "委任されたCLI呼び出しは、実際のトークン使用量とプロバイダのキャッシュヒットがMuseEditorに報告されないため、別途集計されます。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "委派的 CLI 调用会单独统计,因为它们真实的 token 用量和服务商缓存命中情况不会上报给 Qeditor。"
+            "value": "委派的 CLI 调用会单独统计,因为它们真实的 token 用量和服务商缓存命中情况不会上报给 MuseEditor。"
           }
         }
       }
@@ -22941,31 +22965,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor is ready. Here's what was configured on this Mac."
+            "value": "MuseEditor is ready. Here's what was configured on this Mac."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor está listo. Esto es lo que se configuró en este Mac."
+            "value": "MuseEditor está listo. Esto es lo que se configuró en este Mac."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor est prêt. Voici ce qui a été configuré sur ce Mac."
+            "value": "MuseEditor est prêt. Voici ce qui a été configuré sur ce Mac."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditorの準備が整いました。このMacで設定された内容は次のとおりです。"
+            "value": "MuseEditorの準備が整いました。このMacで設定された内容は次のとおりです。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor 已经准备好了。下面是这台 Mac 上的配置摘要。"
+            "value": "MuseEditor 已经准备好了。下面是这台 Mac 上的配置摘要。"
           }
         }
       }
@@ -22976,31 +23000,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start with a plain-language request. Qeditor will inspect the workspace, use tools, and show its progress."
+            "value": "Start with a plain-language request. MuseEditor will inspect the workspace, use tools, and show its progress."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Empieza con una solicitud en lenguaje natural. Qeditor examinará el espacio de trabajo, usará herramientas y mostrará su progreso."
+            "value": "Empieza con una solicitud en lenguaje natural. MuseEditor examinará el espacio de trabajo, usará herramientas y mostrará su progreso."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Commencez par une demande en langage naturel. Qeditor examinera l'espace de travail, utilisera des outils et affichera sa progression."
+            "value": "Commencez par une demande en langage naturel. MuseEditor examinera l'espace de travail, utilisera des outils et affichera sa progression."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "まずは普段の言葉で依頼してみてください。Qeditorがワークスペースを確認し、ツールを使いながら進捗を表示します。"
+            "value": "まずは普段の言葉で依頼してみてください。MuseEditorがワークスペースを確認し、ツールを使いながら進捗を表示します。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "先用自然语言提出一个需求；Qeditor 会检查工作区、使用工具并展示进度。"
+            "value": "先用自然语言提出一个需求；MuseEditor 会检查工作区、使用工具并展示进度。"
           }
         }
       }
@@ -23116,31 +23140,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open Qeditor"
+            "value": "Open MuseEditor"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrir Qeditor"
+            "value": "Abrir MuseEditor"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrir Qeditor"
+            "value": "Ouvrir MuseEditor"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditorを開く"
+            "value": "MuseEditorを開く"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "打开 Qeditor"
+            "value": "打开 MuseEditor"
           }
         }
       }
@@ -23361,31 +23385,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor"
+            "value": "MuseEditor"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor"
+            "value": "MuseEditor"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor"
+            "value": "MuseEditor"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor"
+            "value": "MuseEditor"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor"
+            "value": "MuseEditor"
           }
         }
       }
@@ -24411,31 +24435,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "We'll wait here while you sign in, then connect Qeditor automatically."
+            "value": "We'll wait here while you sign in, then connect MuseEditor automatically."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esperaremos aquí mientras inicias sesión y luego conectaremos Qeditor automáticamente."
+            "value": "Esperaremos aquí mientras inicias sesión y luego conectaremos MuseEditor automáticamente."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nous patienterons ici pendant votre connexion, puis Qeditor se connectera automatiquement."
+            "value": "Nous patienterons ici pendant votre connexion, puis MuseEditor se connectera automatiquement."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "サインインが完了するまでここでお待ちします。完了後、自動的にQeditorに接続します。"
+            "value": "サインインが完了するまでここでお待ちします。完了後、自動的にMuseEditorに接続します。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "登录期间我们会在这里等待，完成后自动连接 Qeditor。"
+            "value": "登录期间我们会在这里等待，完成后自动连接 MuseEditor。"
           }
         }
       }
@@ -24516,31 +24540,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The fastest way to make Qeditor useful. One account configures chat, image and video generation, and vision fallback."
+            "value": "The fastest way to make MuseEditor useful. One account configures chat, image and video generation, and vision fallback."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La forma más rápida de hacer útil a Qeditor. Una sola cuenta configura chat, generación de imágenes y video, y visión de respaldo."
+            "value": "La forma más rápida de hacer útil a MuseEditor. Una sola cuenta configura chat, generación de imágenes y video, y visión de respaldo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le moyen le plus rapide de rendre Qeditor utile. Un seul compte configure le chat, la génération d'images et de vidéos, et le Vision de secours."
+            "value": "Le moyen le plus rapide de rendre MuseEditor utile. Un seul compte configure le chat, la génération d'images et de vidéos, et le Vision de secours."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditorをすぐに使えるようにする最速の方法です。1つのアカウントでチャット、画像・動画生成、視覚フォールバックを設定できます。"
+            "value": "MuseEditorをすぐに使えるようにする最速の方法です。1つのアカウントでチャット、画像・動画生成、視覚フォールバックを設定できます。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "最快让 Qeditor 发挥作用的方式：一个账户即可配置对话、图片与视频生成，以及视觉兜底。"
+            "value": "最快让 MuseEditor 发挥作用的方式：一个账户即可配置对话、图片与视频生成，以及视觉兜底。"
           }
         }
       }
@@ -24796,31 +24820,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Welcome to Qeditor"
+            "value": "Welcome to MuseEditor"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bienvenido a Qeditor"
+            "value": "Bienvenido a MuseEditor"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bienvenue dans Qeditor"
+            "value": "Bienvenue dans MuseEditor"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditorへようこそ"
+            "value": "MuseEditorへようこそ"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "欢迎使用 Qeditor"
+            "value": "欢迎使用 MuseEditor"
           }
         }
       }
@@ -27647,31 +27671,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pose a question, shape the discussion with Qeditor, then choose the experts who should join."
+            "value": "Pose a question, shape the discussion with MuseEditor, then choose the experts who should join."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plantea una pregunta, da forma a la discusión con Qeditor y luego elige a los expertos que deben participar."
+            "value": "Plantea una pregunta, da forma a la discusión con MuseEditor y luego elige a los expertos que deben participar."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Posez une question, structurez la discussion avec Qeditor, puis choisissez les experts à inviter."
+            "value": "Posez une question, structurez la discussion avec MuseEditor, puis choisissez les experts à inviter."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "質問を投げかけ、Qeditorと一緒に討論の方向性を固め、参加する専門家を選びましょう。"
+            "value": "質問を投げかけ、MuseEditorと一緒に討論の方向性を固め、参加する専門家を選びましょう。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "先抛出议题，与 Qeditor 一起细化框架，再由你决定邀请哪些专家。"
+            "value": "先抛出议题，与 MuseEditor 一起细化框架，再由你决定邀请哪些专家。"
           }
         }
       }
@@ -29694,31 +29718,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Public event callbacks land in Qeditor Cloud Relay, then forward to the Mac app."
+            "value": "Public event callbacks land in MuseEditor Cloud Relay, then forward to the Mac app."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las devoluciones de llamada de eventos públicos llegan a Qeditor Cloud Relay y luego se reenvían a la app de Mac."
+            "value": "Las devoluciones de llamada de eventos públicos llegan a MuseEditor Cloud Relay y luego se reenvían a la app de Mac."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les rappels d'événements publics arrivent dans Qeditor Cloud Relay, puis sont transmis à l'application Mac."
+            "value": "Les rappels d'événements publics arrivent dans MuseEditor Cloud Relay, puis sont transmis à l'application Mac."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "パブリックなイベントコールバックはまずQeditor Cloud Relayに届き、その後Macアプリに転送されます。"
+            "value": "パブリックなイベントコールバックはまずMuseEditor Cloud Relayに届き、その後Macアプリに転送されます。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "公网事件先进入 Qeditor Cloud Relay，再转发给 Mac App。"
+            "value": "公网事件先进入 MuseEditor Cloud Relay，再转发给 Mac App。"
           }
         }
       }
@@ -30289,31 +30313,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leave empty to only prepare the callback and Keychain reference. When filled, Qeditor appends standard OAuth query parameters unless placeholders are present."
+            "value": "Leave empty to only prepare the callback and Keychain reference. When filled, MuseEditor appends standard OAuth query parameters unless placeholders are present."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Déjalo vacío para preparar solo la devolución de llamada y la referencia del llavero. Al rellenarlo, Qeditor añade los parámetros de consulta OAuth estándar salvo que haya marcadores de posición."
+            "value": "Déjalo vacío para preparar solo la devolución de llamada y la referencia del llavero. Al rellenarlo, MuseEditor añade los parámetros de consulta OAuth estándar salvo que haya marcadores de posición."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Laissez vide pour ne préparer que le rappel et la référence du trousseau. Une fois rempli, Qeditor ajoute les paramètres de requête OAuth standards, sauf si des espaces réservés sont présents."
+            "value": "Laissez vide pour ne préparer que le rappel et la référence du trousseau. Une fois rempli, MuseEditor ajoute les paramètres de requête OAuth standards, sauf si des espaces réservés sont présents."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "空欄のままにすると、コールバックとKeychain参照のみが準備されます。入力すると、プレースホルダーがない限りQeditorが標準のOAuthクエリパラメータを追加します。"
+            "value": "空欄のままにすると、コールバックとKeychain参照のみが準備されます。入力すると、プレースホルダーがない限りMuseEditorが標準のOAuthクエリパラメータを追加します。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "留空时只准备回调和 Keychain 引用。填写后，如无占位符，Qeditor 会追加标准 OAuth 查询参数。"
+            "value": "留空时只准备回调和 Keychain 引用。填写后，如无占位符，MuseEditor 会追加标准 OAuth 查询参数。"
           }
         }
       }
@@ -30744,31 +30768,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use Qeditor Cloud Relay for incoming events"
+            "value": "Use MuseEditor Cloud Relay for incoming events"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usar Qeditor Cloud Relay para eventos entrantes"
+            "value": "Usar MuseEditor Cloud Relay para eventos entrantes"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utiliser Qeditor Cloud Relay pour les événements entrants"
+            "value": "Utiliser MuseEditor Cloud Relay pour les événements entrants"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "受信イベントにQeditor Cloud Relayを使用"
+            "value": "受信イベントにMuseEditor Cloud Relayを使用"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "使用 Qeditor Cloud Relay 接收事件"
+            "value": "使用 MuseEditor Cloud Relay 接收事件"
           }
         }
       }
@@ -31199,31 +31223,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manage team collaboration platforms that Qeditor can use for notifications, commands, and document publishing."
+            "value": "Manage team collaboration platforms that MuseEditor can use for notifications, commands, and document publishing."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gestiona las plataformas de colaboración en equipo que Qeditor puede usar para notificaciones, comandos y publicación de documentos."
+            "value": "Gestiona las plataformas de colaboración en equipo que MuseEditor puede usar para notificaciones, comandos y publicación de documentos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gérez les plateformes de collaboration d'équipe que Qeditor peut utiliser pour les notifications, les commandes et la publication de documents."
+            "value": "Gérez les plateformes de collaboration d'équipe que MuseEditor peut utiliser pour les notifications, les commandes et la publication de documents."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "通知、コマンド、ドキュメント公開にQeditorが使用できるチームコラボレーションプラットフォームを管理します。"
+            "value": "通知、コマンド、ドキュメント公開にMuseEditorが使用できるチームコラボレーションプラットフォームを管理します。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "管理 Qeditor 用于通知、指令和文档发布的团队协作平台。"
+            "value": "管理 MuseEditor 用于通知、指令和文档发布的团队协作平台。"
           }
         }
       }
@@ -31549,31 +31573,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Feishu document writing is feasible through OpenAPI after OAuth scopes are granted. Qeditor should preview generated docs before publishing."
+            "value": "Feishu document writing is feasible through OpenAPI after OAuth scopes are granted. MuseEditor should preview generated docs before publishing."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La escritura de documentos de Feishu es viable mediante OpenAPI una vez concedidos los ámbitos OAuth. Qeditor debería previsualizar los documentos generados antes de publicarlos."
+            "value": "La escritura de documentos de Feishu es viable mediante OpenAPI una vez concedidos los ámbitos OAuth. MuseEditor debería previsualizar los documentos generados antes de publicarlos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'écriture de documents Feishu est possible via OpenAPI une fois les autorisations OAuth accordées. Qeditor doit prévisualiser les documents générés avant de les publier."
+            "value": "L'écriture de documents Feishu est possible via OpenAPI une fois les autorisations OAuth accordées. MuseEditor doit prévisualiser les documents générés avant de les publier."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Feishuドキュメントへの書き込みは、OAuthスコープが付与された後にOpenAPI経由で実現可能です。Qeditorは公開前に生成されたドキュメントをプレビューする必要があります。"
+            "value": "Feishuドキュメントへの書き込みは、OAuthスコープが付与された後にOpenAPI経由で実現可能です。MuseEditorは公開前に生成されたドキュメントをプレビューする必要があります。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "飞书文档写入可在 OAuth 授权范围齐全后通过 OpenAPI 实现。Qeditor 应在发布前先预览生成文档。"
+            "value": "飞书文档写入可在 OAuth 授权范围齐全后通过 OpenAPI 实现。MuseEditor 应在发布前先预览生成文档。"
           }
         }
       }
@@ -31619,31 +31643,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scan this QR code with Feishu to configure Qeditor. Custom App ID setup is available under Advanced configuration."
+            "value": "Scan this QR code with Feishu to configure MuseEditor. Custom App ID setup is available under Advanced configuration."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escanea este código QR con Feishu para configurar Qeditor. La configuración de ID de app personalizada está disponible en Configuración avanzada."
+            "value": "Escanea este código QR con Feishu para configurar MuseEditor. La configuración de ID de app personalizada está disponible en Configuración avanzada."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scannez ce code QR avec Feishu pour configurer Qeditor. La configuration d'un App ID personnalisé se trouve dans Configuration avancée."
+            "value": "Scannez ce code QR avec Feishu pour configurer MuseEditor. La configuration d'un App ID personnalisé se trouve dans Configuration avancée."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このQRコードをFeishuでスキャンしてQeditorを設定します。カスタムApp IDの設定は詳細設定から行えます。"
+            "value": "このQRコードをFeishuでスキャンしてMuseEditorを設定します。カスタムApp IDの設定は詳細設定から行えます。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "用飞书扫描此二维码即可配置 Qeditor；自建应用 App ID 放在高级配置里。"
+            "value": "用飞书扫描此二维码即可配置 MuseEditor；自建应用 App ID 放在高级配置里。"
           }
         }
       }
@@ -31654,31 +31678,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor prepares a short-lived setup link when this panel opens."
+            "value": "MuseEditor prepares a short-lived setup link when this panel opens."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor prepara un enlace de configuración de corta duración al abrir este panel."
+            "value": "MuseEditor prepara un enlace de configuración de corta duración al abrir este panel."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor prépare un lien de configuration de courte durée à l'ouverture de ce panneau."
+            "value": "MuseEditor prépare un lien de configuration de courte durée à l'ouverture de ce panneau."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このパネルを開くと、Qeditorが短時間有効なセットアップリンクを準備します。"
+            "value": "このパネルを開くと、MuseEditorが短時間有効なセットアップリンクを準備します。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "打开此面板时 Qeditor 会自动准备短期配置链接。"
+            "value": "打开此面板时 MuseEditor 会自动准备短期配置链接。"
           }
         }
       }
@@ -31969,31 +31993,31 @@
         "en": {
           "stringUnit": {
             "state": "new",
-            "value": "Official lark-cli is the recommended local bridge for active Feishu operations. It stores credentials in the OS keychain and lets Qeditor call Feishu with structured commands instead of raw shell."
+            "value": "Official lark-cli is the recommended local bridge for active Feishu operations. It stores credentials in the OS keychain and lets MuseEditor call Feishu with structured commands instead of raw shell."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El lark-cli oficial es el puente local recomendado para operaciones activas de Feishu. Guarda las credenciales en el llavero del sistema operativo y permite que Qeditor llame a Feishu con comandos estructurados en lugar de shell sin procesar."
+            "value": "El lark-cli oficial es el puente local recomendado para operaciones activas de Feishu. Guarda las credenciales en el llavero del sistema operativo y permite que MuseEditor llame a Feishu con comandos estructurados en lugar de shell sin procesar."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le lark-cli officiel est le pont local recommandé pour les opérations actives Feishu. Il stocke les identifiants dans le trousseau du système et permet à Qeditor d'appeler Feishu avec des commandes structurées plutôt qu'en shell brut."
+            "value": "Le lark-cli officiel est le pont local recommandé pour les opérations actives Feishu. Il stocke les identifiants dans le trousseau du système et permet à MuseEditor d'appeler Feishu avec des commandes structurées plutôt qu'en shell brut."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "公式lark-cliは、Feishuに対する能動的な操作のための推奨ローカルブリッジです。認証情報をOSのキーチェーンに保存し、Qeditorが生のshellではなく構造化されたコマンドでFeishuを呼び出せるようにします。"
+            "value": "公式lark-cliは、Feishuに対する能動的な操作のための推奨ローカルブリッジです。認証情報をOSのキーチェーンに保存し、MuseEditorが生のshellではなく構造化されたコマンドでFeishuを呼び出せるようにします。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "官方 lark-cli 是进行飞书主动操作的推荐本地桥接。它会把凭据存放在系统钥匙串中，让 Qeditor 通过结构化命令调用飞书，而不必使用原始 shell。"
+            "value": "官方 lark-cli 是进行飞书主动操作的推荐本地桥接。它会把凭据存放在系统钥匙串中，让 MuseEditor 通过结构化命令调用飞书，而不必使用原始 shell。"
           }
         }
       }
@@ -33544,31 +33568,31 @@
         "en": {
           "stringUnit": {
             "state": "new",
-            "value": "Qeditor reads this Markdown file before every Agent turn. The default is ~/.qeditor/CLAUDE.md, but you can point it at any personal rules file."
+            "value": "MuseEditor reads this Markdown file before every Agent turn. The default is ~/.qeditor/CLAUDE.md, but you can point it at any personal rules file."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor lee este archivo Markdown antes de cada turno del Agente. El valor predeterminado es ~/.qeditor/CLAUDE.md, pero puedes apuntar a cualquier archivo de reglas personal."
+            "value": "MuseEditor lee este archivo Markdown antes de cada turno del Agente. El valor predeterminado es ~/.qeditor/CLAUDE.md, pero puedes apuntar a cualquier archivo de reglas personal."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor lit ce fichier Markdown avant chaque tour de l'Agent. Le fichier par défaut est ~/.qeditor/CLAUDE.md, mais vous pouvez le pointer vers n'importe quel fichier de règles personnel."
+            "value": "MuseEditor lit ce fichier Markdown avant chaque tour de l'Agent. Le fichier par défaut est ~/.qeditor/CLAUDE.md, mais vous pouvez le pointer vers n'importe quel fichier de règles personnel."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditorは各Agentターンの前にこのMarkdownファイルを読み込みます。デフォルトは ~/.qeditor/CLAUDE.md ですが、任意の個人ルールファイルを指定できます。"
+            "value": "MuseEditorは各Agentターンの前にこのMarkdownファイルを読み込みます。デフォルトは ~/.qeditor/CLAUDE.md ですが、任意の個人ルールファイルを指定できます。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor 会在每个 Agent 回合之前读取这个 Markdown 文件。默认是 ~/.qeditor/CLAUDE.md，但你可以指向任意个人规则文件。"
+            "value": "MuseEditor 会在每个 Agent 回合之前读取这个 Markdown 文件。默认是 ~/.qeditor/CLAUDE.md，但你可以指向任意个人规则文件。"
           }
         }
       }
@@ -35644,31 +35668,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The app language is now %@. Qeditor must restart before the new language takes effect."
+            "value": "The app language is now %@. MuseEditor must restart before the new language takes effect."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El idioma de la aplicación ahora es %@. Qeditor debe reiniciarse para que el nuevo idioma surta efecto."
+            "value": "El idioma de la aplicación ahora es %@. MuseEditor debe reiniciarse para que el nuevo idioma surta efecto."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La langue de l'application est maintenant %@. Qeditor doit redémarrer pour que la nouvelle langue prenne effet."
+            "value": "La langue de l'application est maintenant %@. MuseEditor doit redémarrer pour que la nouvelle langue prenne effet."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アプリの言語を %@ に設定しました。新しい言語は Qeditor を再起動してから反映されます。"
+            "value": "アプリの言語を %@ に設定しました。新しい言語は MuseEditor を再起動してから反映されます。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "应用语言已设为 %@。需要重启 Qeditor，新语言才会生效。"
+            "value": "应用语言已设为 %@。需要重启 MuseEditor，新语言才会生效。"
           }
         }
       }
@@ -35714,31 +35738,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The app language is now %@. Quit and reopen Qeditor to apply it."
+            "value": "The app language is now %@. Quit and reopen MuseEditor to apply it."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El idioma de la aplicación ahora es %@. Cierra y vuelve a abrir Qeditor para aplicarlo."
+            "value": "El idioma de la aplicación ahora es %@. Cierra y vuelve a abrir MuseEditor para aplicarlo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La langue de l'application est maintenant %@. Quittez et rouvrez Qeditor pour l'appliquer."
+            "value": "La langue de l'application est maintenant %@. Quittez et rouvrez MuseEditor pour l'appliquer."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アプリの言語を %@ に設定しました。Qeditor を終了して再度開くと反映されます。"
+            "value": "アプリの言語を %@ に設定しました。MuseEditor を終了して再度開くと反映されます。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "应用语言已设为 %@。退出并重新打开 Qeditor 后生效。"
+            "value": "应用语言已设为 %@。退出并重新打开 MuseEditor 后生效。"
           }
         }
       }
@@ -36029,31 +36053,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quit and reopen Qeditor to apply the language change."
+            "value": "Quit and reopen MuseEditor to apply the language change."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cierra y vuelve a abrir Qeditor para aplicar el cambio de idioma."
+            "value": "Cierra y vuelve a abrir MuseEditor para aplicar el cambio de idioma."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quittez et rouvrez Qeditor pour appliquer le changement de langue."
+            "value": "Quittez et rouvrez MuseEditor pour appliquer le changement de langue."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "言語の変更は Qeditor の再起動後に反映されます。"
+            "value": "言語の変更は MuseEditor の再起動後に反映されます。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "退出并重新打开 Qeditor 后应用语言更改。"
+            "value": "退出并重新打开 MuseEditor 后应用语言更改。"
           }
         }
       }
@@ -37114,31 +37138,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor Integration"
+            "value": "MuseEditor Integration"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Integración con Qeditor"
+            "value": "Integración con MuseEditor"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Intégration Qeditor"
+            "value": "Intégration MuseEditor"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor 連携状況"
+            "value": "MuseEditor 連携状況"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor 接入状态"
+            "value": "MuseEditor 接入状态"
           }
         }
       }
@@ -43623,31 +43647,31 @@
         "en": {
           "stringUnit": {
             "state": "new",
-            "value": "Scan this QR code with the Qeditor Android app to pair over your local network."
+            "value": "Scan this QR code with the MuseEditor Android app to pair over your local network."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escanea este código QR con la app Qeditor para Android para emparejar a través de tu red local."
+            "value": "Escanea este código QR con la app MuseEditor para Android para emparejar a través de tu red local."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scannez ce code QR avec l'application Qeditor Android pour vous coupler via votre réseau local."
+            "value": "Scannez ce code QR avec l'application MuseEditor Android pour vous coupler via votre réseau local."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor Android アプリでこの QR コードをスキャンし、ローカルネットワーク経由でペアリングしてください。"
+            "value": "MuseEditor Android アプリでこの QR コードをスキャンし、ローカルネットワーク経由でペアリングしてください。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "用 Qeditor 安卓 App 扫描此二维码，在本地网络内完成配对。"
+            "value": "用 MuseEditor 安卓 App 扫描此二维码，在本地网络内完成配对。"
           }
         }
       }
@@ -43658,31 +43682,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scan this QR code with the Qeditor Android app to pair over the internet relay. Works off your local network."
+            "value": "Scan this QR code with the MuseEditor Android app to pair over the internet relay. Works off your local network."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escanea este código QR con la app Qeditor para Android para emparejar a través del relay por internet. Funciona fuera de tu red local."
+            "value": "Escanea este código QR con la app MuseEditor para Android para emparejar a través del relay por internet. Funciona fuera de tu red local."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scannez ce code QR avec l'application Qeditor Android pour vous coupler via le relais internet. Fonctionne en dehors de votre réseau local."
+            "value": "Scannez ce code QR avec l'application MuseEditor Android pour vous coupler via le relais internet. Fonctionne en dehors de votre réseau local."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor Android アプリでこの QR コードをスキャンし、インターネット中継経由でペアリングしてください。ローカルネットワーク外でも動作します。"
+            "value": "MuseEditor Android アプリでこの QR コードをスキャンし、インターネット中継経由でペアリングしてください。ローカルネットワーク外でも動作します。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "用 Qeditor 安卓 App 扫描此二维码，通过互联网中继配对。无需在同一局域网。"
+            "value": "用 MuseEditor 安卓 App 扫描此二维码，通过互联网中继配对。无需在同一局域网。"
           }
         }
       }
@@ -45758,31 +45782,31 @@
         "en": {
           "stringUnit": {
             "state": "new",
-            "value": "Connects to qeditor-agent over HTTP/WebSocket. Keep the daemon bound to 127.0.0.1 and reach it through an SSH tunnel; Qeditor stores the token in Keychain."
+            "value": "Connects to qeditor-agent over HTTP/WebSocket. Keep the daemon bound to 127.0.0.1 and reach it through an SSH tunnel; MuseEditor stores the token in Keychain."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se conecta a qeditor-agent mediante HTTP/WebSocket. Mantén el daemon vinculado a 127.0.0.1 y accede a él mediante un túnel SSH; Qeditor guarda el token en Keychain."
+            "value": "Se conecta a qeditor-agent mediante HTTP/WebSocket. Mantén el daemon vinculado a 127.0.0.1 y accede a él mediante un túnel SSH; MuseEditor guarda el token en Keychain."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se connecte à qeditor-agent via HTTP/WebSocket. Gardez le daemon lié à 127.0.0.1 et accédez-y via un tunnel SSH ; Qeditor stocke le token dans le Trousseau."
+            "value": "Se connecte à qeditor-agent via HTTP/WebSocket. Gardez le daemon lié à 127.0.0.1 et accédez-y via un tunnel SSH ; MuseEditor stocke le token dans le Trousseau."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "HTTP/WebSocket 経由で qeditor-agent に接続します。daemon は 127.0.0.1 にバインドし、SSH トンネル経由でアクセスしてください。Qeditor は token を Keychain に保存します。"
+            "value": "HTTP/WebSocket 経由で qeditor-agent に接続します。daemon は 127.0.0.1 にバインドし、SSH トンネル経由でアクセスしてください。MuseEditor は token を Keychain に保存します。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "通过 HTTP/WebSocket 连接到 qeditor-agent。请将 daemon 绑定在 127.0.0.1 上，并通过 SSH 隧道访问；Qeditor 会把 token 存入 Keychain。"
+            "value": "通过 HTTP/WebSocket 连接到 qeditor-agent。请将 daemon 绑定在 127.0.0.1 上，并通过 SSH 隧道访问；MuseEditor 会把 token 存入 Keychain。"
           }
         }
       }
@@ -46965,31 +46989,31 @@
         "en": {
           "stringUnit": {
             "state": "new",
-            "value": "Uses the system ssh client with BatchMode authentication. Configure hosts in your normal SSH config or provide an optional identity-file path; Qeditor stores only the path, never private key contents."
+            "value": "Uses the system ssh client with BatchMode authentication. Configure hosts in your normal SSH config or provide an optional identity-file path; MuseEditor stores only the path, never private key contents."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usa el cliente ssh del sistema con autenticación BatchMode. Configura los hosts en tu configuración SSH habitual o proporciona una ruta opcional al archivo de identidad; Qeditor solo guarda la ruta, nunca el contenido de la clave privada."
+            "value": "Usa el cliente ssh del sistema con autenticación BatchMode. Configura los hosts en tu configuración SSH habitual o proporciona una ruta opcional al archivo de identidad; MuseEditor solo guarda la ruta, nunca el contenido de la clave privada."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utilise le client ssh du système avec authentification en BatchMode. Configurez les hôtes dans votre configuration SSH habituelle ou indiquez un chemin de fichier d'identité optionnel ; Qeditor ne stocke que ce chemin, jamais le contenu de la clé privée."
+            "value": "Utilise le client ssh du système avec authentification en BatchMode. Configurez les hôtes dans votre configuration SSH habituelle ou indiquez un chemin de fichier d'identité optionnel ; MuseEditor ne stocke que ce chemin, jamais le contenu de la clé privée."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "システムの ssh クライアントを BatchMode 認証で使用します。通常の SSH 設定でホストを構成するか、任意で識別ファイルのパスを指定してください。Qeditor はパスのみを保存し、秘密鍵の内容は保存しません。"
+            "value": "システムの ssh クライアントを BatchMode 認証で使用します。通常の SSH 設定でホストを構成するか、任意で識別ファイルのパスを指定してください。MuseEditor はパスのみを保存し、秘密鍵の内容は保存しません。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "使用系统的 ssh 客户端以 BatchMode 方式认证。请在常规 SSH 配置中设置主机，或提供一个可选的身份文件路径；Qeditor 只存储该路径，绝不会存储私钥内容。"
+            "value": "使用系统的 ssh 客户端以 BatchMode 方式认证。请在常规 SSH 配置中设置主机，或提供一个可选的身份文件路径；MuseEditor 只存储该路径，绝不会存储私钥内容。"
           }
         }
       }
@@ -48959,31 +48983,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When enabled, Qeditor can surface reusable workflows as skill candidates."
+            "value": "When enabled, MuseEditor can surface reusable workflows as skill candidates."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cuando está activado, Qeditor puede mostrar flujos de trabajo reutilizables como candidatos a habilidad."
+            "value": "Cuando está activado, MuseEditor puede mostrar flujos de trabajo reutilizables como candidatos a habilidad."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une fois activée, Qeditor peut faire remonter des workflows réutilisables comme compétences candidates."
+            "value": "Une fois activée, MuseEditor peut faire remonter des workflows réutilisables comme compétences candidates."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "有効にすると、Qeditor は再利用可能なワークフローをスキル候補として提示します。"
+            "value": "有効にすると、MuseEditor は再利用可能なワークフローをスキル候補として提示します。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "启用后，Qeditor 会把可复用的工作流作为技能候选浮现出来。"
+            "value": "启用后，MuseEditor 会把可复用的工作流作为技能候选浮现出来。"
           }
         }
       }
@@ -50044,31 +50068,31 @@
         "en": {
           "stringUnit": {
             "state": "new",
-            "value": "Requires Qeditor %@+"
+            "value": "Requires MuseEditor %@+"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Requiere Qeditor %@ o superior"
+            "value": "Requiere MuseEditor %@ o superior"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nécessite Qeditor %@ ou version ultérieure"
+            "value": "Nécessite MuseEditor %@ ou version ultérieure"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor %@ 以上が必要です"
+            "value": "MuseEditor %@ 以上が必要です"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "需要 Qeditor %@ 及以上版本"
+            "value": "需要 MuseEditor %@ 及以上版本"
           }
         }
       }
@@ -51024,31 +51048,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor checks for signed updates automatically. You can also check now; Sparkle verifies the download before installing it."
+            "value": "MuseEditor checks for signed updates automatically. You can also check now; Sparkle verifies the download before installing it."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor busca actualizaciones firmadas automáticamente. También puedes comprobarlo ahora; Sparkle verifica la descarga antes de instalarla."
+            "value": "MuseEditor busca actualizaciones firmadas automáticamente. También puedes comprobarlo ahora; Sparkle verifica la descarga antes de instalarla."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor vérifie automatiquement les mises à jour signées. Vous pouvez aussi vérifier maintenant ; Sparkle contrôle le téléchargement avant de l'installer."
+            "value": "MuseEditor vérifie automatiquement les mises à jour signées. Vous pouvez aussi vérifier maintenant ; Sparkle contrôle le téléchargement avant de l'installer."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor は署名済みアップデートを自動的に確認します。今すぐ確認することもでき、Sparkle がインストール前にダウンロード内容を検証します。"
+            "value": "MuseEditor は署名済みアップデートを自動的に確認します。今すぐ確認することもでき、Sparkle がインストール前にダウンロード内容を検証します。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor 会自动检查已签名的更新；你也可以立即检查，Sparkle 会在安装前验证下载内容。"
+            "value": "MuseEditor 会自动检查已签名的更新；你也可以立即检查，Sparkle 会在安装前验证下载内容。"
           }
         }
       }
@@ -51270,31 +51294,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connected as %@. You can close the browser tab and continue in Qeditor."
+            "value": "Connected as %@. You can close the browser tab and continue in MuseEditor."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conectado como %@. Puedes cerrar la pestaña del navegador y continuar en Qeditor."
+            "value": "Conectado como %@. Puedes cerrar la pestaña del navegador y continuar en MuseEditor."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connecté en tant que %@. Vous pouvez fermer l'onglet du navigateur et continuer dans Qeditor."
+            "value": "Connecté en tant que %@. Vous pouvez fermer l'onglet du navigateur et continuer dans MuseEditor."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ として接続されました。ブラウザのタブを閉じて、Qeditor での操作を続けられます。"
+            "value": "%@ として接続されました。ブラウザのタブを閉じて、MuseEditor での操作を続けられます。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已连接为 %@。可以关闭浏览器标签页并继续在 Qeditor 使用。"
+            "value": "已连接为 %@。可以关闭浏览器标签页并继续在 MuseEditor 使用。"
           }
         }
       }
@@ -51375,31 +51399,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "some.im returned credentials, but Qeditor could not save them locally. Check Keychain access and try signing in again."
+            "value": "some.im returned credentials, but MuseEditor could not save them locally. Check Keychain access and try signing in again."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "some.im devolvió credenciales, pero Qeditor no pudo guardarlas localmente. Comprueba el acceso a Keychain e intenta iniciar sesión de nuevo."
+            "value": "some.im devolvió credenciales, pero MuseEditor no pudo guardarlas localmente. Comprueba el acceso a Keychain e intenta iniciar sesión de nuevo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "some.im a renvoyé des identifiants, mais Qeditor n'a pas pu les enregistrer localement. Vérifiez l'accès au trousseau puis reconnectez-vous."
+            "value": "some.im a renvoyé des identifiants, mais MuseEditor n'a pas pu les enregistrer localement. Vérifiez l'accès au trousseau puis reconnectez-vous."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "some.im から認証情報が返されましたが、Qeditor はそれをローカルに保存できませんでした。Keychain へのアクセス権を確認し、もう一度サインインしてください。"
+            "value": "some.im から認証情報が返されましたが、MuseEditor はそれをローカルに保存できませんでした。Keychain へのアクセス権を確認し、もう一度サインインしてください。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "some.im 已返回凭据，但 Qeditor 没能把它保存到本机。请检查钥匙串访问权限后重新登录。"
+            "value": "some.im 已返回凭据，但 MuseEditor 没能把它保存到本机。请检查钥匙串访问权限后重新登录。"
           }
         }
       }
@@ -51410,31 +51434,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor prepares a secure some.im sign-in request automatically. Open it in your browser, sign in, then return to Qeditor when some.im says you can continue."
+            "value": "MuseEditor prepares a secure some.im sign-in request automatically. Open it in your browser, sign in, then return to MuseEditor when some.im says you can continue."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor prepara automáticamente una solicitud de inicio de sesión segura de some.im. Ábrela en tu navegador, inicia sesión y vuelve a Qeditor cuando some.im indique que puedes continuar."
+            "value": "MuseEditor prepara automáticamente una solicitud de inicio de sesión segura de some.im. Ábrela en tu navegador, inicia sesión y vuelve a MuseEditor cuando some.im indique que puedes continuar."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor prépare automatiquement une requête de connexion sécurisée à some.im. Ouvrez-la dans votre navigateur, connectez-vous, puis revenez à Qeditor lorsque some.im indique que vous pouvez continuer."
+            "value": "MuseEditor prépare automatiquement une requête de connexion sécurisée à some.im. Ouvrez-la dans votre navigateur, connectez-vous, puis revenez à MuseEditor lorsque some.im indique que vous pouvez continuer."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor が安全な some.im サインインリクエストを自動的に準備します。ブラウザで開いてサインインし、some.im が続行可能と表示したら Qeditor に戻ってください。"
+            "value": "MuseEditor が安全な some.im サインインリクエストを自動的に準備します。ブラウザで開いてサインインし、some.im が続行可能と表示したら MuseEditor に戻ってください。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor 会自动准备安全的 some.im 登录请求。请在浏览器里打开 some.im 并完成登录，页面提示可继续后回到 Qeditor 使用。"
+            "value": "MuseEditor 会自动准备安全的 some.im 登录请求。请在浏览器里打开 some.im 并完成登录，页面提示可继续后回到 MuseEditor 使用。"
           }
         }
       }
@@ -51480,31 +51504,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Browser sign-in completed, but some.im did not return Qeditor credentials. Open some.im again and try signing in."
+            "value": "Browser sign-in completed, but some.im did not return MuseEditor credentials. Open some.im again and try signing in."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El inicio de sesión en el navegador se completó, pero some.im no devolvió credenciales de Qeditor. Abre some.im de nuevo e intenta iniciar sesión."
+            "value": "El inicio de sesión en el navegador se completó, pero some.im no devolvió credenciales de MuseEditor. Abre some.im de nuevo e intenta iniciar sesión."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La connexion via le navigateur est terminée, mais some.im n'a pas renvoyé d'identifiants Qeditor. Rouvrez some.im et reconnectez-vous."
+            "value": "La connexion via le navigateur est terminée, mais some.im n'a pas renvoyé d'identifiants MuseEditor. Rouvrez some.im et reconnectez-vous."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ブラウザサインインは完了しましたが、some.im から Qeditor の認証情報が返されませんでした。もう一度 some.im を開いてサインインしてください。"
+            "value": "ブラウザサインインは完了しましたが、some.im から MuseEditor の認証情報が返されませんでした。もう一度 some.im を開いてサインインしてください。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "浏览器登录已完成，但 some.im 没有返回 Qeditor 凭据。请重新打开 some.im 再登录一次。"
+            "value": "浏览器登录已完成，但 some.im 没有返回 MuseEditor 凭据。请重新打开 some.im 再登录一次。"
           }
         }
       }
@@ -51515,31 +51539,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "some.im opened in your browser. Finish signing in there, then return to Qeditor."
+            "value": "some.im opened in your browser. Finish signing in there, then return to MuseEditor."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se abrió some.im en tu navegador. Termina de iniciar sesión ahí y luego vuelve a Qeditor."
+            "value": "Se abrió some.im en tu navegador. Termina de iniciar sesión ahí y luego vuelve a MuseEditor."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "some.im a été ouvert dans votre navigateur. Terminez-y la connexion, puis revenez à Qeditor."
+            "value": "some.im a été ouvert dans votre navigateur. Terminez-y la connexion, puis revenez à MuseEditor."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ブラウザで some.im を開きました。そこでサインインを完了させてから、Qeditor に戻ってください。"
+            "value": "ブラウザで some.im を開きました。そこでサインインを完了させてから、MuseEditor に戻ってください。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已在浏览器打开 some.im。请在那里完成登录，然后回到 Qeditor。"
+            "value": "已在浏览器打开 some.im。请在那里完成登录，然后回到 MuseEditor。"
           }
         }
       }
@@ -51550,31 +51574,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open some.im in your browser to finish signing in. Qeditor will keep waiting here for the account connection."
+            "value": "Open some.im in your browser to finish signing in. MuseEditor will keep waiting here for the account connection."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre some.im en tu navegador para terminar de iniciar sesión. Qeditor seguirá esperando aquí la conexión de la cuenta."
+            "value": "Abre some.im en tu navegador para terminar de iniciar sesión. MuseEditor seguirá esperando aquí la conexión de la cuenta."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrez some.im dans votre navigateur pour terminer la connexion. Qeditor continuera d'attendre ici la connexion du compte."
+            "value": "Ouvrez some.im dans votre navigateur pour terminer la connexion. MuseEditor continuera d'attendre ici la connexion du compte."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ブラウザで some.im を開いてサインインを完了させてください。Qeditor はここでアカウントの接続を待ち続けます。"
+            "value": "ブラウザで some.im を開いてサインインを完了させてください。MuseEditor はここでアカウントの接続を待ち続けます。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在浏览器里打开 some.im 完成登录。Qeditor 会在这里等待账号连接完成。"
+            "value": "在浏览器里打开 some.im 完成登录。MuseEditor 会在这里等待账号连接完成。"
           }
         }
       }
@@ -51900,31 +51924,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stores your some.im key in Keychain and lets Qeditor route image/video generation to the relay instead of guessing whether the active chat model supports generation."
+            "value": "Stores your some.im key in Keychain and lets MuseEditor route image/video generation to the relay instead of guessing whether the active chat model supports generation."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Guarda tu clave de some.im en Keychain y permite que Qeditor enrute la generación de imágenes/vídeo al relay en lugar de adivinar si el modelo de chat activo admite generación."
+            "value": "Guarda tu clave de some.im en Keychain y permite que MuseEditor enrute la generación de imágenes/vídeo al relay en lugar de adivinar si el modelo de chat activo admite generación."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stocke votre clé some.im dans le trousseau et permet à Qeditor d'envoyer la génération d'images/vidéos au relais, au lieu de deviner si le modèle de chat actif prend en charge la génération."
+            "value": "Stocke votre clé some.im dans le trousseau et permet à MuseEditor d'envoyer la génération d'images/vidéos au relais, au lieu de deviner si le modèle de chat actif prend en charge la génération."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "some.im の key を Keychain に保存し、現在のチャットモデルが生成に対応しているかを推測する代わりに、Qeditor が画像/動画生成を relay へルーティングできるようにします。"
+            "value": "some.im の key を Keychain に保存し、現在のチャットモデルが生成に対応しているかを推測する代わりに、MuseEditor が画像/動画生成を relay へルーティングできるようにします。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "some.im key 会存入 Keychain；Qeditor 会把图片/视频生成路由到 relay，而不是猜当前聊天模型是否支持生成。"
+            "value": "some.im key 会存入 Keychain；MuseEditor 会把图片/视频生成路由到 relay，而不是猜当前聊天模型是否支持生成。"
           }
         }
       }
@@ -53930,31 +53954,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installs `qe` into ~/.local/bin. Then `qe file.txt` opens the file here, and `qe .` opens the folder. `qe -w file.txt` waits until you close it, so it works as $EDITOR for git."
+            "value": "Installs `muse-editor` into ~/.local/bin. Then `muse-editor file.txt` opens the file here, and `muse-editor .` opens the folder. `muse-editor -w file.txt` waits until you close it, so it works as $EDITOR for git."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instala `qe` en ~/.local/bin. Después, `qe file.txt` abre el archivo aquí y `qe .` abre la carpeta. `qe -w file.txt` espera hasta que lo cierres, así sirve como $EDITOR para git."
+            "value": "Instala `muse-editor` en ~/.local/bin. Después, `muse-editor file.txt` abre el archivo aquí y `muse-editor .` abre la carpeta. `muse-editor -w file.txt` espera hasta que lo cierres, así sirve como $EDITOR para git."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installe `qe` dans ~/.local/bin. Ensuite `qe file.txt` ouvre le fichier ici et `qe .` ouvre le dossier. `qe -w file.txt` attend que vous le fermiez : utilisable comme $EDITOR pour git."
+            "value": "Installe `muse-editor` dans ~/.local/bin. Ensuite `muse-editor file.txt` ouvre le fichier ici et `muse-editor .` ouvre le dossier. `muse-editor -w file.txt` attend que vous le fermiez : utilisable comme $EDITOR pour git."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "`qe` を ~/.local/bin にインストールします。以降は `qe file.txt` でファイルを、`qe .` でフォルダを開けます。`qe -w file.txt` は閉じるまで待機するので、git の $EDITOR として使えます。"
+            "value": "`muse-editor` を ~/.local/bin にインストールします。以降は `muse-editor file.txt` でファイルを、`muse-editor .` でフォルダを開けます。`muse-editor -w file.txt` は閉じるまで待機するので、git の $EDITOR として使えます。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "把 qe 装到 ~/.local/bin。之后 qe file.txt 用 Qeditor 打开文件，qe . 打开当前目录；qe -w file.txt 会等你关掉该文件才返回，可作为 git 的 $EDITOR。"
+            "value": "把 muse-editor 装到 ~/.local/bin。之后 muse-editor file.txt 用 MuseEditor 打开文件，muse-editor . 打开当前目录；muse-editor -w file.txt 会等你关掉该文件才返回，可作为 git 的 $EDITOR。"
           }
         }
       }
@@ -54035,31 +54059,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installed. Try: qe file.txt — add ~/.local/bin to PATH if needed."
+            "value": "Installed. Try: muse-editor file.txt — add ~/.local/bin to PATH if needed."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instalado. Prueba: qe file.txt. Añade ~/.local/bin al PATH si es necesario."
+            "value": "Instalado. Prueba: muse-editor file.txt. Añade ~/.local/bin al PATH si es necesario."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installé. Essayez : qe file.txt. Ajoutez ~/.local/bin au PATH si nécessaire."
+            "value": "Installé. Essayez : muse-editor file.txt. Ajoutez ~/.local/bin au PATH si nécessaire."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "インストールしました。qe file.txt を試してください。必要に応じて ~/.local/bin を PATH に追加してください。"
+            "value": "インストールしました。muse-editor file.txt を試してください。必要に応じて ~/.local/bin を PATH に追加してください。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已安装。试试 qe file.txt。如有需要把 ~/.local/bin 加入 PATH。"
+            "value": "已安装。试试 muse-editor file.txt。如有需要把 ~/.local/bin 加入 PATH。"
           }
         }
       }
@@ -54169,37 +54193,67 @@
         }
       }
     },
+    "file.open-panel.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Select a text file to open in MuseEditor." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Selecciona un archivo de texto para abrirlo en MuseEditor." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Sélectionnez un fichier texte à ouvrir dans MuseEditor." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "MuseEditor で開くテキストファイルを選択してください。" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "请选择要在 MuseEditor 中打开的文本文件。" } }
+      }
+    },
+    "settings.tools.cli-missing-app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not locate the MuseEditor app bundle." } },
+        "es": { "stringUnit": { "state": "translated", "value": "No se encontró la aplicación MuseEditor." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "L’application MuseEditor est introuvable." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "MuseEditor アプリが見つかりませんでした。" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "找不到 MuseEditor 应用。" } }
+      }
+    },
+    "settings.tools.cli-occupied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Another file already exists at %@. Move it to install the command." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ya hay un archivo en %@. Muévelo para instalar el comando." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Un autre fichier existe déjà à l’emplacement %@. Déplacez-le pour installer la commande." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "%@ には別のファイルがあります。コマンドをインストールするには、そのファイルを移動してください。" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "%@ 已有其他文件。请将它移走后再安装命令。" } }
+      }
+    },
     "settings.tools.cli-not-installed": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Install the qe command for Terminal."
+            "value": "Install the muse-editor command for Terminal."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instala el comando qe para la Terminal."
+            "value": "Instala el comando muse-editor para la Terminal."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installer la commande qe pour le Terminal."
+            "value": "Installer la commande muse-editor pour le Terminal."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ターミナル用の qe コマンドをインストールします。"
+            "value": "ターミナル用の muse-editor コマンドをインストールします。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "安装终端命令 qe。"
+            "value": "安装终端命令 muse-editor。"
           }
         }
       }
@@ -54700,31 +54754,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose the shared wallpaper and image layout here. Agent workspace effects are controlled separately below. Qeditor keeps a private managed copy of custom images."
+            "value": "Choose the shared wallpaper and image layout here. Agent workspace effects are controlled separately below. MuseEditor keeps a private managed copy of custom images."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elige aquí el fondo compartido y la disposición de la imagen. Los efectos del espacio de trabajo del Agente se controlan por separado más abajo. Qeditor guarda una copia privada y gestionada de las imágenes personalizadas."
+            "value": "Elige aquí el fondo compartido y la disposición de la imagen. Los efectos del espacio de trabajo del Agente se controlan por separado más abajo. MuseEditor guarda una copia privada y gestionada de las imágenes personalizadas."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez ici le fond d'écran partagé et la disposition de l'image. Les effets de l'espace de travail de l'Agent se gèrent séparément ci-dessous. Qeditor conserve une copie privée gérée des images personnalisées."
+            "value": "Choisissez ici le fond d'écran partagé et la disposition de l'image. Les effets de l'espace de travail de l'Agent se gèrent séparément ci-dessous. MuseEditor conserve une copie privée gérée des images personnalisées."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ここで共有壁紙と画像レイアウトを選択します。Agent ワークスペースのエフェクトは下で別途設定します。Qeditor はカスタム画像のプライベートな管理コピーを保持します。"
+            "value": "ここで共有壁紙と画像レイアウトを選択します。Agent ワークスペースのエフェクトは下で別途設定します。MuseEditor はカスタム画像のプライベートな管理コピーを保持します。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在这里选择共享壁纸并调整图片布局；Agent 工作区效果可在下方单独控制。Qeditor 会为自定义图片保存一份仅供本机使用的副本。"
+            "value": "在这里选择共享壁纸并调整图片布局；Agent 工作区效果可在下方单独控制。MuseEditor 会为自定义图片保存一份仅供本机使用的副本。"
           }
         }
       }
@@ -54735,31 +54789,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor couldn't use that image. Choose a valid image smaller than 64 MB and 80 megapixels."
+            "value": "MuseEditor couldn't use that image. Choose a valid image smaller than 64 MB and 80 megapixels."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor no pudo usar esa imagen. Elige una imagen válida de menos de 64 MB y 80 megapíxeles."
+            "value": "MuseEditor no pudo usar esa imagen. Elige una imagen válida de menos de 64 MB y 80 megapíxeles."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor n'a pas pu utiliser cette image. Choisissez une image valide de moins de 64 Mo et 80 mégapixels."
+            "value": "MuseEditor n'a pas pu utiliser cette image. Choisissez une image valide de moins de 64 Mo et 80 mégapixels."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor はその画像を使用できませんでした。64MB 未満、8000万画素以下の有効な画像を選択してください。"
+            "value": "MuseEditor はその画像を使用できませんでした。64MB 未満、8000万画素以下の有効な画像を選択してください。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor 无法使用这张图片。请选择小于 64 MB、像素总量不超过 8000 万的有效图片。"
+            "value": "MuseEditor 无法使用这张图片。请选择小于 64 MB、像素总量不超过 8000 万的有效图片。"
           }
         }
       }
@@ -56520,31 +56574,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@” could not be opened because its local history file is missing. Qeditor kept the sidebar entry so you can restore the file from backup. No new data was written over it."
+            "value": "“%@” could not be opened because its local history file is missing. MuseEditor kept the sidebar entry so you can restore the file from backup. No new data was written over it."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudo abrir «%@» porque falta su archivo de historial local. Qeditor ha conservado la entrada en la barra lateral para que puedas restaurarla desde una copia de seguridad. No se ha escrito ningún dato nuevo sobre ella."
+            "value": "No se pudo abrir «%@» porque falta su archivo de historial local. MuseEditor ha conservado la entrada en la barra lateral para que puedas restaurarla desde una copia de seguridad. No se ha escrito ningún dato nuevo sobre ella."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« %@ » n'a pas pu être ouvert car son fichier d'historique local est manquant. Qeditor a conservé l'entrée dans la barre latérale pour que vous puissiez restaurer le fichier depuis une sauvegarde. Aucune nouvelle donnée n'a été écrite par-dessus."
+            "value": "« %@ » n'a pas pu être ouvert car son fichier d'historique local est manquant. MuseEditor a conservé l'entrée dans la barre latérale pour que vous puissiez restaurer le fichier depuis une sauvegarde. Aucune nouvelle donnée n'a été écrite par-dessus."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "「%@」はローカルの履歴ファイルが見つからないため開けませんでした。バックアップから復元できるよう、Qeditor はサイドバーの項目を残しています。新しいデータで上書きされることはありません。"
+            "value": "「%@」はローカルの履歴ファイルが見つからないため開けませんでした。バックアップから復元できるよう、MuseEditor はサイドバーの項目を残しています。新しいデータで上書きされることはありません。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@”的本地历史文件缺失。Qeditor 已保留侧边栏条目，便于你从备份恢复；不会用空会话覆盖原文件。"
+            "value": "“%@”的本地历史文件缺失。MuseEditor 已保留侧边栏条目，便于你从备份恢复；不会用空会话覆盖原文件。"
           }
         }
       }
@@ -58151,31 +58205,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow Qeditor to control Chrome?"
+            "value": "Allow MuseEditor to control Chrome?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Permitir que Qeditor controle Chrome?"
+            "value": "¿Permitir que MuseEditor controle Chrome?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Autoriser Qeditor à contrôler Chrome ?"
+            "value": "Autoriser MuseEditor à contrôler Chrome ?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor に Chrome の操作を許可しますか？"
+            "value": "MuseEditor に Chrome の操作を許可しますか？"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "允许 Qeditor 操作 Chrome？"
+            "value": "允许 MuseEditor 操作 Chrome？"
           }
         }
       }
@@ -58186,31 +58240,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow Qeditor to control Browser?"
+            "value": "Allow MuseEditor to control Browser?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Permitir que Qeditor controle el navegador integrado?"
+            "value": "¿Permitir que MuseEditor controle el navegador integrado?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Autoriser Qeditor à contrôler le navigateur intégré ?"
+            "value": "Autoriser MuseEditor à contrôler le navigateur intégré ?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor に内蔵ブラウザの操作を許可しますか？"
+            "value": "MuseEditor に内蔵ブラウザの操作を許可しますか？"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "允许 Qeditor 操作内置浏览器？"
+            "value": "允许 MuseEditor 操作内置浏览器？"
           }
         }
       }
@@ -58256,31 +58310,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow Qeditor to control this Mac?"
+            "value": "Allow MuseEditor to control this Mac?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Permitir que Qeditor controle este Mac?"
+            "value": "¿Permitir que MuseEditor controle este Mac?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Autoriser Qeditor à contrôler ce Mac ?"
+            "value": "Autoriser MuseEditor à contrôler ce Mac ?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qeditor にこの Mac の操作を許可しますか？"
+            "value": "MuseEditor にこの Mac の操作を許可しますか？"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "允许 Qeditor 操作电脑？"
+            "value": "允许 MuseEditor 操作电脑？"
           }
         }
       }

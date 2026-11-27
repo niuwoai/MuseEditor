@@ -9,7 +9,7 @@
 //
 //  - `qe -w file` 在 `~/Library/Application Support/Qeditor/qe-wait/` 下原子
 //    写入 `<token>.qewait`，内容是 `path=<realpath>` 与 `client=<qe 的 PID>`，
-//    然后照常 `open -a Qeditor.app file`，再轮询这个文件。
+//    然后照常 `open -a MuseEditor.app file`，再轮询这个文件。
 //  - Qeditor 用 kqueue 监视该目录，并跟踪每个编辑器窗口的已打开路径。看到新票据
 //    时写回 `editor=<自身 PID>`（确认收到），路径出现在某个标签/窗口根目录里时
 //    再写 `opened=1`（上膛）；上膛后路径不再打开任何地方，就删除票据（放行）。

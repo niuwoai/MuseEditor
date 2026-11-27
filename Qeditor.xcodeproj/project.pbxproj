@@ -34,7 +34,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		5CA6B0612FC6D8F9006DFCCC /* Qeditor.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Qeditor.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5CA6B0612FC6D8F9006DFCCC /* MuseEditor.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MuseEditor.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5CA6B0712FC6D8FA006DFCCC /* QeditorTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = QeditorTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5CA6B07B2FC6D8FA006DFCCC /* QeditorUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = QeditorUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5CA6B0AD2FDDF001006DFCCC /* AIPipe.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AIPipe.h; sourceTree = "<group>"; };
@@ -129,7 +129,7 @@
 		5CA6B0622FC6D8F9006DFCCC /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				5CA6B0612FC6D8F9006DFCCC /* Qeditor.app */,
+				5CA6B0612FC6D8F9006DFCCC /* MuseEditor.app */,
 				5CA6B0712FC6D8FA006DFCCC /* QeditorTests.xctest */,
 				5CA6B07B2FC6D8FA006DFCCC /* QeditorUITests.xctest */,
 			);
@@ -197,8 +197,8 @@
 				5CA6B0D22FE2A000006DFCCC /* SwiftTerm */,
 				4D400004B6087AD73D48973E /* SomeIMSharedSession */,
 			);
-			productName = Qeditor;
-			productReference = 5CA6B0612FC6D8F9006DFCCC /* Qeditor.app */;
+			productName = MuseEditor;
+			productReference = 5CA6B0612FC6D8F9006DFCCC /* MuseEditor.app */;
 			productType = "com.apple.product-type.application";
 		};
 		5CA6B0702FC6D8FA006DFCCC /* QeditorTests */ = {
@@ -393,7 +393,7 @@
 				CODE_SIGN_ENTITLEMENTS = Qeditor/Qeditor.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 436;
+				CURRENT_PROJECT_VERSION = 438;
 				DEVELOPMENT_TEAM = ZH2S7D6PL6;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -406,18 +406,19 @@
 					"$(SRCROOT)/Vendor/iossdk/AIPipe",
 				);
 				INFOPLIST_FILE = Qeditor/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Qeditor;
-				INFOPLIST_KEY_CFBundleName = Qeditor;
+				INFOPLIST_KEY_CFBundleDisplayName = MuseEditor;
+				INFOPLIST_KEY_CFBundleName = MuseEditor;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				LIBRARY_SEARCH_PATHS = "$(inherited)";
-				MARKETING_VERSION = "2.4.0-rc4";
+				MARKETING_VERSION = "2.6.0-rc1";
 				OTHER_LDFLAGS = "$(inherited)";
 				PRODUCT_BUNDLE_IDENTIFIER = im.some.qeditor;
-				PRODUCT_NAME = Qeditor;
+				PRODUCT_MODULE_NAME = Qeditor;
+				PRODUCT_NAME = MuseEditor;
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -438,7 +439,7 @@
 				CODE_SIGN_ENTITLEMENTS = Qeditor/Qeditor.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 436;
+				CURRENT_PROJECT_VERSION = 438;
 				DEVELOPMENT_TEAM = ZH2S7D6PL6;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -451,18 +452,19 @@
 					"$(SRCROOT)/Vendor/iossdk/AIPipe",
 				);
 				INFOPLIST_FILE = Qeditor/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Qeditor;
-				INFOPLIST_KEY_CFBundleName = Qeditor;
+				INFOPLIST_KEY_CFBundleDisplayName = MuseEditor;
+				INFOPLIST_KEY_CFBundleName = MuseEditor;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				LIBRARY_SEARCH_PATHS = "$(inherited)";
-				MARKETING_VERSION = "2.4.0-rc4";
+				MARKETING_VERSION = "2.6.0-rc1";
 				OTHER_LDFLAGS = "$(inherited)";
 				PRODUCT_BUNDLE_IDENTIFIER = im.some.qeditor;
-				PRODUCT_NAME = Qeditor;
+				PRODUCT_MODULE_NAME = Qeditor;
+				PRODUCT_NAME = MuseEditor;
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -599,11 +601,11 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 436;
+				CURRENT_PROJECT_VERSION = 438;
 				DEVELOPMENT_TEAM = ZH2S7D6PL6;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 13.7;
-				MARKETING_VERSION = "2.4.0-rc4";
+				MARKETING_VERSION = "2.6.0-rc1";
 				PRODUCT_BUNDLE_IDENTIFIER = im.some.qeditor.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -611,7 +613,7 @@
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Qeditor.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Qeditor";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MuseEditor.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MuseEditor";
 			};
 			name = Debug;
 		};
@@ -620,11 +622,11 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 436;
+				CURRENT_PROJECT_VERSION = 438;
 				DEVELOPMENT_TEAM = ZH2S7D6PL6;
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 13.7;
-				MARKETING_VERSION = "2.4.0-rc4";
+				MARKETING_VERSION = "2.6.0-rc1";
 				PRODUCT_BUNDLE_IDENTIFIER = im.some.qeditor.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -632,7 +634,7 @@
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Qeditor.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Qeditor";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MuseEditor.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MuseEditor";
 			};
 			name = Release;
 		};
@@ -640,10 +642,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 436;
+				CURRENT_PROJECT_VERSION = 438;
 				DEVELOPMENT_TEAM = ZH2S7D6PL6;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = "2.4.0-rc4";
+				MARKETING_VERSION = "2.6.0-rc1";
 				PRODUCT_BUNDLE_IDENTIFIER = im.some.qeditor.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -659,10 +661,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 436;
+				CURRENT_PROJECT_VERSION = 438;
 				DEVELOPMENT_TEAM = ZH2S7D6PL6;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = "2.4.0-rc4";
+				MARKETING_VERSION = "2.6.0-rc1";
 				PRODUCT_BUNDLE_IDENTIFIER = im.some.qeditor.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;

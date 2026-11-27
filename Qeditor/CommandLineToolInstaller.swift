@@ -2,97 +2,147 @@
 //  CommandLineToolInstaller.swift
 //  Qeditor
 //
-//  Installs the small shell entry point (`qe`) used to open files in Qeditor
-//  from Terminal.
+//  Installs the `muse-editor` shell entry point and maintains existing `qe` installations.
 //
 
+import CryptoKit
 import Foundation
 
-enum CommandLineToolInstallState: Equatable {
+nonisolated enum CommandLineToolInstallState: Equatable {
     case installed
     case needsUpdate
     case notInstalled
+    case occupied
 }
 
 enum CommandLineToolInstaller {
     enum InstallError: LocalizedError {
         case missingAppBundle
-        case installerFailed(String)
+        case occupied(URL)
 
         var errorDescription: String? {
             switch self {
             case .missingAppBundle:
-                return "Could not locate the Qeditor app bundle."
-            case .installerFailed(let message):
-                return message.isEmpty ? "The command line tool could not be installed." : message
+                return String(localized: "settings.tools.cli-missing-app", defaultValue: "Could not locate the MuseEditor app bundle.")
+            case .occupied(let url):
+                return L10n.Settings.Tools.occupiedAt(url.path)
             }
         }
     }
 
-    nonisolated static var toolName: String { "qe" }
-    nonisolated static var installURL: URL {
+    nonisolated static let toolName = "muse-editor"
+    nonisolated static let legacyToolName = "qe"
+    nonisolated private static let ownershipMarker = "# Installed by MuseEditor (im.some.qeditor)"
+    nonisolated private static let legacyScriptDigests: Set<String> = [
+        "0b5d403914be6ca76393953afca531b40aa6776bd266104d6b248705830c5273", // 2.2, open only
+        "84af1a0beacfea18b94bd25a81a4591def134c8575d57e964dbd37374552b2c7" // 2.4, with wait
+    ]
+
+    nonisolated private static var installDirectory: URL {
         FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent(".local/bin/qe")
+            .appendingPathComponent(".local/bin", isDirectory: true)
     }
 
-    nonisolated static func install(appBundleURL: URL = Bundle.main.bundleURL) throws {
-        guard appBundleURL.pathExtension == "app" else {
-            throw InstallError.missingAppBundle
-        }
+    nonisolated static var installURL: URL {
+        installDirectory.appendingPathComponent(toolName)
+    }
 
+    nonisolated static func install(
+        appBundleURL: URL = Bundle.main.bundleURL,
+        directory: URL = installDirectory
+    ) throws {
+        try validateAppBundle(appBundleURL)
+        let script = scriptContent(appBundleURL: appBundleURL)
+        let primaryURL = directory.appendingPathComponent(toolName)
+        let legacyURL = directory.appendingPathComponent(legacyToolName)
+        guard state(at: primaryURL, script: script) != .occupied else {
+            throw InstallError.occupied(primaryURL)
+        }
+        try writeScript(script, to: primaryURL)
+        if state(at: legacyURL, script: script) == .needsUpdate {
+            try writeScript(script, to: legacyURL)
+        }
+    }
+
+    /// Refresh only app-owned scripts. A clean launch never installs a new command.
+    nonisolated static func refreshExistingInstallation(
+        appBundleURL: URL = Bundle.main.bundleURL,
+        directory: URL = installDirectory
+    ) throws {
+        let script = scriptContent(appBundleURL: appBundleURL)
+        let primaryURL = directory.appendingPathComponent(toolName)
+        let legacyURL = directory.appendingPathComponent(legacyToolName)
+        let legacyState = state(at: legacyURL, script: script)
+        let primaryState = state(at: primaryURL, script: script)
+        let hasLegacyInstallation = legacyState == .installed || legacyState == .needsUpdate
+        let shouldWritePrimary = primaryState == .needsUpdate || (primaryState == .notInstalled && hasLegacyInstallation)
+        guard shouldWritePrimary || legacyState == .needsUpdate else { return }
+        try validateAppBundle(appBundleURL)
+        if legacyState == .needsUpdate {
+            try writeScript(script, to: legacyURL)
+        }
+        if shouldWritePrimary {
+            try writeScript(script, to: primaryURL)
+        }
+    }
+
+    nonisolated private static func validateAppBundle(_ appBundleURL: URL) throws {
+        guard appBundleURL.pathExtension == "app" else { throw InstallError.missingAppBundle }
+    }
+
+    nonisolated private static func writeScript(_ script: String, to url: URL) throws {
+        let fileManager = FileManager.default
+        try fileManager.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try script.write(to: url, atomically: true, encoding: .utf8)
+        try fileManager.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
+    }
+
+    nonisolated static func installState(
+        appBundleURL: URL = Bundle.main.bundleURL,
+        directory: URL = installDirectory
+    ) -> CommandLineToolInstallState {
+        state(at: directory.appendingPathComponent(toolName), script: scriptContent(appBundleURL: appBundleURL))
+    }
+
+    nonisolated private static func state(at url: URL, script: String) -> CommandLineToolInstallState {
+        let fileManager = FileManager.default
+        let attributes: [FileAttributeKey: Any]
         do {
-            try writeScriptDirectly(appBundleURL: appBundleURL)
-            return
-        } catch {
-            try writeScriptThroughUserShell(appBundleURL: appBundleURL)
-        }
-    }
-
-    nonisolated private static func writeScriptDirectly(appBundleURL: URL) throws {
-        let directoryURL = installURL.deletingLastPathComponent()
-        try FileManager.default.createDirectory(
-            at: directoryURL,
-            withIntermediateDirectories: true
-        )
-        try scriptContent(appBundleURL: appBundleURL)
-            .write(to: installURL, atomically: true, encoding: .utf8)
-        try FileManager.default.setAttributes(
-            [.posixPermissions: 0o755],
-            ofItemAtPath: installURL.path
-        )
-    }
-
-    nonisolated private static func writeScriptThroughUserShell(appBundleURL: URL) throws {
-        let tempURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("qeditor-cli-\(UUID().uuidString)")
-        try scriptContent(appBundleURL: appBundleURL)
-            .write(to: tempURL, atomically: true, encoding: .utf8)
-        defer { try? FileManager.default.removeItem(at: tempURL) }
-
-        let installCommand = """
-        /bin/mkdir -p \(singleQuotedShellString(installURL.deletingLastPathComponent().path))
-        /bin/cp \(singleQuotedShellString(tempURL.path)) \(singleQuotedShellString(installURL.path))
-        /bin/chmod 755 \(singleQuotedShellString(installURL.path))
-        """
-
-        try runUserShellScript(installCommand)
-    }
-
-    nonisolated static func installState(appBundleURL: URL = Bundle.main.bundleURL) -> CommandLineToolInstallState {
-        guard FileManager.default.fileExists(atPath: installURL.path) else {
+            attributes = try fileManager.attributesOfItem(atPath: url.path)
+        } catch let error as CocoaError where error.code == .fileNoSuchFile || error.code == .fileReadNoSuchFile {
             return .notInstalled
+        } catch {
+            return .occupied
         }
 
-        guard let installedContent = try? String(contentsOf: installURL, encoding: .utf8),
-              installedContent == scriptContent(appBundleURL: appBundleURL),
-              FileManager.default.isExecutableFile(atPath: installURL.path) else {
+        guard attributes[.type] as? FileAttributeType == .typeRegular,
+              let installed = try? String(contentsOf: url, encoding: .utf8) else {
+            return .occupied
+        }
+        if installed == script && fileManager.isExecutableFile(atPath: url.path) {
+            return .installed
+        }
+        if installed.hasPrefix("#!/bin/zsh\n\(ownershipMarker)\n") ||
+            (url.lastPathComponent == legacyToolName && isLegacyScript(installed)) {
             return .needsUpdate
         }
-
-        return .installed
+        return .occupied
     }
 
-    /// `qe -w` 等待时的轮询间隔、等待 Qeditor 确认收到的上限、以及文件迟迟
+    nonisolated private static func isLegacyScript(_ script: String) -> Bool {
+        guard script.hasPrefix("#!/bin/zsh\nset -e\n\napp_path='/Applications/Qeditor.app'\n") else { return false }
+        // The shipped templates interpolate the installed app and wait directory paths.
+        // Compare all other lines to the known versions so same-name scripts are left alone.
+        let normalized = script.components(separatedBy: "\n").map { line in
+            if line.hasPrefix("  app_path=") { return "  app_path=<path>" }
+            if line.hasPrefix("wait_dir=") { return "wait_dir=<path>" }
+            return line
+        }.joined(separator: "\n")
+        let digest = SHA256.hash(data: Data(normalized.utf8)).map { String(format: "%02x", $0) }.joined()
+        return legacyScriptDigests.contains(digest)
+    }
+
+    /// `muse-editor -w` 等待时的轮询间隔、等待 MuseEditor 确认收到的上限、以及文件迟迟
     /// 没打开时提示用户的时机。协议细节见 `QeWaitCoordinator.swift`。
     nonisolated static let waitPollInterval = "0.2"
     nonisolated static let waitAcknowledgeTimeoutSeconds = 30
@@ -102,21 +152,29 @@ enum CommandLineToolInstaller {
         appBundleURL: URL = Bundle.main.bundleURL,
         waitDirectory: URL = QeWaitCoordinator.defaultDirectory
     ) -> String {
-        let preferredAppPath = "/Applications/Qeditor.app"
+        let preferredAppPath = "/Applications/MuseEditor.app"
         let fallbackAppPath = appBundleURL.path
+        let bundleIdentifier = "im.some.qeditor"
 
         // 原始字符串：脚本里的 `$'\n'` 等反斜杠要原样落进 zsh。
         return #"""
         #!/bin/zsh
+        \#(ownershipMarker)
         set -e
 
         app_path=\#(singleQuotedShellString(preferredAppPath))
         if [[ ! -d "$app_path" ]]; then
           app_path=\#(singleQuotedShellString(fallbackAppPath))
         fi
+        if [[ -d "$app_path" ]]; then
+          app_args=(-a "$app_path")
+        else
+          app_args=(-b \#(singleQuotedShellString(bundleIdentifier)))
+        fi
 
-        # qe -w / qe --wait：打开后阻塞，直到 Qeditor 里对应的标签或窗口关闭。
-        # 命令名以 _wait 结尾（例如软链 qe_wait）时默认等待，便于写进 $EDITOR。
+        command_name="${0:t}"
+        # -w / --wait：打开后阻塞，直到 MuseEditor 里对应的标签或窗口关闭。
+        # 命令名以 _wait 结尾（例如软链 muse-editor_wait 或 qe_wait）时默认等待。
         wait_mode=0
         if [[ "${0:t}" == *_wait ]]; then
           wait_mode=1
@@ -136,16 +194,16 @@ enum CommandLineToolInstaller {
 
         if [[ ${#targets} -eq 0 ]]; then
           if [[ $wait_mode -eq 1 ]]; then
-            print -u2 -- "usage: qe -w <file>..."
+            print -u2 -- "usage: $command_name -w <file>..."
             exit 2
           fi
-          exec /usr/bin/open -a "$app_path"
+          exec /usr/bin/open "${app_args[@]}"
         fi
 
         if [[ $wait_mode -eq 0 ]]; then
           for target in "${targets[@]}"; do
             if [[ "$target" == *"://"* ]]; then
-              /usr/bin/open -a "$app_path" "$target"
+              /usr/bin/open "${app_args[@]}" "$target"
               continue
             fi
 
@@ -155,13 +213,13 @@ enum CommandLineToolInstaller {
 
             # 用 macOS 原生的 document-open 事件传路径：AppDelegate 收得到，
             # 且不依赖当前有没有已经打开的编辑器窗口。
-            /usr/bin/open -a "$app_path" "$target"
+            /usr/bin/open "${app_args[@]}" "$target"
           done
           exit 0
         fi
 
         # ---- wait mode ------------------------------------------------------
-        # 每个文件一张票据：path=<realpath> + client=<本进程 PID>。Qeditor 收到后
+        # 每个文件一张票据：path=<realpath> + client=<本进程 PID>。MuseEditor 收到后
         # 写回 editor=<PID>，打开后写 opened=1，关闭后删除票据。
         wait_dir=\#(singleQuotedShellString(waitDirectory.path))
         poll_interval=\#(waitPollInterval)
@@ -180,7 +238,7 @@ enum CommandLineToolInstaller {
         trap 'cleanup; exit 129' HUP
 
         fail() {
-          print -u2 -- "qe: $1"
+          print -u2 -- "${command_name}:$1"
           cleanup
           exit 1
         }
@@ -189,7 +247,7 @@ enum CommandLineToolInstaller {
         started_at=$SECONDS
         for target in "${targets[@]}"; do
           if [[ "$target" == *"://"* ]]; then
-            /usr/bin/open -a "$app_path" "$target"
+            /usr/bin/open "${app_args[@]}" "$target"
             continue
           fi
 
@@ -208,8 +266,8 @@ enum CommandLineToolInstaller {
           /bin/mv -f -- "$wait_dir/.$token.tmp" "$ticket"
           tickets+=("$ticket")
 
-          if ! /usr/bin/open -a "$app_path" "$target"; then
-            fail "could not open $target in Qeditor"
+          if ! /usr/bin/open "${app_args[@]}" "$target"; then
+            fail "could not open $target in MuseEditor"
           fi
         done
 
@@ -217,7 +275,7 @@ enum CommandLineToolInstaller {
         while [[ ${#tickets} -gt 0 ]]; do
           pending=()
           for ticket in "${tickets[@]}"; do
-            # 票据被 Qeditor 删除 = 文档已关闭。
+            # 票据被 MuseEditor 删除 = 文档已关闭。
             [[ -e "$ticket" ]] || continue
             content=""
             { content="$(<"$ticket")" } 2>/dev/null || continue
@@ -233,12 +291,12 @@ enum CommandLineToolInstaller {
 
             if [[ -z "$editor" ]]; then
               if (( SECONDS - started_at > acknowledge_timeout )); then
-                fail "Qeditor did not respond; make sure it is up to date and running"
+                fail "MuseEditor did not respond; make sure it is up to date and running"
               fi
             elif ! kill -0 "$editor" 2>/dev/null; then
-              fail "Qeditor quit before $ticket_path was closed"
+              fail "MuseEditor quit before $ticket_path was closed"
             elif [[ "$opened" != 1 && $hinted -eq 0 ]] && (( SECONDS - started_at > open_hint_after )); then
-              print -u2 -- "qe: still waiting for Qeditor to open $ticket_path (Ctrl-C to cancel)"
+              print -u2 -- "${command_name}:still waiting for MuseEditor to open $ticket_path (Ctrl-C to cancel)"
               hinted=1
             fi
             pending+=("$ticket")
@@ -256,30 +314,4 @@ enum CommandLineToolInstaller {
         "'\(value.replacingOccurrences(of: "'", with: "'\\''"))'"
     }
 
-    nonisolated private static func runUserShellScript(_ shellScript: String) throws {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-        process.arguments = [
-            "-e",
-            "do shell script \(appleScriptStringLiteral(shellScript))"
-        ]
-        let output: EditorSubprocess.Output
-        do {
-            output = try EditorSubprocess.runSynchronously(process, timeout: 120)
-        } catch {
-            throw InstallError.installerFailed(error.localizedDescription)
-        }
-        guard output.exitStatus == 0, !output.timedOut else {
-            let message = output.stderrText.trimmingCharacters(in: .whitespacesAndNewlines)
-            throw InstallError.installerFailed(message)
-        }
-    }
-
-    nonisolated private static func appleScriptStringLiteral(_ value: String) -> String {
-        let escaped = value
-            .replacingOccurrences(of: "\\", with: "\\\\")
-            .replacingOccurrences(of: "\"", with: "\\\"")
-            .replacingOccurrences(of: "\n", with: "\\n")
-        return "\"\(escaped)\""
-    }
 }

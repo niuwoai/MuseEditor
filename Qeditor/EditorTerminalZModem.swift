@@ -130,7 +130,7 @@ final class TerminalZModemTransferTicket: @unchecked Sendable {
         let outcome = TerminalZModemTransferOutcome(
             direction: direction,
             succeeded: false,
-            message: "Qeditor ZMODEM did not receive a matching remote handshake within \(Self.timeoutText(handshakeTimeout)); no completed transfer was confirmed.",
+            message: "MuseEditor ZMODEM did not receive a matching remote handshake within \(Self.timeoutText(handshakeTimeout)); no completed transfer was confirmed.",
             transferredByteCount: 0
         )
         let pendingWaiters: [CheckedContinuation<TerminalZModemTransferOutcome, Never>]
@@ -186,7 +186,7 @@ final class TerminalZModemTransferTicket: @unchecked Sendable {
         TerminalZModemTransferOutcome(
             direction: direction,
             succeeded: false,
-            message: "Waiting for Qeditor ZMODEM completion was cancelled; the transfer was not confirmed complete.",
+            message: "Waiting for MuseEditor ZMODEM completion was cancelled; the transfer was not confirmed complete.",
             transferredByteCount: 0
         )
     }
@@ -439,7 +439,7 @@ final class TerminalZModemBridge {
                 TerminalZModemTransferOutcome(
                     direction: previousTicket.direction,
                     succeeded: false,
-                    message: "Qeditor ZMODEM path selection was replaced before its transfer started.",
+                    message: "MuseEditor ZMODEM path selection was replaced before its transfer started.",
                     transferredByteCount: 0
                 )
             )
@@ -517,7 +517,7 @@ final class TerminalZModemBridge {
         let ticket = preparedTicket
         preparedTicket = nil
         if let ticket, selectedPath == nil {
-            let message = "Qeditor ZMODEM received a \(Self.directionLabel(start.direction)) handshake that did not match the prepared local path."
+            let message = "MuseEditor ZMODEM received a \(Self.directionLabel(start.direction)) handshake that did not match the prepared local path."
             ticket.finish(
                 TerminalZModemTransferOutcome(
                     direction: ticket.direction,
@@ -559,7 +559,7 @@ final class TerminalZModemBridge {
                 files = Self.chooseUploadFiles()
             }
             guard let files, !files.isEmpty else {
-                abandonStart(message: "Qeditor ZMODEM upload cancelled.")
+                abandonStart(message: "MuseEditor ZMODEM upload cancelled.")
                 return
             }
             beginProcess(
@@ -578,7 +578,7 @@ final class TerminalZModemBridge {
                 directory = Self.chooseDownloadDirectory()
             }
             guard let directory else {
-                abandonStart(message: "Qeditor ZMODEM download cancelled.")
+                abandonStart(message: "MuseEditor ZMODEM download cancelled.")
                 return
             }
             beginProcess(
@@ -643,11 +643,11 @@ final class TerminalZModemBridge {
             startProgressTimer()
             let verb = start.direction == .downloadFromRemote ? "receiving" : "sending"
             terminalView.displayZModemStatus(
-                "Qeditor ZMODEM \(verb) via local lrzsz… press Ctrl+C to cancel."
+                "MuseEditor ZMODEM \(verb) via local lrzsz… press Ctrl+C to cancel."
             )
         } catch {
             abandonStart(
-                message: "Qeditor ZMODEM failed to start local lrzsz: \(error.localizedDescription)"
+                message: "MuseEditor ZMODEM failed to start local lrzsz: \(error.localizedDescription)"
             )
         }
     }
@@ -666,18 +666,18 @@ final class TerminalZModemBridge {
         let message: String
         switch finished.endReason {
         case .userCancelled:
-            message = "Qeditor ZMODEM cancelled by Ctrl+C; local lrzsz stopped and remote asked to abort."
+            message = "MuseEditor ZMODEM cancelled by Ctrl+C; local lrzsz stopped and remote asked to abort."
         case .timedOut:
-            message = "Qeditor ZMODEM timed out after \(Int(finished.idleTimeout))s without data; transfer aborted."
+            message = "MuseEditor ZMODEM timed out after \(Int(finished.idleTimeout))s without data; transfer aborted."
         case .stalledLocalProcess:
-            message = "Qeditor ZMODEM aborted: the local lrzsz process stopped consuming data."
+            message = "MuseEditor ZMODEM aborted: the local lrzsz process stopped consuming data."
         case .remoteWriteFailed:
-            message = "Qeditor ZMODEM aborted: ordered PTY delivery failed before all protocol bytes were written."
+            message = "MuseEditor ZMODEM aborted: ordered PTY delivery failed before all protocol bytes were written."
         case .none:
             if let exitCode, exitCode != 0 {
-                message = "Qeditor ZMODEM finished with exit code \(exitCode) (\(transferredText) transferred)."
+                message = "MuseEditor ZMODEM finished with exit code \(exitCode) (\(transferredText) transferred)."
             } else {
-                message = "Qeditor ZMODEM complete: \(transferredText) in \(String(format: "%.1f", elapsed))s."
+                message = "MuseEditor ZMODEM complete: \(transferredText) in \(String(format: "%.1f", elapsed))s."
             }
         }
         let completedNormally: Bool
@@ -781,7 +781,7 @@ final class TerminalZModemBridge {
         let text = ByteCountFormatter.string(fromByteCount: Int64(count), countStyle: .file)
         let arrow = sessionDirection == .downloadFromRemote ? "⇣" : "⇡"
         terminalView?.displayZModemTransientStatus(
-            "\r\u{1B}[2K[Qeditor ZMODEM \(arrow) \(text)]"
+            "\r\u{1B}[2K[MuseEditor ZMODEM \(arrow) \(text)]"
         )
     }
 
@@ -802,7 +802,7 @@ final class TerminalZModemBridge {
         case .downloadFromRemote:
             command = "rz"
         }
-        return "Qeditor ZMODEM needs local `\(command)`. Install lrzsz on this Mac, for example: `brew install lrzsz`."
+        return "MuseEditor ZMODEM needs local `\(command)`. Install lrzsz on this Mac, for example: `brew install lrzsz`."
     }
 
     private static func directionLabel(_ direction: TerminalZModemDirection) -> String {
