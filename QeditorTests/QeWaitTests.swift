@@ -409,7 +409,7 @@ struct QeWaitTests {
         #expect(try FileManager.default.destinationOfSymbolicLink(atPath: primaryURL.path) == "not-installed")
     }
 
-    @Test("me routes missing files without creating them and preserves native opening", arguments: [false, true])
+    @Test("me creates a missing file before native opening", arguments: [false, true])
     @MainActor
     func scriptRoutesMissingFiles(wait: Bool) throws {
         let directory = try makeTempDirectory("cli-draft-routing")
@@ -430,8 +430,7 @@ struct QeWaitTests {
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: mockOpen.path)
         try CommandLineToolInstaller.scriptContent(
             waitDirectory: waitDirectory,
-            openExecutableURL: mockOpen,
-            appRunningExecutableURL: URL(fileURLWithPath: "/usr/bin/true")
+            openExecutableURL: mockOpen
         ).write(to: launcher, atomically: true, encoding: .utf8)
 
         func run(_ path: String) throws -> (Int32, String) {
@@ -452,14 +451,14 @@ struct QeWaitTests {
         let file = directory.appendingPathComponent(filename)
         let (status, output) = try run(filename)
         #expect(status == 0)
-        let callbackLine = try #require(output.split(separator: "\n").first { $0.hasPrefix("qeditor://") })
-        let callback = try #require(URL(string: String(callbackLine)))
-        let parsed = try #require(QeditorExternalURLParser.fileURL(fromOpenURL: callback))
-        #expect(QeWaitPath.canonicalPath(parsed.path) == QeWaitPath.canonicalPath(file.path))
-        #expect(!FileManager.default.fileExists(atPath: file.path))
+        let openedPath = try #require(output.split(separator: "\n").first)
+        #expect(QeWaitPath.canonicalPath(String(openedPath)) == QeWaitPath.canonicalPath(file.path))
+        #expect(FileManager.default.fileExists(atPath: file.path))
+        #expect(try String(contentsOf: file, encoding: .utf8).isEmpty)
         if wait {
             #expect(output.contains("path=\(QeWaitPath.canonicalPath(file.path))"))
         }
+        try FileManager.default.removeItem(at: file)
 
         try Data("already here".utf8).write(to: file)
         let (existingStatus, existingOutput) = try run(file.path)
@@ -470,7 +469,6 @@ struct QeWaitTests {
         let (invalidStatus, invalidOutput) = try run("not-a-folder/new.md")
         #expect(invalidStatus == 1)
         #expect(invalidOutput.contains("the parent folder does not exist"))
-        #expect(!invalidOutput.contains("qeditor://"))
         if wait {
             #expect(try FileManager.default.contentsOfDirectory(atPath: waitDirectory.path).isEmpty)
         }
@@ -485,8 +483,7 @@ struct QeWaitTests {
         )
         #expect(script.contains("-w|--wait) wait_mode=1"))
         #expect(script.contains("*_wait"))
-        #expect(script.contains("ensure_app_launched"))
-        #expect(script.contains("qeditor://open?path=$encoded"))
+        #expect(script.contains(": > \"$target\""))
         #expect(script.contains("wait_dir='/tmp/Qeditor Wait'\\''s Dir'"))
         #expect(script.contains("resolved=\"${target:A}\""))
         #expect(script.contains("$'\\n'"))
