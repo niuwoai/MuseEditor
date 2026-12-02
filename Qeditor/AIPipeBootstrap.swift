@@ -33,8 +33,11 @@ final class QeditorAppDelegate: NSObject, NSApplicationDelegate {
 
     func application(_ application: NSApplication, open urls: [URL]) {
         for url in urls {
-            guard let fileURL = QeditorExternalURLParser.fileURL(fromOpenURL: url) else { continue }
-            NSWorkspace.shared.open(fileURL)
+            if url.isFileURL {
+                NSWorkspace.shared.open(url)
+            } else {
+                QeditorExternalOpenRouter.shared.enqueue(url)
+            }
         }
     }
 

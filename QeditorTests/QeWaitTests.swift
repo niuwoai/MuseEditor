@@ -224,6 +224,34 @@ struct QeWaitTests {
         #expect(!FileManager.default.fileExists(atPath: unrelated.path))
     }
 
+    @Test("wait ticket tracks an unsaved draft before and after its first save", arguments: [false, true])
+    @MainActor
+    func waitForNewFileDraft(save: Bool) throws {
+        let directory = try makeTempDirectory("new-draft-wait")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let ticketDirectory = directory.appendingPathComponent("tickets", isDirectory: true)
+        let file = directory.appendingPathComponent("new #+%.md")
+        let pid = getpid()
+        let coordinator = QeWaitCoordinator(directory: ticketDirectory, currentPID: pid)
+        coordinator.start()
+        let ticket = try writeTicket(QeWaitTicket(path: file.path, clientPID: pid), in: ticketDirectory)
+        let state = AppState()
+        coordinator.track(state)
+
+        state.openExternalURL(file, opensMissingFileAsDraft: true)
+        #expect(readTicket(ticket)?.isOpened == true)
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+        if save {
+            state.fileContent = "first save\n"
+            state.isEdited = true
+            #expect(state.saveCurrentFile())
+            #expect(readTicket(ticket)?.isOpened == true)
+        }
+        state.closeActiveTab()
+        #expect(!FileManager.default.fileExists(atPath: ticket.path))
+        #expect(FileManager.default.fileExists(atPath: file.path) == save)
+    }
+
     @Test("coordinator releases pending waiters on termination")
     @MainActor
     func coordinatorTermination() throws {
@@ -381,6 +409,73 @@ struct QeWaitTests {
         #expect(try FileManager.default.destinationOfSymbolicLink(atPath: primaryURL.path) == "not-installed")
     }
 
+    @Test("me routes missing files without creating them and preserves native opening", arguments: [false, true])
+    @MainActor
+    func scriptRoutesMissingFiles(wait: Bool) throws {
+        let directory = try makeTempDirectory("cli-draft-routing")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let launcher = directory.appendingPathComponent("me")
+        let mockOpen = directory.appendingPathComponent("mock-open")
+        let waitDirectory = directory.appendingPathComponent("tickets", isDirectory: true)
+        let ticketPath = CommandLineToolInstaller.singleQuotedShellString(waitDirectory.path)
+        let mock = #"""
+        #!/bin/zsh
+        print -r -- "${@[-1]}"
+        for ticket in \#(ticketPath)/*.qewait(N); do
+          print -r -- "$(<"$ticket")"
+          /bin/rm -f -- "$ticket"
+        done
+        """#
+        try mock.write(to: mockOpen, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: mockOpen.path)
+        try CommandLineToolInstaller.scriptContent(
+            waitDirectory: waitDirectory,
+            openExecutableURL: mockOpen,
+            appRunningExecutableURL: URL(fileURLWithPath: "/usr/bin/true")
+        ).write(to: launcher, atomically: true, encoding: .utf8)
+
+        func run(_ path: String) throws -> (Int32, String) {
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: "/bin/zsh")
+            process.arguments = [launcher.path] + (wait ? ["-w"] : []) + [path]
+            process.currentDirectoryURL = directory
+            let output = Pipe()
+            process.standardOutput = output
+            process.standardError = output
+            try process.run()
+            let text = String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+            process.waitUntilExit()
+            return (process.terminationStatus, text)
+        }
+
+        let filename = "新文档 #+&%.md"
+        let file = directory.appendingPathComponent(filename)
+        let (status, output) = try run(filename)
+        #expect(status == 0)
+        let callbackLine = try #require(output.split(separator: "\n").first { $0.hasPrefix("qeditor://") })
+        let callback = try #require(URL(string: String(callbackLine)))
+        let parsed = try #require(QeditorExternalURLParser.fileURL(fromOpenURL: callback))
+        #expect(QeWaitPath.canonicalPath(parsed.path) == QeWaitPath.canonicalPath(file.path))
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+        if wait {
+            #expect(output.contains("path=\(QeWaitPath.canonicalPath(file.path))"))
+        }
+
+        try Data("already here".utf8).write(to: file)
+        let (existingStatus, existingOutput) = try run(file.path)
+        #expect(existingStatus == 0)
+        #expect(existingOutput.split(separator: "\n").first == Substring(file.path))
+        #expect(try String(contentsOf: file, encoding: .utf8) == "already here")
+
+        let (invalidStatus, invalidOutput) = try run("not-a-folder/new.md")
+        #expect(invalidStatus == 1)
+        #expect(invalidOutput.contains("the parent folder does not exist"))
+        #expect(!invalidOutput.contains("qeditor://"))
+        if wait {
+            #expect(try FileManager.default.contentsOfDirectory(atPath: waitDirectory.path).isEmpty)
+        }
+    }
+
     @Test("me script parses -w/--wait and is valid zsh")
     func scriptSupportsWait() throws {
         let waitDirectory = URL(fileURLWithPath: "/tmp/Qeditor Wait's Dir", isDirectory: true)
@@ -390,6 +485,8 @@ struct QeWaitTests {
         )
         #expect(script.contains("-w|--wait) wait_mode=1"))
         #expect(script.contains("*_wait"))
+        #expect(script.contains("ensure_app_launched"))
+        #expect(script.contains("qeditor://open?path=$encoded"))
         #expect(script.contains("wait_dir='/tmp/Qeditor Wait'\\''s Dir'"))
         #expect(script.contains("resolved=\"${target:A}\""))
         #expect(script.contains("$'\\n'"))

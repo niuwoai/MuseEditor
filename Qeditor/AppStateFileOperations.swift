@@ -187,6 +187,9 @@ extension AppState {
     }
 
     private func shouldReloadFromDisk(tab: EditorTab, fileURL: URL) -> Bool {
+        if tab.isNewFileDraft {
+            return !tab.isEdited && FileManager.default.fileExists(atPath: fileURL.path)
+        }
         if tab.isEdited {
             return false
         }
@@ -354,6 +357,7 @@ extension AppState {
             }
             tabs[index].savedContent = content
             tabs[index].isEdited = false
+            tabs[index].isNewFileDraft = false
         }
 
         guard isOpenedFile(url) else {
@@ -471,6 +475,15 @@ extension AppState {
 
     // MARK: - File Saving
 
+    nonisolated static func writeEditorContents(_ content: String, to url: URL, creatingDraft: Bool) throws {
+        if creatingDraft {
+            // Another process may have created this path since the draft opened.
+            try Data(content.utf8).write(to: url, options: .withoutOverwriting)
+        } else {
+            try content.write(to: url, atomically: true, encoding: .utf8)
+        }
+    }
+
     /// Writes `fileContent` back to `openedFileURL` using UTF-8 encoding.
     /// On success clears the dirty flag and window indicator and returns `true`.
     /// On failure optionally presents an alert describing the error and returns `false`.
@@ -516,7 +529,8 @@ extension AppState {
             if contentToWrite != fileContent {
                 fileContent = contentToWrite
             }
-            try contentToWrite.write(to: url, atomically: true, encoding: .utf8)
+            let creatingDraft = !updateOpenedURL && activeTab?.isNewFileDraft == true
+            try Self.writeEditorContents(contentToWrite, to: url, creatingDraft: creatingDraft)
             if updateOpenedURL {
                 suppressURLChangeProcessing = true
                 openedFileURL = url
@@ -526,6 +540,7 @@ extension AppState {
                 updateActiveTabAfterURLChange(to: url)
             }
             updateActiveTab { tab in
+                tab.isNewFileDraft = false
                 if tab.savedContent != contentToWrite {
                     tab.savedContentRevision += 1
                 }
@@ -553,10 +568,10 @@ extension AppState {
             }
 
             let alert = NSAlert()
-            alert.messageText = "Save Failed"
-            alert.informativeText = "Could not save \"\(url.lastPathComponent)\": \(error.localizedDescription)"
+            alert.messageText = L10n.CloseTab.saveFailedTitle
+            alert.informativeText = L10n.CloseTab.saveFailedMessage(url.lastPathComponent, error.localizedDescription)
             alert.alertStyle = .critical
-            alert.addButton(withTitle: "OK")
+            alert.addButton(withTitle: L10n.CloseTab.ok)
             alert.runModal()
             return false
         }
@@ -617,12 +632,12 @@ extension AppState {
     }
 
     func persistSession() {
-        let restorableTabs = tabs.filter { !$0.isUntitled }
+        let restorableTabs = tabs.filter { !$0.isUntitled && !$0.isNewFileDraft }
         let session = EditorSessionSnapshot(
             rootDirectoryPath: rootDirectory?.path,
             rootDirectoryBookmarkData: rootDirectory.flatMap { bookmarkData(for: $0) },
             tabPaths: restorableTabs.map(\.url.path),
-            activeTabPath: activeTab?.isUntitled == true ? nil : activeTab?.url.path
+            activeTabPath: restorableTabs.first(where: { $0.id == activeTabID })?.url.path
         )
         SessionStore.save(session)
     }
@@ -731,10 +746,10 @@ extension AppState {
 
     func showFileOperationError(_ message: String) {
         let alert = NSAlert()
-        alert.messageText = "File Operation Failed"
+        alert.messageText = L10n.FileOperation.errorTitle
         alert.informativeText = message
         alert.alertStyle = .warning
-        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: L10n.CloseTab.ok)
         alert.runModal()
     }
 

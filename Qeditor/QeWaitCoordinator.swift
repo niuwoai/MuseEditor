@@ -37,7 +37,7 @@ nonisolated enum QeWaitPath {
     ///   `NSString.standardizingPath`：Foundation 会刻意把 `/private` 前缀
     ///   剥掉，和 qe 里 zsh `${path:A}`（realpath(3)）的结果对不上。
     /// - realpath(3) 在 APFS 上同时把大小写修正为磁盘上的写法。
-    /// - 文件还不存在时（`qe -w new.md` 会新建），只解析最长的已存在前缀，
+    /// - 文件还不存在时（`me -w new.md` 打开草稿），只解析最长的已存在前缀，
     ///   其余路径组件原样拼回。
     nonisolated static func canonicalPath(_ rawPath: String) -> String {
         let standardized = URL(fileURLWithPath: rawPath).standardizedFileURL

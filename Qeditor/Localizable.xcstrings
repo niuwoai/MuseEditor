@@ -18768,6 +18768,26 @@
         }
       }
     },
+    "file-operation.error-title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "File Operation Failed" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Error en la operación de archivo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Échec de l’opération sur le fichier" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ファイル操作に失敗しました" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "文件操作失败" } }
+      }
+    },
+    "file-operation.missing-parent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The parent folder does not exist: %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "La carpeta principal no existe: %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Le dossier parent n’existe pas : %@" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "親フォルダが存在しません：%@" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "上级文件夹不存在：%@" } }
+      }
+    },
     "file-tree.open-in-editor": {
       "extractionState": "manual",
       "localizations": {
