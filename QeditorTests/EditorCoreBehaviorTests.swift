@@ -14,6 +14,7 @@ import SwiftUI
 
 @Suite(.serialized)
 struct EditorCoreBehaviorTests {
+    @MainActor
     init() {
         let keys = [
             "com.willdeep.recentFiles.v1",
@@ -342,13 +343,15 @@ struct EditorCoreBehaviorTests {
         let prefix = String(repeating: "const row = 0;\n", count: 19)
         let suffix = String(repeating: "const row = 1;\n", count: 50)
         var source = prefix + "con\nst item = 2;\n" + suffix
+        var recordBeforeHighlight: (() -> Void)?
         let settings = EditorSettings.default
         let editor = EditorView(
             text: Binding(get: { source }, set: { source = $0 }),
             language: .typescript,
             detectedLanguage: .typescript,
             settings: settings,
-            activeTabID: UUID()
+            activeTabID: UUID(),
+            onEdit: { recordBeforeHighlight?() }
         )
         let host = NSHostingView(rootView: editor)
         let window = NSWindow(
@@ -375,10 +378,18 @@ struct EditorCoreBehaviorTests {
 
         let keywordLocation = prefix.utf16.count
         let caret = NSRange(location: keywordLocation + 3, length: 0)
-        textView.setSelectedRange(NSRange(location: caret.location + 1, length: 0))
+        let positionBeforeDelete = caret.location + 1
+        textView.setSelectedRange(NSRange(location: positionBeforeDelete, length: 0))
         let clip = scroll.contentView
-        clip.scroll(to: NSPoint(x: 0, y: 48))
+        // Use actual TextKit geometry: if the caret is offscreen, AppKit
+        // legitimately scrolls it into view after the native delete.
+        let glyph = layout.glyphIndexForCharacter(at: positionBeforeDelete)
+        let line = layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil)
+            .offsetBy(dx: 0, dy: textView.textContainerOrigin.y)
+        clip.scroll(to: NSPoint(x: clip.bounds.minX, y: line.midY - clip.bounds.height / 2))
         scroll.reflectScrolledClipView(clip)
+        try #require(clip.bounds.minY > 0)
+        try #require(textView.visibleRect.minY <= line.minY && textView.visibleRect.maxY >= line.maxY)
 
         var characterEdits = 0
         let edits = NotificationCenter.default.addObserver(
@@ -392,10 +403,16 @@ struct EditorCoreBehaviorTests {
         }
         defer { NotificationCenter.default.removeObserver(edits) }
 
+        // `onEdit` runs after the native edit has settled and immediately
+        // before the coordinator schedules the asynchronous syntax refresh.
+        var originBeforeHighlight: NSPoint?
+        recordBeforeHighlight = {
+            layout.ensureLayout(for: container)
+            originBeforeHighlight = clip.bounds.origin
+        }
+        defer { recordBeforeHighlight = nil }
         textView.deleteBackward(nil)
         #expect(source == prefix + "const item = 2;\n" + suffix)
-        layout.ensureLayout(for: container)
-        let originAfterDelete = clip.bounds.origin
         var updatedEditor = editor
         updatedEditor.changedLineNumbers = [20]
         host.rootView = updatedEditor
@@ -408,7 +425,9 @@ struct EditorCoreBehaviorTests {
         #expect(storage.attribute(.foregroundColor, at: keywordLocation, effectiveRange: nil) as? NSColor
             == settings.theme.keywordColor)
         #expect(textView.selectedRange() == caret)
-        #expect(clip.bounds.origin == originAfterDelete)
+        let baseline = try #require(originBeforeHighlight)
+        #expect(baseline.y > 0)
+        #expect(clip.bounds.origin == baseline)
         #expect(characterEdits == 1)
         #expect(container.containerSize.width == textView.frame.width - 2 * textView.textContainerInset.width)
     }
