@@ -53954,31 +53954,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installs `muse-editor` into ~/.local/bin. Then `muse-editor file.txt` opens the file here, and `muse-editor .` opens the folder. `muse-editor -w file.txt` waits until you close it, so it works as $EDITOR for git."
+            "value": "Installs `me` into ~/.local/bin. Then `me file.txt` opens the file here, and `me .` opens the folder. `me -w file.txt` waits until you close it, so it works as $EDITOR for git."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instala `muse-editor` en ~/.local/bin. Después, `muse-editor file.txt` abre el archivo aquí y `muse-editor .` abre la carpeta. `muse-editor -w file.txt` espera hasta que lo cierres, así sirve como $EDITOR para git."
+            "value": "Instala `me` en ~/.local/bin. Después, `me file.txt` abre el archivo aquí y `me .` abre la carpeta. `me -w file.txt` espera hasta que lo cierres, así sirve como $EDITOR para git."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installe `muse-editor` dans ~/.local/bin. Ensuite `muse-editor file.txt` ouvre le fichier ici et `muse-editor .` ouvre le dossier. `muse-editor -w file.txt` attend que vous le fermiez : utilisable comme $EDITOR pour git."
+            "value": "Installe `me` dans ~/.local/bin. Ensuite `me file.txt` ouvre le fichier ici et `me .` ouvre le dossier. `me -w file.txt` attend que vous le fermiez : utilisable comme $EDITOR pour git."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "`muse-editor` を ~/.local/bin にインストールします。以降は `muse-editor file.txt` でファイルを、`muse-editor .` でフォルダを開けます。`muse-editor -w file.txt` は閉じるまで待機するので、git の $EDITOR として使えます。"
+            "value": "`me` を ~/.local/bin にインストールします。以降は `me file.txt` でファイルを、`me .` でフォルダを開けます。`me -w file.txt` は閉じるまで待機するので、git の $EDITOR として使えます。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "把 muse-editor 装到 ~/.local/bin。之后 muse-editor file.txt 用 MuseEditor 打开文件，muse-editor . 打开当前目录；muse-editor -w file.txt 会等你关掉该文件才返回，可作为 git 的 $EDITOR。"
+            "value": "把 me 装到 ~/.local/bin。之后 me file.txt 用 MuseEditor 打开文件，me . 打开当前目录；me -w file.txt 会等你关掉该文件才返回，可作为 git 的 $EDITOR。"
           }
         }
       }
@@ -54059,31 +54059,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installed. Try: muse-editor file.txt — add ~/.local/bin to PATH if needed."
+            "value": "Installed. Try: me file.txt — add ~/.local/bin to PATH if needed."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instalado. Prueba: muse-editor file.txt. Añade ~/.local/bin al PATH si es necesario."
+            "value": "Instalado. Prueba: me file.txt. Añade ~/.local/bin al PATH si es necesario."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installé. Essayez : muse-editor file.txt. Ajoutez ~/.local/bin au PATH si nécessaire."
+            "value": "Installé. Essayez : me file.txt. Ajoutez ~/.local/bin au PATH si nécessaire."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "インストールしました。muse-editor file.txt を試してください。必要に応じて ~/.local/bin を PATH に追加してください。"
+            "value": "インストールしました。me file.txt を試してください。必要に応じて ~/.local/bin を PATH に追加してください。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已安装。试试 muse-editor file.txt。如有需要把 ~/.local/bin 加入 PATH。"
+            "value": "已安装。试试 me file.txt。如有需要把 ~/.local/bin 加入 PATH。"
           }
         }
       }
@@ -54216,11 +54216,11 @@
     "settings.tools.cli-occupied": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Another file already exists at %@. Move it to install the command." } },
-        "es": { "stringUnit": { "state": "translated", "value": "Ya hay un archivo en %@. Muévelo para instalar el comando." } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Un autre fichier existe déjà à l’emplacement %@. Déplacez-le pour installer la commande." } },
-        "ja": { "stringUnit": { "state": "translated", "value": "%@ には別のファイルがあります。コマンドをインストールするには、そのファイルを移動してください。" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "%@ 已有其他文件。请将它移走后再安装命令。" } }
+        "en": { "stringUnit": { "state": "translated", "value": "A command or file already exists at %@. MuseEditor did not replace it." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ya existe un comando o archivo en %@. MuseEditor no lo ha reemplazado." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Une commande ou un fichier existe déjà à l’emplacement %@. MuseEditor ne l’a pas remplacé." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "%@ には既存のコマンドまたはファイルがあります。MuseEditor は上書きしていません。" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "%@ 已有命令或文件，MuseEditor 未覆盖它。" } }
       }
     },
     "settings.tools.cli-not-installed": {
@@ -54229,31 +54229,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Install the muse-editor command for Terminal."
+            "value": "Install the me command for Terminal."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instala el comando muse-editor para la Terminal."
+            "value": "Instala el comando me para la Terminal."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installer la commande muse-editor pour le Terminal."
+            "value": "Installer la commande me pour le Terminal."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ターミナル用の muse-editor コマンドをインストールします。"
+            "value": "ターミナル用の me コマンドをインストールします。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "安装终端命令 muse-editor。"
+            "value": "安装终端命令 me。"
           }
         }
       }

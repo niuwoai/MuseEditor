@@ -15,7 +15,9 @@ final class QeditorAppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard !Self.isRunningUnderXCTest else { return }
-        Self.refreshExistingCommandLineToolIfNeeded()
+        Task.detached(priority: .utility) {
+            Self.refreshExistingCommandLineToolIfNeeded()
+        }
         QeWaitCoordinator.shared.start()
         AIPipeBootstrap.initialize()
         PerformanceWatchdog.shared.start(isActive: NSApp.isActive)
@@ -66,7 +68,7 @@ final class QeditorAppDelegate: NSObject, NSApplicationDelegate {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     }
 
-    private static func refreshExistingCommandLineToolIfNeeded() {
+    private nonisolated static func refreshExistingCommandLineToolIfNeeded() {
         do {
             try CommandLineToolInstaller.refreshExistingInstallation()
         } catch {

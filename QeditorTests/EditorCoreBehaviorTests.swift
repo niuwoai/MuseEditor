@@ -686,8 +686,8 @@ struct EditorCoreBehaviorTests {
     func testCommandLineInstallerUsesUserLocalPath() {
         let path = CommandLineToolInstaller.installURL.standardizedFileURL.path
 
-        #expect(path.hasSuffix("/.local/bin/muse-editor"))
-        #expect(CommandLineToolInstaller.toolName == "muse-editor")
+        #expect(path.hasSuffix("/.local/bin/me"))
+        #expect(CommandLineToolInstaller.toolName == "me")
     }
 
     @Test("command line installer shell quoting handles apostrophes")

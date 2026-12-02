@@ -17,7 +17,7 @@ MuseEditor（原 Qeditor）是一个原生、纯本地的 macOS 代码/文本编
 - 内置终端（⌘J）与终端捷径（可录制、可参数化、密码走 Keychain）
 - 文件树、Git 状态标记与分支显示
 - 界面皮肤、工作区壁纸、字体与缩进等编辑器偏好
-- 命令行工具 `muse-editor`（设置 → 终端 → 命令行工具）：`muse-editor file.txt` 打开文件，`muse-editor .` 打开目录，`muse-editor --wait file.txt` 等待文件关闭。此前由应用安装的 `qe` 仍可使用。
+- 命令行工具 `me`（设置 → 终端 → 命令行工具）：`me file.txt` 打开文件，`me .` 打开目录，`me -w file.txt` 等待文件关闭。升级时会保留此前由应用安装的 `muse-editor` 和 `qe`；检测到已有同名命令时不覆盖，也不修改 shell 配置。可用 `command -v me` 确认当前终端解析到的命令。
 - 独立 Sparkle 自动更新通道
 
 ## 语言服务器
@@ -51,4 +51,4 @@ Agent 窗口、侧栏面板、专家圆桌、桌宠、手机网关、Computer Us
 MuseEditor 沿用原 Bundle ID `im.some.qeditor`、应用偏好域和 Sparkle 更新通道（`app_id=qeditor`）。
 它不读取或迁移 Xedit 的设置和用户数据。
 
-当前版本：`2.6.0-rc1`
+当前版本：`2.7.0-rc1`

@@ -243,17 +243,71 @@ struct QeWaitTests {
 
     // MARK: - Shell script
 
-    @Test("fresh installs create only the new command")
+    @Test("fresh installs create only me and expose its wait usage")
     func freshCommandLineInstallation() throws {
         let directory = try makeTempDirectory("fresh-cli")
         defer { try? FileManager.default.removeItem(at: directory) }
         let appURL = URL(fileURLWithPath: "/Applications/MuseEditor.app")
-        #expect(CommandLineToolInstaller.installState(appBundleURL: appURL, directory: directory) == .notInstalled)
-        try CommandLineToolInstaller.refreshExistingInstallation(appBundleURL: appURL, directory: directory)
+        #expect(CommandLineToolInstaller.installState(appBundleURL: appURL, directory: directory, searchPath: "") == .notInstalled)
+        try CommandLineToolInstaller.refreshExistingInstallation(appBundleURL: appURL, directory: directory, searchPath: "")
         #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path).isEmpty)
-        try CommandLineToolInstaller.install(appBundleURL: appURL, directory: directory)
-        #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path) == ["muse-editor"])
-        #expect(CommandLineToolInstaller.installState(appBundleURL: appURL, directory: directory) == .installed)
+        try CommandLineToolInstaller.install(appBundleURL: appURL, directory: directory, searchPath: "")
+        try CommandLineToolInstaller.install(appBundleURL: appURL, directory: directory, searchPath: "")
+        #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path) == ["me"])
+        #expect(CommandLineToolInstaller.installState(appBundleURL: appURL, directory: directory, searchPath: "") == .installed)
+
+        let process = Process()
+        let stderr = Pipe()
+        process.executableURL = directory.appendingPathComponent("me")
+        process.arguments = ["--wait"]
+        process.standardError = stderr
+        try process.run()
+        let message = String(decoding: stderr.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+        process.waitUntilExit()
+        #expect(process.terminationStatus == 2)
+        #expect(message == "usage: me -w <file>...\n")
+    }
+
+    @Test("upgrades an owned muse-editor without creating a qe entry")
+    func upgradesMuseEditorCommand() throws {
+        let directory = try makeTempDirectory("muse-editor-migration")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let appURL = URL(fileURLWithPath: "/Applications/MuseEditor.app")
+        let oldAppURL = URL(fileURLWithPath: "/tmp/MuseEditor.app")
+        let previous = directory.appendingPathComponent("muse-editor")
+        try CommandLineToolInstaller.scriptContent(appBundleURL: oldAppURL).write(to: previous, atomically: true, encoding: .utf8)
+
+        try CommandLineToolInstaller.refreshExistingInstallation(appBundleURL: appURL, directory: directory, searchPath: "")
+        #expect(Set(try FileManager.default.contentsOfDirectory(atPath: directory.path)) == ["me", "muse-editor"])
+        #expect(try String(contentsOf: previous, encoding: .utf8) == CommandLineToolInstaller.scriptContent(appBundleURL: appURL))
+        #expect(FileManager.default.isExecutableFile(atPath: previous.path))
+        #expect(CommandLineToolInstaller.installState(appBundleURL: appURL, directory: directory, searchPath: "") == .installed)
+    }
+
+    @Test("an executable me elsewhere on PATH blocks installation without breaking the older command")
+    func preservesAnotherCommandOnPath() throws {
+        let directory = try makeTempDirectory("muse-editor-conflict")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let competingDirectory = directory.appendingPathComponent("other-bin", isDirectory: true)
+        try FileManager.default.createDirectory(at: competingDirectory, withIntermediateDirectories: false)
+        let competingCommand = competingDirectory.appendingPathComponent("me")
+        let foreignScript = "#!/bin/zsh\nprint foreign"
+        try foreignScript.write(to: competingCommand, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: competingCommand.path)
+        let appURL = URL(fileURLWithPath: "/Applications/MuseEditor.app")
+        let oldAppURL = URL(fileURLWithPath: "/tmp/MuseEditor.app")
+        let previous = directory.appendingPathComponent("muse-editor")
+        try CommandLineToolInstaller.scriptContent(appBundleURL: oldAppURL).write(to: previous, atomically: true, encoding: .utf8)
+        let searchPath = "\(directory.path):\(competingDirectory.path)"
+
+        try CommandLineToolInstaller.refreshExistingInstallation(appBundleURL: appURL, directory: directory, searchPath: searchPath)
+        #expect(CommandLineToolInstaller.installState(appBundleURL: appURL, directory: directory, searchPath: searchPath) == .occupied(competingCommand))
+        #expect(throws: CommandLineToolInstaller.InstallError.self) {
+            try CommandLineToolInstaller.install(appBundleURL: appURL, directory: directory, searchPath: searchPath)
+        }
+        #expect(try String(contentsOf: previous, encoding: .utf8) == CommandLineToolInstaller.scriptContent(appBundleURL: appURL))
+        #expect(try String(contentsOf: competingCommand, encoding: .utf8) == foreignScript)
+        #expect(!FileManager.default.fileExists(atPath: directory.appendingPathComponent("me").path))
     }
 
     @Test("upgrades a stock qe and preserves a link to its wait command")
@@ -294,33 +348,40 @@ struct QeWaitTests {
         """#
         try oldScript.write(to: legacyURL, atomically: true, encoding: .utf8)
         try FileManager.default.createSymbolicLink(atPath: waitLinkURL.path, withDestinationPath: "qe")
-        try CommandLineToolInstaller.refreshExistingInstallation(appBundleURL: appURL, directory: directory)
-        #expect(CommandLineToolInstaller.installState(appBundleURL: appURL, directory: directory) == .installed)
+        try CommandLineToolInstaller.refreshExistingInstallation(appBundleURL: appURL, directory: directory, searchPath: "")
+        #expect(CommandLineToolInstaller.installState(appBundleURL: appURL, directory: directory, searchPath: "") == .installed)
+        #expect(Set(try FileManager.default.contentsOfDirectory(atPath: directory.path)) == ["me", "qe", "qe_wait"])
         #expect(try String(contentsOf: legacyURL, encoding: .utf8) == CommandLineToolInstaller.scriptContent(appBundleURL: appURL))
         #expect(try FileManager.default.destinationOfSymbolicLink(atPath: waitLinkURL.path) == "qe")
         #expect(FileManager.default.isExecutableFile(atPath: legacyURL.path))
     }
 
-    @Test("leaves a third-party qe and an occupied new command intact")
+    @Test("leaves third-party legacy commands and an occupied me intact")
     func preservesThirdPartyCommands() throws {
         let directory = try makeTempDirectory("foreign-cli")
         defer { try? FileManager.default.removeItem(at: directory) }
         let appURL = URL(fileURLWithPath: "/Applications/MuseEditor.app")
-        let legacyURL = directory.appendingPathComponent("qe")
-        let primaryURL = directory.appendingPathComponent("muse-editor")
+        let legacyURLs = ["muse-editor", "qe"].map { directory.appendingPathComponent($0) }
+        let primaryURL = directory.appendingPathComponent("me")
         let thirdPartyScript = "#!/bin/zsh\nprint third-party"
-        try thirdPartyScript.write(to: legacyURL, atomically: true, encoding: .utf8)
-        try FileManager.default.createSymbolicLink(atPath: primaryURL.path, withDestinationPath: "not-installed")
-        try CommandLineToolInstaller.refreshExistingInstallation(appBundleURL: appURL, directory: directory)
-        #expect(CommandLineToolInstaller.installState(appBundleURL: appURL, directory: directory) == .occupied)
-        #expect(throws: CommandLineToolInstaller.InstallError.self) {
-            try CommandLineToolInstaller.install(appBundleURL: appURL, directory: directory)
+        for url in legacyURLs {
+            try thirdPartyScript.write(to: url, atomically: true, encoding: .utf8)
         }
-        #expect(try String(contentsOf: legacyURL, encoding: .utf8) == thirdPartyScript)
+        try CommandLineToolInstaller.refreshExistingInstallation(appBundleURL: appURL, directory: directory, searchPath: "")
+        #expect(CommandLineToolInstaller.installState(appBundleURL: appURL, directory: directory, searchPath: "") == .notInstalled)
+        try FileManager.default.createSymbolicLink(atPath: primaryURL.path, withDestinationPath: "not-installed")
+        try CommandLineToolInstaller.refreshExistingInstallation(appBundleURL: appURL, directory: directory, searchPath: "")
+        #expect(CommandLineToolInstaller.installState(appBundleURL: appURL, directory: directory, searchPath: "") == .occupied(primaryURL))
+        #expect(throws: CommandLineToolInstaller.InstallError.self) {
+            try CommandLineToolInstaller.install(appBundleURL: appURL, directory: directory, searchPath: "")
+        }
+        for url in legacyURLs {
+            #expect(try String(contentsOf: url, encoding: .utf8) == thirdPartyScript)
+        }
         #expect(try FileManager.default.destinationOfSymbolicLink(atPath: primaryURL.path) == "not-installed")
     }
 
-    @Test("muse-editor script parses -w/--wait and is valid zsh")
+    @Test("me script parses -w/--wait and is valid zsh")
     func scriptSupportsWait() throws {
         let waitDirectory = URL(fileURLWithPath: "/tmp/Qeditor Wait's Dir", isDirectory: true)
         let script = CommandLineToolInstaller.scriptContent(

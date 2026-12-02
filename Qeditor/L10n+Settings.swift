@@ -407,7 +407,7 @@ extension L10n {
             static let removeButton = String(localized: "settings.tools.remove", defaultValue: "Remove")
             static let clearAllButton = String(localized: "settings.tools.clear-all", defaultValue: "Clear All")
             static let cliSection = String(localized: "settings.tools.cli-section", defaultValue: "Command Line Tool")
-            static let cliDescription = String(localized: "settings.tools.cli-description", defaultValue: "Installs `muse-editor` into ~/.local/bin. Then `muse-editor file.txt` opens the file here, and `muse-editor .` opens the folder. `muse-editor -w file.txt` waits until you close it, so it works as $EDITOR for git.")
+            static let cliDescription = String(localized: "settings.tools.cli-description", defaultValue: "Installs `me` into ~/.local/bin. Then `me file.txt` opens the file here, and `me .` opens the folder. `me -w file.txt` waits until you close it, so it works as $EDITOR for git.")
             static func installedAt(_ a1: String) -> String {
                 let template = String(localized: "settings.tools.cli-installed-at", defaultValue: "Installed at %@")
                 return String(format: template, a1)
@@ -417,16 +417,16 @@ extension L10n {
                 return String(format: template, a1)
             }
             static func occupiedAt(_ path: String) -> String {
-                let template = String(localized: "settings.tools.cli-occupied", defaultValue: "Another file already exists at %@. Move it to install the command.")
+                let template = String(localized: "settings.tools.cli-occupied", defaultValue: "A command or file already exists at %@. MuseEditor did not replace it.")
                 return String(format: template, path)
             }
-            static let notInstalled = String(localized: "settings.tools.cli-not-installed", defaultValue: "Install the muse-editor command for Terminal.")
+            static let notInstalled = String(localized: "settings.tools.cli-not-installed", defaultValue: "Install the me command for Terminal.")
             static let installingButton = String(localized: "settings.tools.cli-installing", defaultValue: "Installing...")
             static let reinstallButton = String(localized: "settings.tools.cli-reinstall", defaultValue: "Reinstall")
             static let updateButton = String(localized: "settings.tools.cli-update", defaultValue: "Update")
             static let installButton = String(localized: "settings.tools.cli-install", defaultValue: "Install")
             static let installingMessage = String(localized: "settings.tools.cli-installing-message", defaultValue: "Installing without administrator privileges.")
-            static let installedMessage = String(localized: "settings.tools.cli-installed-message", defaultValue: "Installed. Try: muse-editor file.txt — add ~/.local/bin to PATH if needed.")
+            static let installedMessage = String(localized: "settings.tools.cli-installed-message", defaultValue: "Installed. Try: me file.txt — add ~/.local/bin to PATH if needed.")
         }
 
         enum LocalAgents {
