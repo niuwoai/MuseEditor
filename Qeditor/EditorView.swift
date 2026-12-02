@@ -158,17 +158,23 @@ struct EditorView: NSViewRepresentable {
         textView.importsGraphics = false
         textView.configureCodeEditingBehavior()
         textView.allowsUndo = true
+        textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
+        textView.isVerticallyResizable = true
+        textView.isHorizontallyResizable = false
+        textView.autoresizingMask = [.width]
+        if let container = textView.textContainer {
+            container.containerSize.height = .greatestFiniteMagnitude
+            container.lineFragmentPadding = 0
+            container.widthTracksTextView = true
+        }
         textView.textContainerInset = NSSize(width: 12, height: 8)
-        textView.textContainer?.lineFragmentPadding = 0
-        configureTextViewGeometry(textView, in: scrollView)
+        updateMinimumTextViewHeight(textView, in: scrollView)
         textView.delegate = context.coordinator
         // inlay hints 靠这个回调跟随编辑位移（见 QeditorTextView.shiftInlayHints）。
         textView.textStorage?.delegate = textView
         // NOTE: non-contiguous layout was tried here to speed up tab switching,
         // but it made window re-activation (clicking the Dock icon) janky and
-        // amplified fold invalidation cost. The tab-switch win actually came from
-        // not forcing a full-document ensureLayout on switch (see
-        // `preserveViewport` below), so we keep the default contiguous layout.
+        // amplified fold invalidation cost. Keep TextKit's contiguous layout.
         textView.syntaxHighlightingSelection = syntaxHighlightingSelection
         textView.detectedLanguage = detectedLanguage
         textView.scopeGuideLanguage = language
@@ -254,7 +260,7 @@ struct EditorView: NSViewRepresentable {
         // commit the raw pinyin. The commit emits another update/textDidChange,
         // so defer all representable updates until AppKit ends composition.
         guard !textView.hasMarkedText() else { return }
-        configureTextViewGeometry(textView, in: nsView)
+        updateMinimumTextViewHeight(textView, in: nsView)
 
         let langChanged = context.coordinator.currentLanguage != language
         let settingsChanged = context.coordinator.currentSettings != settings
@@ -392,17 +398,21 @@ struct EditorView: NSViewRepresentable {
         // 像回声」的推断在这里都只会指向上一份文档。
         let contentChangedExternally = textView.string != text
             && (tabSwitched || !context.coordinator.isEchoOfPublishedText(text))
-        if contentChangedExternally || langChanged || settingsChanged || renderRevisionChanged || highlightRevisionChanged || semanticTokensChanged {
-            textView.clearFoldedScopes()
+        let refreshText = contentChangedExternally || langChanged || settingsChanged
+            || renderRevisionChanged || highlightRevisionChanged || semanticTokensChanged
+        if refreshText {
+            if contentChangedExternally || langChanged || tabSwitched {
+                textView.clearFoldedScopes()
+            }
             context.coordinator.suppressDirtyFlag = true
-            // 走到这里的原因可能只是语义 token / 高亮 revision 变了，而 `text`
-            // 是滞后的回声。那种情况下必须拿 textView 的真实内容去重刷，否则
-            // 又会用旧文本整篇覆盖，抹掉刚敲的字、把光标甩到末尾。
+            // A highlight update can arrive with a stale binding echo. Style
+            // the live text unless SwiftUI is supplying genuinely new content.
             let sourceText = contentChangedExternally ? text : textView.string
             context.coordinator.applyText(sourceText, to: textView)
             context.coordinator.suppressDirtyFlag = false
-        } else if searchChanged {
-            context.coordinator.applySearchHighlights(to: textView)
+        }
+        if searchChanged && !contentChangedExternally {
+            context.coordinator.applySearchHighlights(to: textView, scrollToActiveMatch: !refreshText)
         }
         if diagnosticsChanged || documentHighlightsChanged || documentLinksChanged || searchChanged || highlightRevisionChanged || renderRevisionChanged || settingsChanged || langChanged {
             context.coordinator.applyDiagnosticHighlights(to: textView)
@@ -421,20 +431,13 @@ struct EditorView: NSViewRepresentable {
         }
     }
 
-    private func configureTextViewGeometry(_ textView: QeditorTextView, in scrollView: NSScrollView) {
-        textView.minSize = NSSize(width: 0, height: scrollView.contentSize.height)
-        textView.maxSize = NSSize(
-            width: CGFloat.greatestFiniteMagnitude,
-            height: CGFloat.greatestFiniteMagnitude
-        )
-        textView.isVerticallyResizable = true
-        textView.isHorizontallyResizable = false
-        textView.autoresizingMask = [.width]
-        textView.textContainer?.containerSize = NSSize(
-            width: max(1, scrollView.contentSize.width),
-            height: CGFloat.greatestFiniteMagnitude
-        )
-        textView.textContainer?.widthTracksTextView = true
+    private func updateMinimumTextViewHeight(_ textView: QeditorTextView, in scrollView: NSScrollView) {
+        // TextKit tracks the text view's width after subtracting its insets.
+        // SwiftUI only needs to synchronize the minimum height with the viewport.
+        let minimumSize = NSSize(width: 0, height: scrollView.contentSize.height)
+        if textView.minSize != minimumSize {
+            textView.minSize = minimumSize
+        }
     }
 
     // MARK: - Coordinator
@@ -715,7 +718,10 @@ struct EditorView: NSViewRepresentable {
             scrollView.rulersVisible = parent.settings.showsLineNumbers
             scrollView.hasVerticalRuler = parent.settings.showsLineNumbers
 
-            textView.font = font
+            let editorFontChanged = textView.font != font
+            if editorFontChanged {
+                textView.font = font
+            }
             textView.drawsBackground = true
             textView.backgroundColor = editorBackgroundColor
             textView.insertionPointColor = theme.insertionPointColor
@@ -726,7 +732,15 @@ struct EditorView: NSViewRepresentable {
             textView.inlayHintForegroundColor = theme.inlayHintForegroundColor
             textView.inlayHintBackgroundColor = theme.inlayHintBackgroundColor
             textView.showsCurrentLineHighlight = parent.settings.highlightsCurrentLine
-            textView.defaultParagraphStyle = paragraphStyle
+            if textView.defaultParagraphStyle != paragraphStyle {
+                textView.defaultParagraphStyle = paragraphStyle
+                if let storage = textView.textStorage, storage.length > 0 {
+                    storage.addAttribute(.paragraphStyle, value: paragraphStyle, range: NSRange(location: 0, length: storage.length))
+                }
+            }
+            if editorFontChanged {
+                textView.applyInlayHintSpacing()
+            }
             textView.typingAttributes = [
                 .font: font,
                 .foregroundColor: theme.foregroundColor,
@@ -763,72 +777,54 @@ struct EditorView: NSViewRepresentable {
             guard !textView.hasMarkedText() else { return }
             highlightGeneration += 1
             let generation = highlightGeneration
-            textView.invalidateFoldableGuidesCache()
-            highlightedRanges.removeAll()
+            highlightWorkItem?.cancel()
             viewportHighlightWorkItem?.cancel()
-
-            // Show plain text immediately so the file appears the instant it
-            // loads — never block the main thread on a full-file regex pass.
-            // Syntax highlighting is applied asynchronously afterwards.
-            let plain = NSMutableAttributedString(
-                string: newText,
-                attributes: [
-                    .font: parent.settings.editorFont(),
-                    .foregroundColor: parent.settings.theme.foregroundColor,
-                    .paragraphStyle: parent.settings.editorParagraphStyle(),
-                ]
-            )
-            SyntaxHighlighter.applyEditorCJKFallbackFonts(
-                to: plain,
-                source: newText,
-                defaultFont: parent.settings.editorFont()
-            )
-            // 「Fresh content 不保留 viewport」只对**真的换了内容**成立。
-            //
-            // `updateNSView` 触发 applyText 的条件里除了 `textView.string != text`，
-            // 还有 langChanged / settingsChanged / renderRevisionChanged /
-            // highlightRevisionChanged / semanticTokensChanged —— 也就是说用户正在
-            // 打字、文本早已同步的情况下，只要语言服务的语义 token 回包，也会整篇
-            // 替换一次 textStorage。而 setAttributedString 会让 AppKit 把插入点重置
-            // 到文档末尾，preserveViewport: false 又不恢复选区，光标就被甩到文件结尾。
-            // 这就是「打字打着打着光标忽然跳到最后」的来源，间歇性只是因为它取决于
-            // LSP 回包落在哪两次击键之间。
-            //
-            // 内容与当前完全一致时按「原地重刷」处理：保住插入点和滚动位置。
-            let isInPlaceRefresh = textView.string == newText
-            replaceTextStorage(in: textView, with: plain, preserveViewport: isInPlaceRefresh)
-
-            guard let lang = currentLanguage, !newText.isEmpty else {
-                usesViewportHighlighting = false
-                return
-            }
+            highlightedRanges.removeAll()
+            usesViewportHighlighting = false
 
             let settings = parent.settings
+            let font = settings.editorFont()
+            let textChanged = !textView.string.utf16.elementsEqual(newText.utf16)
+            let highlightViewport = currentLanguage != nil && newText.utf16.count >= Self.viewportHighlightThreshold
 
-            // Large files highlight only the visible range (plus a margin) and
-            // extend on scroll; small files highlight the whole document once.
-            if (newText as NSString).length >= Self.viewportHighlightThreshold {
+            // New documents paint immediately. For the same document, keep
+            // its current highlighting until the new result is ready.
+            if textChanged || currentLanguage == nil || highlightViewport {
+                let plain = NSMutableAttributedString(
+                    string: newText,
+                    attributes: [
+                        .font: font,
+                        .foregroundColor: settings.theme.foregroundColor,
+                        .paragraphStyle: settings.editorParagraphStyle(),
+                    ]
+                )
+                SyntaxHighlighter.applyEditorCJKFallbackFonts(to: plain, source: newText, defaultFont: font)
+                if textChanged {
+                    textView.invalidateFoldableGuidesCache()
+                    replaceTextStorage(in: textView, with: plain)
+                } else {
+                    SyntaxHighlighter.applyHighlightAttributes(plain, in: textView)
+                }
+            }
+
+            guard let lang = currentLanguage, !newText.isEmpty else { return }
+
+            if highlightViewport {
                 usesViewportHighlighting = true
                 highlightVisibleRange(in: textView, language: lang, settings: settings)
                 return
             }
 
-            usesViewportHighlighting = false
             SyntaxHighlighter.highlight(
                 newText,
                 language: lang,
                 theme: settings.theme,
-                font: settings.editorFont(),
+                font: font,
                 semanticTokenSpans: currentSemanticTokenSpans
             ) { [weak self, weak textView] highlighted in
-                guard let self = self, let textView = textView else { return }
-                guard self.highlightGeneration == generation else { return }
-                // 内容校验不能少（viewport 版的 applySpans 一直有，这里漏了）：
-                // 高亮是异步算的，期间用户完全可能又敲了几个字。拿算好的旧文本
-                // 整篇替换回去，等于把新输入抹掉，插入点还会被 AppKit 重置到
-                // 文档末尾 —— 就是「打字打着打着光标跳到最后」的另一半来源。
-                guard textView.string == newText else { return }
-                self.replaceTextStorage(in: textView, with: highlighted)
+                guard let self = self, let textView = textView,
+                      self.highlightGeneration == generation else { return }
+                SyntaxHighlighter.applyHighlightAttributes(highlighted, in: textView)
             }
         }
 
@@ -884,6 +880,7 @@ struct EditorView: NSViewRepresentable {
                   let container = textView.textContainer else { return nil }
 
             let visibleRect = textView.visibleRect
+            guard container.containerSize.width > 0, visibleRect.width > 0, visibleRect.height > 0 else { return nil }
             let glyphRange = layoutManager.glyphRange(forBoundingRect: visibleRect, in: container)
             let charRange = layoutManager.characterRange(forGlyphRange: glyphRange, actualGlyphRange: nil)
 
@@ -901,53 +898,13 @@ struct EditorView: NSViewRepresentable {
             return NSRange(location: lineStart, length: lineEnd - lineStart)
         }
 
-        /// Replace the whole text storage.
-        ///
-        /// - Parameter preserveViewport: when `true` (a re-highlight of the
-        ///   *same* document), the current top-of-viewport line is captured and
-        ///   restored so the highlight swap doesn't yank the scroll position —
-        ///   which requires forcing full-document glyph layout. When `false` (a
-        ///   fresh load / tab switch, where the content is entirely new and the
-        ///   caller restores scroll separately), that anchor work is skipped, so
-        ///   the editor shows the new text without a synchronous full-document
-        ///   layout pass — the difference between an instant switch and a 1-2s
-        ///   stall on a large file.
-        private func replaceTextStorage(
-            in textView: QeditorTextView,
-            with attributed: NSAttributedString,
-            preserveViewport: Bool = true
-        ) {
-            // Check at the mutation boundary too: async highlighting can
-            // finish after an IME starts composing without a change notice.
-            // Replacing even identical text clears the native marked range.
-            guard !textView.hasMarkedText() else { return }
-            let selected = preserveViewport ? textView.selectedRanges : nil
-            let topAnchor = preserveViewport ? topVisibleAnchor(in: textView) : nil
-
+        /// Replace the storage only when loading different document text.
+        private func replaceTextStorage(in textView: QeditorTextView, with attributed: NSAttributedString) {
             textView.textStorage?.setAttributedString(attributed)
-            if let textStorage = textView.textStorage, textStorage.length > 0 {
-                textStorage.addAttribute(
-                    .paragraphStyle,
-                    value: parent.settings.editorParagraphStyle(),
-                    range: NSRange(location: 0, length: textStorage.length)
-                )
-            }
             refreshVisibleTextLayout(for: textView)
             applySearchHighlights(to: textView, scrollToActiveMatch: false)
             applyDiagnosticHighlights(to: textView)
-            if let selected {
-                textView.selectedRanges = selected
-            }
-
-            if preserveViewport {
-                restoreTopVisibleAnchor(topAnchor, in: textView)
-            }
-            // 整篇替换会连 inlay hints 撑开的 `.kern` 一起洗掉，重建一次，
-            // 否则换文件/重载后提示又压回代码上。
-            //
-            // 必须放在选区恢复**之后**：这条路径打字时的高亮替换也会走，早先
-            // 放在前面，等于在插入点落定之前又改一轮 textStorage 属性并触发重排，
-            // 光标会被顶到文件末尾。
+            // The new storage also needs the space reserved for inlay hints.
             textView.applyInlayHintSpacing()
             refreshEditorChrome(for: textView)
         }
@@ -1054,7 +1011,8 @@ struct EditorView: NSViewRepresentable {
 
         private func refreshVisibleTextLayout(for textView: QeditorTextView) {
             guard let layoutManager = textView.layoutManager,
-                  let textContainer = textView.textContainer else {
+                  let textContainer = textView.textContainer,
+                  textContainer.containerSize.width > 0 else {
                 textView.needsDisplay = true
                 textView.enclosingScrollView?.contentView.needsDisplay = true
                 return
@@ -1073,83 +1031,6 @@ struct EditorView: NSViewRepresentable {
             }
             textView.needsDisplay = true
             textView.enclosingScrollView?.contentView.needsDisplay = true
-        }
-
-        /// A scroll anchor: the character at the top of the viewport plus the
-        /// distance its line's top sits above the viewport top. Restoring both
-        /// reproduces a partially-scrolled top line exactly.
-        private struct ScrollAnchor {
-            let characterIndex: Int
-            /// `viewportTopY - lineTopY` in text-view coordinates (>= 0 when the
-            /// line's top has scrolled above the viewport edge).
-            let offsetWithinLine: CGFloat
-        }
-
-        private func topVisibleAnchor(in textView: QeditorTextView) -> ScrollAnchor? {
-            guard let layoutManager = textView.layoutManager,
-                  let textContainer = textView.textContainer,
-                  textView.enclosingScrollView != nil else {
-                return nil
-            }
-            let visibleRect = textView.visibleRect
-            guard visibleRect.height > 0 else { return nil }
-
-            // Probe a point just inside the top of the viewport, in text-container
-            // coordinates.
-            let probeY = visibleRect.minY - textView.textContainerOrigin.y + 1
-            let probe = NSPoint(x: textView.textContainerOrigin.x, y: probeY)
-            let glyphIndex = layoutManager.glyphIndex(for: probe, in: textContainer)
-            let characterIndex = layoutManager.characterIndexForGlyph(at: glyphIndex)
-
-            var lineGlyphRange = NSRange(location: 0, length: 0)
-            let lineRect = layoutManager.lineFragmentRect(
-                forGlyphAt: glyphIndex,
-                effectiveRange: &lineGlyphRange,
-                withoutAdditionalLayout: true
-            )
-            let lineTopY = lineRect.minY + textView.textContainerOrigin.y
-            return ScrollAnchor(
-                characterIndex: characterIndex,
-                offsetWithinLine: visibleRect.minY - lineTopY
-            )
-        }
-
-        /// Scrolls so the anchored line is restored to the same sub-pixel position
-        /// it held before the text storage was replaced, after forcing layout so
-        /// the document height is correct.
-        private func restoreTopVisibleAnchor(_ anchor: ScrollAnchor?, in textView: QeditorTextView) {
-            guard let anchor,
-                  let layoutManager = textView.layoutManager,
-                  let textContainer = textView.textContainer,
-                  let clipView = textView.enclosingScrollView?.contentView else {
-                return
-            }
-
-            let length = (textView.string as NSString).length
-            let safeAnchor = min(max(0, anchor.characterIndex), max(0, length))
-
-            // Force full glyph layout so both the anchor's line rect and the
-            // document height are valid; otherwise the clamp below uses a stale
-            // (collapsed) height and lands the viewport too high.
-            layoutManager.ensureLayout(for: textContainer)
-
-            let glyphIndex = layoutManager.glyphIndexForCharacter(at: safeAnchor)
-            var lineGlyphRange = NSRange(location: 0, length: 0)
-            let lineRect = layoutManager.lineFragmentRect(
-                forGlyphAt: glyphIndex,
-                effectiveRange: &lineGlyphRange
-            )
-
-            let documentHeight = layoutManager.usedRect(for: textContainer).height
-                + textView.textContainerInset.height * 2
-            let lineTopY = lineRect.minY + textView.textContainerOrigin.y
-            // Re-apply the original within-line offset so a top line that was only
-            // half-visible stays half-visible instead of snapping flush to the top.
-            let targetY = lineTopY + anchor.offsetWithinLine
-            let maxY = max(0, documentHeight - clipView.bounds.height)
-            let clampedY = min(max(0, targetY), maxY)
-            clipView.setBoundsOrigin(NSPoint(x: clipView.bounds.origin.x, y: clampedY))
-            textView.enclosingScrollView?.reflectScrolledClipView(clipView)
         }
 
         func applySearchHighlights(to textView: QeditorTextView, scrollToActiveMatch: Bool = true) {
@@ -1596,10 +1477,9 @@ struct EditorView: NSViewRepresentable {
                     font: settings.editorFont(),
                     semanticTokenSpans: self.currentSemanticTokenSpans
                 ) { [weak self, weak textView] highlighted in
-                    guard let self = self, let textView = textView else { return }
-                    guard self.highlightGeneration == generation else { return }
-                    guard textView.string == latestText else { return }
-                    self.replaceTextStorage(in: textView, with: highlighted)
+                    guard let self = self, let textView = textView,
+                          self.highlightGeneration == generation else { return }
+                    SyntaxHighlighter.applyHighlightAttributes(highlighted, in: textView)
                 }
             }
 

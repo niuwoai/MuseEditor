@@ -1108,14 +1108,10 @@ final class QeditorTextView: NSTextView, NSTextStorageDelegate, NSLayoutManagerD
     /// 磁盘文件、LSP 的位置、查找结果、保存内容严格一致，插入占位字符会让这
     /// 一切错位。kern 只是排版属性，不进文件、不改索引。
     ///
-    /// 语法高亮走的是 `addAttributes`，不会洗掉 kern；但整篇 `setAttributedString`
-    /// 之后需要重新调用本方法（见 EditorView 的 applyAttributedText）。
+    /// 原地更新语法高亮会保留 kern。替换正文或提示、字体变化后需要重新计算。
     func applyInlayHintSpacing() {
         guard let textStorage else { return }
-        // 打字时每一次全量高亮替换都会走到这里。没有提示要撑开、也没有历史
-        // kern 要清的时候必须原地返回：否则每个键都要跑一趟全文
-        // removeAttribute + ensureLayout，代价高，还会在输入过程中扰动
-        // 插入点（表现为光标忽然跳到文件末尾）和右侧大纲（不停闪动）。
+        // 没有提示也没有旧间距时，跳过全文属性清理与布局。
         guard !inlayHintSpans.isEmpty || hasAppliedInlayHintSpacing else { return }
 
         let length = textStorage.length
