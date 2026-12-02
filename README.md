@@ -51,4 +51,4 @@ Agent 窗口、侧栏面板、专家圆桌、桌宠、手机网关、Computer Us
 MuseEditor 沿用原 Bundle ID `im.some.qeditor`、应用偏好域和 Sparkle 更新通道（`app_id=qeditor`）。
 它不读取或迁移 Xedit 的设置和用户数据。
 
-当前版本：`2.7.0-rc1`
+当前版本：`2.7.0-rc2`

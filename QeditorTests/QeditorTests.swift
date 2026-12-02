@@ -16,7 +16,9 @@ struct QeditorCoreTests {
     /// Wipes the shared `UserDefaults` keys that AppState persists into so
     /// each test starts from a clean slate. swift-testing builds a fresh
     /// instance of this struct per test, so `init()` doubles as the
-    /// per-test `setUp`.
+    /// per-test `setUp`. Use the same actor as the preference stores so
+    /// a reset cannot interleave with another test's synchronous assertions.
+    @MainActor
     init() {
         let keys = [
             "com.willdeep.recentFiles.v1",
