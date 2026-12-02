@@ -337,6 +337,83 @@ struct EditorCoreBehaviorTests {
     }
 
     @MainActor
+    @Test("deleting a newline rehighlights the mounted editor without replacing characters or moving the viewport")
+    func testNewlineDeletionKeepsEditorLayoutStable() async throws {
+        let prefix = String(repeating: "const row = 0;\n", count: 19)
+        let suffix = String(repeating: "const row = 1;\n", count: 50)
+        var source = prefix + "con\nst item = 2;\n" + suffix
+        let settings = EditorSettings.default
+        let editor = EditorView(
+            text: Binding(get: { source }, set: { source = $0 }),
+            language: .typescript,
+            detectedLanguage: .typescript,
+            settings: settings,
+            activeTabID: UUID()
+        )
+        let host = NSHostingView(rootView: editor)
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 720, height: 480),
+            styleMask: [.titled], backing: .buffered, defer: false
+        )
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+
+        var mountedTextView: QeditorTextView?
+        await drainMainQueue {
+            mountedTextView = firstDescendant(of: QeditorTextView.self, in: host)
+            guard let storage = mountedTextView?.textStorage, storage.length > 0 else { return false }
+            return storage.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor
+                == settings.theme.keywordColor
+        }
+        let textView = try #require(mountedTextView)
+        let storage = try #require(textView.textStorage)
+        let container = try #require(textView.textContainer)
+        let layout = try #require(textView.layoutManager)
+        let scroll = try #require(textView.enclosingScrollView)
+        layout.ensureLayout(for: container)
+        #expect(container.containerSize.width == textView.frame.width - 2 * textView.textContainerInset.width)
+
+        let keywordLocation = prefix.utf16.count
+        let caret = NSRange(location: keywordLocation + 3, length: 0)
+        textView.setSelectedRange(NSRange(location: caret.location + 1, length: 0))
+        let clip = scroll.contentView
+        clip.scroll(to: NSPoint(x: 0, y: 48))
+        scroll.reflectScrolledClipView(clip)
+
+        var characterEdits = 0
+        let edits = NotificationCenter.default.addObserver(
+            forName: NSTextStorage.didProcessEditingNotification, object: storage, queue: .main
+        ) { notification in
+            MainActor.assumeIsolated {
+                guard let editedStorage = notification.object as? NSTextStorage,
+                      editedStorage.editedMask.contains(.editedCharacters) else { return }
+                characterEdits += 1
+            }
+        }
+        defer { NotificationCenter.default.removeObserver(edits) }
+
+        textView.deleteBackward(nil)
+        #expect(source == prefix + "const item = 2;\n" + suffix)
+        layout.ensureLayout(for: container)
+        let originAfterDelete = clip.bounds.origin
+        var updatedEditor = editor
+        updatedEditor.changedLineNumbers = [20]
+        host.rootView = updatedEditor
+        host.layoutSubtreeIfNeeded()
+
+        await drainMainQueue {
+            storage.attribute(.foregroundColor, at: keywordLocation, effectiveRange: nil) as? NSColor
+                == settings.theme.keywordColor
+        }
+        #expect(storage.attribute(.foregroundColor, at: keywordLocation, effectiveRange: nil) as? NSColor
+            == settings.theme.keywordColor)
+        #expect(textView.selectedRange() == caret)
+        #expect(clip.bounds.origin == originAfterDelete)
+        #expect(characterEdits == 1)
+        #expect(container.containerSize.width == textView.frame.width - 2 * textView.textContainerInset.width)
+    }
+
+    @MainActor
     @Test("clicking a gutter disclosure triangle toggles its section")
     func testClickingGutterDisclosureTriangleTogglesSection() throws {
         let source = """

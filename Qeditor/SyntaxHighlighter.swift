@@ -1349,6 +1349,40 @@ enum SyntaxHighlighter {
         return base
     }
 
+    /// Update only syntax-owned attributes on the same UTF-16 text. Keeping the
+    /// characters and other attributes in place preserves the native selection,
+    /// paragraph style, search overlays, and inlay hint spacing.
+    @MainActor
+    static func applyHighlightAttributes(_ highlighted: NSAttributedString, in textView: NSTextView) {
+        guard !textView.hasMarkedText(), let storage = textView.textStorage,
+              storage.string.utf16.elementsEqual(highlighted.string.utf16) else { return }
+
+        let syntaxKeys: [NSAttributedString.Key] = [.foregroundColor, .font, .strikethroughStyle]
+        let fullRange = NSRange(location: 0, length: storage.length)
+        storage.beginEditing()
+        defer { storage.endEditing() }
+        highlighted.enumerateAttributes(in: fullRange) { attributes, range, _ in
+            var location = range.location
+            while location < NSMaxRange(range) {
+                var effectiveRange = NSRange()
+                let existing = storage.attributes(at: location, effectiveRange: &effectiveRange)
+                let end = min(NSMaxRange(range), NSMaxRange(effectiveRange))
+                let updateRange = NSRange(location: location, length: end - location)
+                for key in syntaxKeys {
+                    let oldValue = existing[key] as? NSObject
+                    let newValue = attributes[key] as? NSObject
+                    guard oldValue != newValue else { continue }
+                    if let newValue {
+                        storage.addAttribute(key, value: newValue, range: updateRange)
+                    } else {
+                        storage.removeAttribute(key, range: updateRange)
+                    }
+                }
+                location = end
+            }
+        }
+    }
+
     // MARK: - Viewport (range-limited) highlighting
 
     /// One computed highlight span: an attribute set over a character range,

@@ -103,6 +103,42 @@ struct SyntaxHighlightPriorityTests {
         expectColor(theme.foregroundColor, on: "outside", in: storage)
     }
 
+    @Test("in-place highlighting clears stale syntax attributes and retains editor overlays")
+    func inPlaceHighlightingRetainsNonSyntaxAttributes() throws {
+        let source = "let old = 1"
+        let range = (source as NSString).range(of: "old")
+        let tokens = [EditorSemanticTokenSpan(range: range, tokenType: "variable", tokenModifiers: ["definition", "deprecated"])]
+        let initial = SyntaxHighlighter.highlightSync(
+            source, language: .swift, theme: theme, font: font, semanticTokenSpans: tokens
+        )
+        let view = NSTextView(usingTextLayoutManager: false)
+        let storage = try #require(view.textStorage)
+        storage.setAttributedString(initial)
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.lineHeightMultiple = 1.4
+        storage.addAttribute(.paragraphStyle, value: paragraph, range: fullRange(of: source))
+        storage.addAttributes([
+            .kern: 8,
+            .backgroundColor: NSColor.systemYellow,
+            .underlineStyle: NSUnderlineStyle.single.rawValue,
+        ], range: range)
+        view.setSelectedRange(range)
+
+        let updated = SyntaxHighlighter.highlightSync(source, language: .swift, theme: theme, font: font)
+        SyntaxHighlighter.applyHighlightAttributes(updated, in: view)
+
+        let attributes = storage.attributes(at: range.location, effectiveRange: nil)
+        #expect(attributes[.font] as? NSFont == font)
+        #expect(attributes[.foregroundColor] as? NSColor == theme.foregroundColor)
+        #expect(attributes[.strikethroughStyle] == nil)
+        #expect(attributes[.kern] as? Int == 8)
+        #expect(attributes[.backgroundColor] as? NSColor == .systemYellow)
+        #expect(attributes[.underlineStyle] as? Int == NSUnderlineStyle.single.rawValue)
+        #expect(attributes[.paragraphStyle] as? NSParagraphStyle == paragraph)
+        #expect(view.selectedRange() == range)
+        #expect(view.string == source)
+    }
+
     @Test("empty sources and empty or out of bounds windows produce no spans")
     func emptyRangesStayEmpty() {
         let empty = SyntaxHighlighter.highlightSync("", language: .swift, theme: theme, font: font)
