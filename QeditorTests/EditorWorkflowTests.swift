@@ -98,36 +98,57 @@ extension QeditorCoreTests {
     }
 
     @MainActor
-    @Test("external CLI open creates a missing file when the parent exists")
-    func testOpenExternalURLCreatesMissingFile() throws {
-        let tempDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("willdeep_cli_create_\(UUID().uuidString)", isDirectory: true)
-        try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: tempDir) }
-
-        let fileURL = tempDir.appendingPathComponent("limit.maxfiles.plist")
+    @Test("opening a missing CLI target preserves a named draft until save")
+    func testOpenExternalURLSavesMissingFileOnlyOnSave() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("cli-draft-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let fileURL = directory.appendingPathComponent("新文档 #+&%.md").standardizedFileURL
         let appState = AppState()
 
-        appState.openExternalURL(fileURL, createsMissingFileIfNeeded: true)
+        appState.openExternalURL(fileURL, opensMissingFileAsDraft: true)
+        let originalTab = try #require(appState.activeTab)
+        #expect(originalTab.url == fileURL)
+        #expect(originalTab.isNewFileDraft)
+        #expect(appState.fileContent.isEmpty)
+        #expect(!appState.isEdited)
+        #expect(!FileManager.default.fileExists(atPath: fileURL.path))
 
-        #expect(FileManager.default.fileExists(atPath: fileURL.path))
-        #expect(appState.openedFileURL == fileURL)
+        let draftText = "# 新文档\n"
+        appState.fileContent = draftText
+        appState.isEdited = true
+        appState.openExternalURL(fileURL, opensMissingFileAsDraft: true)
+        #expect(appState.activeTabID == originalTab.id)
+        #expect(appState.tabs.count == 1)
+        #expect(appState.fileContent == draftText)
+        #expect(!FileManager.default.fileExists(atPath: fileURL.path))
+
+        #expect(appState.saveCurrentFile())
+        #expect(try String(contentsOf: fileURL, encoding: .utf8) == draftText)
+        #expect(!appState.isEdited)
+        #expect(appState.activeTab?.isNewFileDraft == false)
     }
 
     @MainActor
-    @Test("missing external file draft opens as edited without touching disk")
-    func testMissingExternalFileDraftOpensEditedTab() {
-        let fileURL = URL(fileURLWithPath: "/tmp/willdeep_cli_draft_\(UUID().uuidString).plist")
+    @Test("saving a CLI draft never overwrites another process's new file")
+    func testDraftSavePreservesConcurrentFile() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("cli-conflict-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let fileURL = directory.appendingPathComponent("new.txt").standardizedFileURL
         let appState = AppState()
+        appState.openExternalURL(fileURL, opensMissingFileAsDraft: true)
+        appState.fileContent = "draft text\n"
+        appState.isEdited = true
+        try Data("created elsewhere\n".utf8).write(to: fileURL, options: .withoutOverwriting)
 
-        appState.openMissingExternalFileDraft(at: fileURL)
-
-        #expect(appState.openedFileURL == fileURL)
-        #expect(appState.fileContent.isEmpty)
-        #expect(appState.isEdited == true)
-        #expect(appState.activeTab?.url == fileURL)
-        #expect(appState.activeTab?.isEdited == true)
-        #expect(!FileManager.default.fileExists(atPath: fileURL.path))
+        #expect(!appState.writeCurrentFile(to: fileURL, updateOpenedURL: false, showsAlert: false))
+        #expect(try String(contentsOf: fileURL, encoding: .utf8) == "created elsewhere\n")
+        #expect(appState.fileContent == "draft text\n")
+        #expect(appState.isEdited)
+        #expect(appState.activeTab?.isNewFileDraft == true)
     }
 
     @MainActor

@@ -535,12 +535,17 @@ final class AppState: ObservableObject {
         editorNavigationRequest = EditorNavigationRequest(line: line, revision: nextRevision)
     }
 
-    func openExternalURL(_ url: URL, createsMissingFileIfNeeded: Bool = false) {
-        let fileURL = url.isFileURL ? url : URL(fileURLWithPath: url.path)
+    func openExternalURL(_ url: URL, opensMissingFileAsDraft: Bool = false) {
+        let fileURL = (url.isFileURL ? url : URL(fileURLWithPath: url.path)).standardizedFileURL
         var isDirectory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: fileURL.path, isDirectory: &isDirectory) else {
-            if createsMissingFileIfNeeded {
-                createMissingExternalFile(at: fileURL)
+            if opensMissingFileAsDraft {
+                let parentURL = fileURL.deletingLastPathComponent()
+                guard Self.isExistingDirectory(parentURL) else {
+                    showFileOperationError(L10n.FileOperation.missingParentFolder(parentURL.path))
+                    return
+                }
+                openMissingExternalFileDraft(at: fileURL)
             }
             return
         }
@@ -561,49 +566,11 @@ final class AppState: ObservableObject {
         openEditorFile(fileURL)
     }
 
-    func createMissingExternalFile(at fileURL: URL) {
-        let parentURL = fileURL.deletingLastPathComponent()
-        var isDirectory: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: parentURL.path, isDirectory: &isDirectory),
-              isDirectory.boolValue else {
-            showFileOperationError("The parent folder does not exist: \(parentURL.path)")
-            return
-        }
-
-        do {
-            try Data().write(to: fileURL, options: [.atomic])
-            openEditorFile(fileURL, performsSafetyChecks: false)
-            notifyEditorLanguageServiceWatchedFileChanged(url: fileURL, type: .created)
-            persistSession()
-        } catch {
-            openMissingExternalFileDraft(at: fileURL)
-            showFileOperationError("Opened an unsaved file for \"\(fileURL.path)\" because it could not be created yet: \(error.localizedDescription)")
-        }
-    }
-
-    func openMissingExternalFileDraft(at fileURL: URL) {
-        if let index = tabs.firstIndex(where: { $0.url == fileURL }) {
-            activeTabID = tabs[index].id
-        } else {
-            let tab = EditorTab(url: fileURL, content: "", savedContent: "", isEdited: true)
-            tabs.append(tab)
-            activeTabID = tab.id
-        }
-
-        imagePreviewURL = nil
-        selectedSidebarFileURL = fileURL
-        registerRecentFolder(fileURL.deletingLastPathComponent())
-
-        isApplyingTabSnapshot = true
-        suppressURLChangeProcessing = true
-        openedFileURL = fileURL
-        fileContent = ""
-        isEdited = true
-        isApplyingTabSnapshot = false
-        bumpEditorRenderRevision()
-        bumpEditorHighlightRevision()
-        updateWindowTitle(url: fileURL, isEdited: true)
-        persistSession()
+    private func openMissingExternalFileDraft(at fileURL: URL) {
+        guard !activateTab(for: fileURL) else { return }
+        let tab = EditorTab(url: fileURL, isNewFileDraft: true)
+        tabs.append(tab)
+        activateTab(id: tab.id)
     }
 
     func openFolderURL(_ url: URL, openInNewWindow: ((URL) -> Void)? = nil) {
@@ -1259,6 +1226,7 @@ final class AppState: ObservableObject {
         tabs[index].savedContent = fileContent
         tabs[index].isEdited = isEdited
         tabs[index].isUntitled = false
+        tabs[index].isNewFileDraft = false
     }
 
     private func saveTabBeforeClosing(at index: Int) -> Bool {
@@ -1277,7 +1245,13 @@ final class AppState: ObservableObject {
         }
 
         do {
-            try tab.content.write(to: tab.url, atomically: true, encoding: .utf8)
+            try Self.writeEditorContents(tab.content, to: tab.url, creatingDraft: tab.isNewFileDraft)
+            tabs[index].isNewFileDraft = false
+            if tab.isNewFileDraft {
+                registerRecentFile(tab.url)
+                registerRecentFolder(tab.url.deletingLastPathComponent())
+                notifyEditorLanguageServiceWatchedFileChanged(url: tab.url, type: .created)
+            }
             if tabs[index].savedContent != tab.content {
                 tabs[index].savedContentRevision += 1
             }

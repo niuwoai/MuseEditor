@@ -235,11 +235,15 @@ enum CommandLineToolInstaller {
 
     nonisolated static func scriptContent(
         appBundleURL: URL = Bundle.main.bundleURL,
-        waitDirectory: URL = QeWaitCoordinator.defaultDirectory
+        waitDirectory: URL = QeWaitCoordinator.defaultDirectory,
+        openExecutableURL: URL? = nil,
+        appRunningExecutableURL: URL? = nil
     ) -> String {
         let preferredAppPath = "/Applications/MuseEditor.app"
         let fallbackAppPath = appBundleURL.path
         let bundleIdentifier = "im.some.qeditor"
+        let openCommand = openExecutableURL.map { singleQuotedShellString($0.path) } ?? "/usr/bin/open"
+        let appRunningCommand = appRunningExecutableURL.map { singleQuotedShellString($0.path) } ?? "/usr/bin/pgrep"
 
         // 原始字符串：脚本里的 `$'\n'` 等反斜杠要原样落进 zsh。
         return #"""
@@ -282,36 +286,10 @@ enum CommandLineToolInstaller {
             print -u2 -- "usage: $command_name -w <file>..."
             exit 2
           fi
-          exec /usr/bin/open "${app_args[@]}"
+          exec \#(openCommand) "${app_args[@]}"
         fi
 
-        if [[ $wait_mode -eq 0 ]]; then
-          for target in "${targets[@]}"; do
-            if [[ "$target" == *"://"* ]]; then
-              /usr/bin/open "${app_args[@]}" "$target"
-              continue
-            fi
-
-            if [[ "$target" != /* ]]; then
-              target="$PWD/$target"
-            fi
-
-            # 用 macOS 原生的 document-open 事件传路径：AppDelegate 收得到，
-            # 且不依赖当前有没有已经打开的编辑器窗口。
-            /usr/bin/open "${app_args[@]}" "$target"
-          done
-          exit 0
-        fi
-
-        # ---- wait mode ------------------------------------------------------
-        # 每个文件一张票据：path=<realpath> + client=<本进程 PID>。MuseEditor 收到后
-        # 写回 editor=<PID>，打开后写 opened=1，关闭后删除票据。
-        wait_dir=\#(singleQuotedShellString(waitDirectory.path))
-        poll_interval=\#(waitPollInterval)
-        acknowledge_timeout=\#(waitAcknowledgeTimeoutSeconds)
-        open_hint_after=\#(waitOpenHintSeconds)
         tickets=()
-
         cleanup() {
           local ticket
           for ticket in "${tickets[@]}"; do
@@ -328,11 +306,64 @@ enum CommandLineToolInstaller {
           exit 1
         }
 
+        ensure_app_launched() {
+          \#(appRunningCommand) -x MuseEditor >/dev/null 2>&1 && return 0
+          \#(openCommand) "${app_args[@]}" || return 1
+          local deadline=$((SECONDS + 10))
+          until \#(appRunningCommand) -x MuseEditor >/dev/null 2>&1; do
+            (( SECONDS >= deadline )) && return 1
+            /bin/sleep 0.1
+          done
+          # The app registers its URL scheme after the process starts.
+          /bin/sleep 1
+        }
+
+        open_target() {
+          local target="$1"
+          if [[ "$target" == *"://"* || -e "$target" ]]; then
+            \#(openCommand) "${app_args[@]}" "$target" || fail " could not open $target in MuseEditor"
+            return
+          fi
+
+          if [[ "${target:h}" != /* || ! -d "${target:h}" || "$target" == */ ]]; then
+            fail " the parent folder does not exist or the target is not a file: $target"
+          fi
+          if [[ -L "$target" ]]; then
+            fail " cannot create a draft at a dangling symbolic link: $target"
+          fi
+
+          # Launch Services rejects nonexistent document paths. Pass a local
+          # callback URL instead, percent-encoding each UTF-8 byte of the path.
+          local bytes byte encoded=""
+          bytes="$(printf '%s' "$target" | /usr/bin/od -An -v -tx1)" || fail " could not encode $target"
+          for byte in ${=bytes}; do
+            encoded+="%$byte"
+          done
+          ensure_app_launched || fail " could not launch MuseEditor"
+          \#(openCommand) "${app_args[@]}" "qeditor://open?path=$encoded" || fail " could not open $target in MuseEditor"
+        }
+
+        if [[ $wait_mode -eq 0 ]]; then
+          for target in "${targets[@]}"; do
+            if [[ "$target" != /* && "$target" != *"://"* ]]; then
+              target="$PWD/$target"
+            fi
+            open_target "$target"
+          done
+          exit 0
+        fi
+
+        # ---- wait mode ------------------------------------------------------
+        # A ticket binds to the path even before a new draft is saved.
+        wait_dir=\#(singleQuotedShellString(waitDirectory.path))
+        poll_interval=\#(waitPollInterval)
+        acknowledge_timeout=\#(waitAcknowledgeTimeoutSeconds)
+        open_hint_after=\#(waitOpenHintSeconds)
         /bin/mkdir -p -- "$wait_dir"
         started_at=$SECONDS
         for target in "${targets[@]}"; do
           if [[ "$target" == *"://"* ]]; then
-            /usr/bin/open "${app_args[@]}" "$target"
+            open_target "$target"
             continue
           fi
 
@@ -351,9 +382,7 @@ enum CommandLineToolInstaller {
           /bin/mv -f -- "$wait_dir/.$token.tmp" "$ticket"
           tickets+=("$ticket")
 
-          if ! /usr/bin/open "${app_args[@]}" "$target"; then
-            fail "could not open $target in MuseEditor"
-          fi
+          open_target "$target"
         done
 
         hinted=0

@@ -327,7 +327,14 @@ private struct WindowRootView: View {
                 }
             )
             .onOpenURL { url in
-                handleRuntimeExternalURL(url)
+                QeditorExternalOpenRouter.shared.enqueue(url)
+                openPendingExternalURLs()
+            }
+            .onReceive(NotificationCenter.default.publisher(
+                for: .qeditorExternalEditorOpenRequested, object: QeditorExternalOpenRouter.shared
+            )) { _ in
+                guard EditorAppStateRegistry.shared.current === appState else { return }
+                openPendingExternalURLs()
             }
             .onCompatibleChange(of: appState.tabs.count) { oldCount, newCount in
                 if EditorWindowLifecyclePolicy.shouldCloseAfterTabCountChange(
@@ -347,6 +354,9 @@ private struct WindowRootView: View {
                     didHandleInitialExternalURL = true
                     handleExternalURL(initialExternalURL)
                 }
+                if EditorAppStateRegistry.shared.current === appState {
+                    openPendingExternalURLs()
+                }
                 // Editor 窗口从不展示无标签空态。普通新窗口和只打开
                 // 文件夹的窗口都先获得一个可编辑的 Untitled 标签；后续
                 // 用户关闭最后一个标签时则关闭整个 Editor 窗口。
@@ -362,27 +372,13 @@ private struct WindowRootView: View {
     }
 
     private func handleExternalURL(_ url: URL) {
-        if let fileURL = QeditorExternalURLParser.fileURL(fromOpenURL: url) {
-            appState.openExternalURL(fileURL, createsMissingFileIfNeeded: true)
-            return
-        }
-
-        appState.openExternalURL(url)
+        guard let fileURL = QeditorExternalURLParser.fileURL(fromOpenURL: url) else { return }
+        appState.openExternalURL(fileURL, opensMissingFileAsDraft: true)
     }
 
-    private func handleRuntimeExternalURL(_ url: URL) {
-        guard QeditorExternalURLParser.fileURL(fromOpenURL: url) != nil else {
+    private func openPendingExternalURLs() {
+        for url in QeditorExternalOpenRouter.shared.drain() {
             handleExternalURL(url)
-            return
-        }
-
-        // AppDelegate normally queued this request first. Enqueue again so
-        // direct SwiftUI delivery also works, then claim whatever remains. A
-        // two-second de-duplication window prevents AppKit + SwiftUI from
-        // opening the same CLI path twice.
-        QeditorExternalOpenRouter.shared.enqueue(url)
-        for pendingURL in QeditorExternalOpenRouter.shared.drain() {
-            handleExternalURL(pendingURL)
         }
     }
 }
@@ -397,7 +393,7 @@ enum QeditorExternalURLParser {
               url.host == "open",
               let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
               let path = components.queryItems?.first(where: { $0.name == "path" })?.value,
-              !path.isEmpty else {
+              path.hasPrefix("/"), !path.utf8.contains(0) else {
             return nil
         }
 
@@ -413,10 +409,9 @@ extension Notification.Name {
 
 /// Lossless bridge between AppKit URL delivery and SwiftUI scenes.
 ///
-/// AppKit can deliver `application(_:open:)` or `application(_:openFiles:)`
-/// before the default Agent scene has installed its URL handler. Keep requests
-/// queued until a live scene claims them, and suppress the duplicate callback
-/// SwiftUI may emit for the same URL immediately afterwards.
+/// AppKit can deliver a CLI callback before an editor window has appeared.
+/// Keep requests queued until a scene claims them, and deduplicate AppKit
+/// and SwiftUI delivery of the same URL.
 @MainActor
 final class QeditorExternalOpenRouter {
     static let shared = QeditorExternalOpenRouter()
@@ -448,10 +443,9 @@ final class QeditorExternalOpenRouter {
 
         recentlySeenAt[key] = now
         pendingURLs.append(url)
-        NotificationCenter.default.post(
-            name: .qeditorExternalEditorOpenRequested,
-            object: self
-        )
+        if !url.isFileURL {
+            NotificationCenter.default.post(name: .qeditorExternalEditorOpenRequested, object: self)
+        }
         return true
     }
 

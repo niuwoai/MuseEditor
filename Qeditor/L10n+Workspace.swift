@@ -18,6 +18,15 @@ nonisolated extension L10n {
         static let ok = String(localized: "close-tab.ok", defaultValue: "OK")
     }
 
+    enum FileOperation {
+        static let errorTitle = String(localized: "file-operation.error-title", defaultValue: "File Operation Failed")
+
+        static func missingParentFolder(_ path: String) -> String {
+            let template = String(localized: "file-operation.missing-parent", defaultValue: "The parent folder does not exist: %@")
+            return String(format: template, path)
+        }
+    }
+
     enum ContextCompression {
         static let compress = String(localized: "context-compression.compress", defaultValue: "Compress")
         static let compressing = String(localized: "context-compression.compressing", defaultValue: "Compressing…")

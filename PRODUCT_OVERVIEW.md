@@ -1,6 +1,6 @@
 # Product Overview
 
-> 最后更新：2026-12-02 | 当前版本：v2.7.0-rc2
+> 最后更新：2026-12-02 | 当前版本：v2.7.0-rc3
 
 ## 项目简介
 
@@ -39,7 +39,8 @@ MuseEditor（原 Qeditor）是一个原生、纯本地的 macOS 代码/文本编
 - 内置终端与终端捷径（录制、参数化、凭据走 Keychain）
 - 文件树、Git 状态标记与分支显示
 - 命令行 `me`：`me file` / `me .` 打开文件或目录。`me -w file`（`--wait`）阻塞到对应标签或窗口关闭，
-  可作为 git / crontab 的 `$EDITOR`。新安装只创建 `~/.local/bin/me`；升级会保留应用此前安装的
+  可作为 git / crontab 的 `$EDITOR`。目标文件不存在且上级文件夹存在时，打开具名空白草稿；保存时才创建文件，不覆盖后来出现的同名文件。
+  新安装只创建 `~/.local/bin/me`；升级会保留应用此前安装的
   `muse-editor` 和 `qe`，并在检测不到同名命令时补上 `me`。应用不会改动 shell 别名、函数或配置。
   等待通过既有的 `~/Library/Application Support/Qeditor/qe-wait/*.qewait` 票据文件协调（见
   `QeWaitCoordinator.swift`）。应用正常退出时放行等待方，崩溃时命令行工具自行检测并退出。
