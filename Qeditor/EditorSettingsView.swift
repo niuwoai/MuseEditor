@@ -254,8 +254,8 @@ struct EditorSettingsView: View {
             return L10n.Settings.Tools.installedAt(CommandLineToolInstaller.installURL.path)
         case .needsUpdate:
             return L10n.Settings.Tools.needsUpdateAt(CommandLineToolInstaller.installURL.path)
-        case .occupied:
-            return L10n.Settings.Tools.occupiedAt(CommandLineToolInstaller.installURL.path)
+        case .occupied(let path):
+            return L10n.Settings.Tools.occupiedAt(path.path)
         case .notInstalled:
             return L10n.Settings.Tools.notInstalled
         }
@@ -276,7 +276,10 @@ struct EditorSettingsView: View {
         }
     }
 
-    var canInstallCLI: Bool { !isInstallingCLI && cliInstallState != .occupied }
+    var canInstallCLI: Bool {
+        if case .occupied = cliInstallState { return false }
+        return !isInstallingCLI
+    }
 
     func refreshCLIState() {
         cliInstallState = CommandLineToolInstaller.installState()

@@ -202,7 +202,7 @@ nonisolated enum LanguageServerExecutableResolver {
 
     /// 登录 shell 也问不出来时的兜底：Homebrew 两个前缀，加上各语言工具链
     /// 默认的用户级 bin 目录。
-    private static var fallbackPath: String {
+    static var fallbackPath: String {
         let home = FileManager.default.homeDirectoryForCurrentUser.path
         return [
             "/opt/homebrew/bin",
