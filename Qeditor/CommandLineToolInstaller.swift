@@ -237,13 +237,11 @@ enum CommandLineToolInstaller {
         appBundleURL: URL = Bundle.main.bundleURL,
         waitDirectory: URL = QeWaitCoordinator.defaultDirectory,
         openExecutableURL: URL? = nil,
-        appRunningExecutableURL: URL? = nil
+        bundleIdentifier: String = "im.some.qeditor"
     ) -> String {
         let preferredAppPath = "/Applications/MuseEditor.app"
         let fallbackAppPath = appBundleURL.path
-        let bundleIdentifier = "im.some.qeditor"
         let openCommand = openExecutableURL.map { singleQuotedShellString($0.path) } ?? "/usr/bin/open"
-        let appRunningCommand = appRunningExecutableURL.map { singleQuotedShellString($0.path) } ?? "/usr/bin/pgrep"
 
         // 原始字符串：脚本里的 `$'\n'` 等反斜杠要原样落进 zsh。
         return #"""
@@ -306,18 +304,6 @@ enum CommandLineToolInstaller {
           exit 1
         }
 
-        ensure_app_launched() {
-          \#(appRunningCommand) -x MuseEditor >/dev/null 2>&1 && return 0
-          \#(openCommand) "${app_args[@]}" || return 1
-          local deadline=$((SECONDS + 10))
-          until \#(appRunningCommand) -x MuseEditor >/dev/null 2>&1; do
-            (( SECONDS >= deadline )) && return 1
-            /bin/sleep 0.1
-          done
-          # The app registers its URL scheme after the process starts.
-          /bin/sleep 1
-        }
-
         open_target() {
           local target="$1"
           if [[ "$target" == *"://"* || -e "$target" ]]; then
@@ -329,20 +315,19 @@ enum CommandLineToolInstaller {
             fail " the parent folder does not exist or the target is not a file: $target"
           fi
           if [[ -L "$target" ]]; then
-            fail " cannot create a draft at a dangling symbolic link: $target"
+            fail " cannot create a file at a dangling symbolic link: $target"
           fi
 
-          # Launch Services rejects nonexistent document paths. Pass a local
-          # callback URL instead, percent-encoding each UTF-8 byte of the path.
-          local bytes byte encoded=""
-          bytes="$(printf '%s' "$target" | /usr/bin/od -An -v -tx1)" || fail " could not encode $target"
-          for byte in ${=bytes}; do
-            encoded+="%$byte"
-          done
-          ensure_app_launched || fail " could not launch MuseEditor"
-          \#(openCommand) "${app_args[@]}" "qeditor://open?path=$encoded" || fail " could not open $target in MuseEditor"
+          # Create the empty document before handing it to Launch Services;
+          # nonexistent paths are rejected before they reach MuseEditor.
+          if ! : > "$target"; then
+            fail " could not create $target"
+          fi
+          \#(openCommand) "${app_args[@]}" "$target" || fail " could not open $target in MuseEditor"
         }
 
+        wait_dir=\#(singleQuotedShellString(waitDirectory.path))
+        /bin/mkdir -p -- "$wait_dir"
         if [[ $wait_mode -eq 0 ]]; then
           for target in "${targets[@]}"; do
             if [[ "$target" != /* && "$target" != *"://"* ]]; then
@@ -355,11 +340,9 @@ enum CommandLineToolInstaller {
 
         # ---- wait mode ------------------------------------------------------
         # A ticket binds to the path even before a new draft is saved.
-        wait_dir=\#(singleQuotedShellString(waitDirectory.path))
         poll_interval=\#(waitPollInterval)
         acknowledge_timeout=\#(waitAcknowledgeTimeoutSeconds)
         open_hint_after=\#(waitOpenHintSeconds)
-        /bin/mkdir -p -- "$wait_dir"
         started_at=$SECONDS
         for target in "${targets[@]}"; do
           if [[ "$target" == *"://"* ]]; then
